@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.02)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.03)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1117,7 +1117,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v05.02</span>
+        <span class="version-badge" id="versionBadge">v05.03</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1178,7 +1178,7 @@
 
     <!-- Window & Company Context Banner -->
     <div class="window-banner" id="windowBanner">
-      <div id="windowSummaryText">Select a stock and anchor date, then run the 3 independent agents.</div>
+      <div id="windowSummaryText">Select a stock and anchor date, then run the 4 independent analytical agents (+ Market &amp; Index).</div>
       <div id="windowClampWrap"></div>
     </div>
 
@@ -1345,13 +1345,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.02</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.03</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v05.02";
+    const APP_VERSION = "v05.03";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -2774,7 +2774,7 @@
       if (resolvedFrom) {
         document.getElementById('tickerInput').value = ticker;
         document.getElementById('windowSummaryText').innerHTML =
-          `Mapped <strong>"${esc(resolvedFrom)}"</strong> → <strong>${esc(ticker)}</strong>${companyName ? ` (${esc(companyName)})` : ''} · Launching 4 agents...`;
+          `Mapped <strong>"${esc(resolvedFrom)}"</strong> → <strong>${esc(ticker)}</strong>${companyName ? ` (${esc(companyName)})` : ''} · Launching 5 agents...`;
       }
 
       btn.textContent = '⟳ Running 5 Agents...';
@@ -2808,7 +2808,7 @@
         document.getElementById('windowSummaryText').textContent = `Market Agent error: ${err.message}`;
       }
 
-      // Step 2: Launch all 3 independent analytical agents in parallel
+      // Step 2: Launch all 4 independent analytical agents in parallel
       const finalTicker = state.market?.ticker || ticker;
       const payload = { ticker: finalTicker, companyName, anchorDate, periodMonths, forceRefresh };
 
