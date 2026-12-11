@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.01)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.02)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -989,6 +989,37 @@
       border-color: #db2777;
     }
 
+    .btn-toggle.active-top {
+      background: var(--c-neg-bg);
+      color: var(--c-neg-ink);
+      border-color: #dc2626;
+    }
+
+    .btn-toggle.active-bot {
+      background: var(--c-pos-bg);
+      color: var(--c-pos-ink);
+      border-color: #059669;
+    }
+
+    .addins-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .addins-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
     .footer {
       margin-top: 28px;
       padding-top: 14px;
@@ -1086,7 +1117,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v05.01</span>
+        <span class="version-badge" id="versionBadge">v05.02</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1240,8 +1271,18 @@
         <button type="button" class="legend-chip" data-series="8">
           <span class="swatch" style="color:#059669">▲</span> Bottom Setup
         </button>
-        <button type="button" id="retailBoostHeaderBtn" class="btn-toggle active" title="Toggle Agent 4 Retail FOMO/Capitulation (+15 additive booster) in Top/Bottom signal scoring">
-          ★ Retail Booster (+15): ON
+      </div>
+
+      <div class="addins-bar" aria-label="Optional Signal Add-Ins">
+        <span class="addins-label">Signal Add-Ins:</span>
+        <button type="button" id="retailBoostHeaderBtn" class="btn-toggle active" title="Add +15 pts when Agent 4 detects extreme Retail FOMO or Capitulation">
+          ✓ ★ Retail Booster (+15): ON
+        </button>
+        <button type="button" id="parabGateHeaderBtn" class="btn-toggle" title="Require Parabolic Price Extension as a mandatory gate on ▼ Top Risk pins">
+          ○ ▼ Parabolic Top Gate: OFF
+        </button>
+        <button type="button" id="oversoldGateHeaderBtn" class="btn-toggle" title="Require Oversold Drawdown as a mandatory gate on ▲ Bottom Setup pins">
+          ○ ▲ Oversold Bottom Gate: OFF
         </button>
       </div>
 
@@ -1304,13 +1345,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.01</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.02</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v05.01";
+    const APP_VERSION = "v05.02";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -2419,12 +2460,18 @@
         <div class="tune-box">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <strong style="font-size:13px;">Live Signal Calibration (Instant Replay — Zero API Calls)</strong>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="toggleRetailBoostBtn" class="btn-toggle ${t.useRetail ? 'active' : ''}">
-                ${t.useRetail ? '✓ ★ Additive Retail (+15): ON' : '○ ★ Additive Retail (+15): OFF'}
-              </button>
-              <button type="button" id="resetTuneBtn" class="btn-subtle">Reset Defaults (60/60)</button>
-            </div>
+            <button type="button" id="resetTuneBtn" class="btn-subtle">Reset Defaults (60/60)</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" id="toggleRetailBoostBtn" class="btn-toggle ${t.useRetail ? 'active' : ''}">
+              ${t.useRetail ? '✓ ★ Retail Booster (+15): ON' : '○ ★ Retail Booster (+15): OFF'}
+            </button>
+            <button type="button" id="toggleParabGateBtn" class="btn-toggle ${t.requireParabolicGate ? 'active-top' : ''}">
+              ${t.requireParabolicGate ? '✓ ▼ Parabolic Top Gate: ON' : '○ ▼ Parabolic Top Gate: OFF'}
+            </button>
+            <button type="button" id="toggleOversoldGateBtn" class="btn-toggle ${t.requireOversoldGate ? 'active-bot' : ''}">
+              ${t.requireOversoldGate ? '✓ ▲ Oversold Bottom Gate: ON' : '○ ▲ Oversold Bottom Gate: OFF'}
+            </button>
           </div>
           <div class="tune-grid">
             <div class="tune-slider-row tabular">
@@ -2437,8 +2484,6 @@
             </div>
           </div>
           <div class="tune-checks">
-            <label><input type="checkbox" id="chkParabGate" ${t.requireParabolicGate ? 'checked' : ''} /> Require Parabolic Extension (Tops)</label>
-            <label><input type="checkbox" id="chkOverGate" ${t.requireOversoldGate ? 'checked' : ''} /> Require Oversold Drawdown (Bottoms)</label>
             <label><input type="checkbox" id="chkTurnGate" ${t.requireCredibleTurnGate ? 'checked' : ''} /> Require Credible Media Turn (Bottoms)</label>
           </div>
         </div>
@@ -2517,28 +2562,29 @@
       const applyTuning = () => {
         state.tuning.topThreshold = Number(document.getElementById('slTopThresh').value);
         state.tuning.bottomThreshold = Number(document.getElementById('slBotThresh').value);
-        state.tuning.requireParabolicGate = document.getElementById('chkParabGate').checked;
-        state.tuning.requireOversoldGate = document.getElementById('chkOverGate').checked;
         state.tuning.requireCredibleTurnGate = document.getElementById('chkTurnGate').checked;
-        syncRetailBoostButtons();
+        syncAddinButtons();
         recomputeInflections();
         renderCharts();
         renderDivergencePanel();
         renderBacktestPanel();
       };
-      ['slTopThresh', 'slBotThresh', 'chkParabGate', 'chkOverGate', 'chkTurnGate'].forEach((id) => {
+      ['slTopThresh', 'slBotThresh', 'chkTurnGate'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('change', applyTuning);
       });
       const rtBtn = document.getElementById('toggleRetailBoostBtn');
-      if (rtBtn) {
-        rtBtn.addEventListener('click', toggleAdditiveRetail);
-      }
+      if (rtBtn) rtBtn.addEventListener('click', () => toggleAddin('useRetail'));
+      const pbBtn = document.getElementById('toggleParabGateBtn');
+      if (pbBtn) pbBtn.addEventListener('click', () => toggleAddin('requireParabolicGate'));
+      const ovBtn = document.getElementById('toggleOversoldGateBtn');
+      if (ovBtn) ovBtn.addEventListener('click', () => toggleAddin('requireOversoldGate'));
+
       const resetBtn = document.getElementById('resetTuneBtn');
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
           state.tuning = { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: false, requireOversoldGate: false, requireCredibleTurnGate: false, useRetail: true };
-          syncRetailBoostButtons();
+          syncAddinButtons();
           recomputeInflections();
           renderCharts();
           renderDivergencePanel();
@@ -2547,18 +2593,28 @@
       }
     }
 
-    function syncRetailBoostButtons() {
-      const on = state.tuning.useRetail;
-      const hdr = document.getElementById('retailBoostHeaderBtn');
-      if (hdr) {
-        hdr.classList.toggle('active', on);
-        hdr.textContent = on ? '★ Retail Booster (+15): ON' : '○ Retail Booster (+15): OFF';
+    function syncAddinButtons() {
+      const t = state.tuning;
+      const hdrRetail = document.getElementById('retailBoostHeaderBtn');
+      if (hdrRetail) {
+        hdrRetail.classList.toggle('active', t.useRetail);
+        hdrRetail.textContent = t.useRetail ? '✓ ★ Retail Booster (+15): ON' : '○ ★ Retail Booster (+15): OFF';
+      }
+      const hdrParab = document.getElementById('parabGateHeaderBtn');
+      if (hdrParab) {
+        hdrParab.classList.toggle('active-top', t.requireParabolicGate);
+        hdrParab.textContent = t.requireParabolicGate ? '✓ ▼ Parabolic Top Gate: ON' : '○ ▼ Parabolic Top Gate: OFF';
+      }
+      const hdrOver = document.getElementById('oversoldGateHeaderBtn');
+      if (hdrOver) {
+        hdrOver.classList.toggle('active-bot', t.requireOversoldGate);
+        hdrOver.textContent = t.requireOversoldGate ? '✓ ▲ Oversold Bottom Gate: ON' : '○ ▲ Oversold Bottom Gate: OFF';
       }
     }
 
-    function toggleAdditiveRetail() {
-      state.tuning.useRetail = !state.tuning.useRetail;
-      syncRetailBoostButtons();
+    function toggleAddin(key) {
+      state.tuning[key] = !state.tuning[key];
+      syncAddinButtons();
       recomputeInflections();
       renderCharts();
       renderDivergencePanel();
@@ -2994,7 +3050,9 @@
       });
     });
 
-    document.getElementById('retailBoostHeaderBtn').addEventListener('click', toggleAdditiveRetail);
+    document.getElementById('retailBoostHeaderBtn').addEventListener('click', () => toggleAddin('useRetail'));
+    document.getElementById('parabGateHeaderBtn').addEventListener('click', () => toggleAddin('requireParabolicGate'));
+    document.getElementById('oversoldGateHeaderBtn').addEventListener('click', () => toggleAddin('requireOversoldGate'));
 
     // Render Backtest Lab cases immediately so user can click any historical case on load
     renderBacktestPanel();
