@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v01.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v02.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -218,6 +218,31 @@
     #tickerInput {
       width: 110px;
       text-transform: uppercase;
+    }
+
+    .period-switch {
+      display: inline-flex;
+      height: 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+    }
+
+    .period-switch button {
+      border: none;
+      background: transparent;
+      padding: 0 13px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .period-switch button.active {
+      background: #0f172a;
+      color: #ffffff;
     }
 
     #anchorDateInput {
@@ -826,6 +851,12 @@
       #benchmarkSelect {
         width: 100%;
       }
+      .period-switch {
+        width: 100%;
+      }
+      .period-switch button {
+        flex: 1;
+      }
       .btn-primary {
         width: 100%;
         justify-content: center;
@@ -855,7 +886,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v01.00</span>
+        <span class="version-badge" id="versionBadge">v02.00</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -872,7 +903,15 @@
         <input id="tickerInput" type="text" value="NVDA" maxlength="12" autocomplete="off" placeholder="NVDA" />
       </div>
       <div class="field">
-        <label for="anchorDateInput">Anchor Date (-6M to +6M)</label>
+        <label>Analysis Period (±)</label>
+        <div class="period-switch" id="periodSwitch" role="group" aria-label="Analysis Period">
+          <button type="button" data-period="3">3M</button>
+          <button type="button" data-period="6" class="active">6M</button>
+          <button type="button" data-period="12">12M</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="anchorDateInput" id="anchorDateLabel">Anchor Date (-6M to +6M)</label>
         <input id="anchorDateInput" type="date" />
       </div>
       <div class="field">
@@ -896,9 +935,9 @@
         <button class="btn-subtle" type="button" data-preset-ticker="AMD">AMD</button>
         <button class="btn-subtle" type="button" data-preset-ticker="JPM">JPM</button>
         <span class="preset-label" style="margin-left:4px;">Date:</span>
-        <button class="btn-subtle" type="button" data-preset-date="today">Today</button>
-        <button class="btn-subtle" type="button" data-preset-date="6m">6M Ago</button>
+        <button class="btn-subtle" type="button" data-preset-date="latest">Latest Valid</button>
         <button class="btn-subtle" type="button" data-preset-date="1y">1Y Ago</button>
+        <button class="btn-subtle" type="button" data-preset-date="2y">2Y Ago</button>
       </div>
     </section>
 
@@ -1022,13 +1061,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 4 Independent Agents (Market + Direction + Quality + Fundamentals)</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v01.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v02.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v01.00";
+    const APP_VERSION = "v02.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1038,6 +1077,7 @@
       dir: null,
       qual: null,
       fund: null,
+      periodMonths: 6,
       layout: 'unified',
       hiddenSeries: new Set(),
       charts: {
@@ -1375,15 +1415,12 @@
         `${m.ticker} (${m.companyName}) — Narrative & Fundamentals vs. ${m.benchmark?.name || 'Index'}`;
 
       const win = m.window;
+      const pM = win.periodMonths || state.periodMonths || 6;
       document.getElementById('windowSummaryText').innerHTML =
         `Window: <strong>${esc(win.start)}</strong> to <strong>${esc(win.end)}</strong> · Anchor: <strong>${esc(win.anchorDate)}</strong> · Benchmark: <strong>${esc(m.benchmark?.name)} (${esc(m.benchmark?.symbol)})</strong>`;
 
       const clampWrap = document.getElementById('windowClampWrap');
-      if (win.clampedToToday) {
-        clampWrap.innerHTML = `<span class="clamp-pill">⏳ Post-anchor clamped to today (${esc(win.today)})</span>`;
-      } else {
-        clampWrap.innerHTML = `<span class="badge badge-pos">✓ Full 12M (-6M to +6M) window</span>`;
-      }
+      clampWrap.innerHTML = `<span class="badge badge-pos">✓ Full ${pM * 2}M (-${pM}M to +${pM}M) window</span>`;
     }
 
     function renderDirPanel() {
@@ -1652,9 +1689,42 @@
       `;
     }
 
+    function maxAllowedAnchor(periodMonths) {
+      return shiftMonthsISO(todayISO(), -periodMonths);
+    }
+
+    function syncPeriodConstraints(showAdjustNotice = true) {
+      const p = state.periodMonths;
+      const maxDate = maxAllowedAnchor(p);
+      const input = document.getElementById('anchorDateInput');
+      input.max = maxDate;
+      document.getElementById('anchorDateLabel').textContent = `Anchor Date (-${p}M to +${p}M)`;
+
+      if (!input.value || input.value > maxDate) {
+        const prev = input.value;
+        input.value = maxDate;
+        if (showAdjustNotice && prev && prev > maxDate) {
+          document.getElementById('windowClampWrap').innerHTML =
+            `<span class="clamp-pill">⏳ Anchor adjusted to ${esc(maxDate)} to allow full +${p}M forward window</span>`;
+        }
+      }
+    }
+
+    function setPeriod(periodMonths, autoRun = false) {
+      const allowed = [3, 6, 12];
+      state.periodMonths = allowed.includes(Number(periodMonths)) ? Number(periodMonths) : 6;
+      document.querySelectorAll('#periodSwitch button').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.period) === state.periodMonths);
+      });
+      syncPeriodConstraints(true);
+      if (autoRun) runAllAgents();
+    }
+
     async function runAllAgents() {
+      syncPeriodConstraints(true);
       const ticker = document.getElementById('tickerInput').value.trim().toUpperCase();
-      const anchorDate = document.getElementById('anchorDateInput').value || todayISO();
+      const periodMonths = state.periodMonths;
+      const anchorDate = document.getElementById('anchorDateInput').value || maxAllowedAnchor(periodMonths);
       const benchmark = document.getElementById('benchmarkSelect').value;
       const forceRefresh = document.getElementById('forceRefresh').checked;
 
@@ -1677,7 +1747,7 @@
       // Step 1: Fire Market Agent first (fast ~1-2s) to resolve official companyName + benchmark
       let companyName = '';
       try {
-        const marketData = await callAgent('/api/agent/market', { ticker, anchorDate, benchmark, forceRefresh });
+        const marketData = await callAgent('/api/agent/market', { ticker, anchorDate, periodMonths, benchmark, forceRefresh });
         state.market = marketData;
         companyName = marketData.companyName || ticker;
         setAgentPill('pill-market', marketData.degraded ? 'degraded' : 'ready', 'Market & Index');
@@ -1689,7 +1759,7 @@
       }
 
       // Step 2: Launch all 3 independent analytical agents in parallel
-      const payload = { ticker, companyName, anchorDate, forceRefresh };
+      const payload = { ticker, companyName, anchorDate, periodMonths, forceRefresh };
 
       const p1 = callAgent('/api/agent/narrative-direction', payload)
         .then((res) => {
@@ -1735,8 +1805,22 @@
       btn.textContent = '▶ Run 3-Agent Analysis';
     }
 
-    // Event Wiring
-    document.getElementById('anchorDateInput').value = todayISO();
+    // Event Wiring — default period 6M, default anchor date = 6 months before today
+    const initialPeriod = Number(urlParams.get('period')) || 6;
+    setPeriod([3, 6, 12].includes(initialPeriod) ? initialPeriod : 6, false);
+    document.getElementById('anchorDateInput').value = maxAllowedAnchor(state.periodMonths);
+    syncPeriodConstraints(false);
+
+    document.querySelectorAll('#periodSwitch button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setPeriod(Number(btn.dataset.period), Boolean(state.market));
+      });
+    });
+
+    document.getElementById('anchorDateInput').addEventListener('change', () => {
+      syncPeriodConstraints(true);
+    });
+
     document.getElementById('runBtn').addEventListener('click', runAllAgents);
     document.getElementById('tickerInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') runAllAgents();
@@ -1753,8 +1837,13 @@
       btn.addEventListener('click', () => {
         const mode = btn.dataset.presetDate;
         const today = todayISO();
-        const target = mode === 'today' ? today : mode === '6m' ? shiftMonthsISO(today, -6) : shiftMonthsISO(today, -12);
+        const maxDate = maxAllowedAnchor(state.periodMonths);
+        let target = maxDate;
+        if (mode === '1y') target = shiftMonthsISO(today, -12);
+        else if (mode === '2y') target = shiftMonthsISO(today, -24);
+        if (target > maxDate) target = maxDate;
         document.getElementById('anchorDateInput').value = target;
+        syncPeriodConstraints(true);
         runAllAgents();
       });
     });
@@ -1804,6 +1893,7 @@
     if (urlParams.get('ticker')) {
       document.getElementById('tickerInput').value = urlParams.get('ticker').toUpperCase();
       if (urlParams.get('date')) document.getElementById('anchorDateInput').value = urlParams.get('date');
+      syncPeriodConstraints(true);
       runAllAgents();
     }
   </script>
