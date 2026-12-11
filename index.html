@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.05)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.06)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1181,7 +1181,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v05.05</span>
+        <span class="version-badge" id="versionBadge">v05.06</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1409,13 +1409,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.05</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.06</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v05.05";
+    const APP_VERSION = "v05.06";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1677,7 +1677,7 @@
         const outcome60d = gradeOutcome(sig.type, fwd60dPct, alpha60dPct);
         const outcome90d = gradeOutcome(sig.type, fwd90dPct, alpha90dPct);
         const outcome = outcome60d !== 'Pending' ? outcome60d : outcome30d;
-        return { ...sig, fwd30dPct, fwd60dPct, fwd90dPct, alpha30dPct, alpha60dPct, alpha90dPct, outcome30d, outcome60d, outcome90d, outcome };
+        return { ...sig, fwd30dPct, fwd60dPct, fwd90dPct, bench30dPct, bench60dPct, bench90dPct, alpha30dPct, alpha60dPct, alpha90dPct, outcome30d, outcome60d, outcome90d, outcome };
       });
 
       const topSignals = attach(declusterSignals(rawTops, 28));
@@ -2467,6 +2467,7 @@
       const sc = state.scorecard;
       const h = sc.horizon;
       const retKey = h === 30 ? 'fwd30dPct' : h === 90 ? 'fwd90dPct' : 'fwd60dPct';
+      const benchKey = h === 30 ? 'bench30dPct' : h === 90 ? 'bench90dPct' : 'bench60dPct';
       const alphaKey = h === 30 ? 'alpha30dPct' : h === 90 ? 'alpha90dPct' : 'alpha60dPct';
       const outKey = h === 30 ? 'outcome30d' : h === 90 ? 'outcome90d' : 'outcome60d';
 
@@ -2485,29 +2486,34 @@
       const avg = (arr) => (arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : null);
       const buyRets = filteredSigs.filter((s) => s.type === 'BOTTOM_SETUP' && s[retKey] !== null).map((s) => s[retKey]);
       const sellRets = filteredSigs.filter((s) => s.type === 'TOP_RISK' && s[retKey] !== null).map((s) => s[retKey]);
+      const benchRets = filteredSigs.filter((s) => s[benchKey] !== null && s[benchKey] !== undefined).map((s) => s[benchKey]);
       // Signal-aligned edge vs. index: positive ALWAYS means the signal worked (+alpha on Buy, avoided -alpha on Sell)
       const alignedEdges = filteredSigs
         .filter((s) => s[alphaKey] !== null)
         .map((s) => (s.type === 'TOP_RISK' ? -s[alphaKey] : s[alphaKey]));
       const avgBuy = avg(buyRets);
       const avgSell = avg(sellRets);
+      const avgBench = avg(benchRets);
       const avgEdge = avg(alignedEdges);
       const lsSpread = avgBuy !== null && avgSell !== null ? Number((avgBuy - avgSell).toFixed(2)) : null;
+
+      const benchName = state.market?.benchmark?.name || 'Index';
+      const benchPerfStr = avgBench !== null ? `${benchName} ${fmtSigned(avgBench, '%')}` : `${benchName} —`;
 
       let edgeSubtitle = '+ means signals beat index';
       if (avgEdge !== null) {
         if (sc.side === 'sell') {
           edgeSubtitle = avgEdge >= 0
-            ? `✓ Stock lagged index by ${avgEdge}% after Sell`
-            : `✕ Stock beat index by ${Math.abs(avgEdge)}% after Sell`;
+            ? `✓ ${benchPerfStr} · Stock lagged by ${avgEdge}% after Sell`
+            : `✕ ${benchPerfStr} · Stock beat index by ${Math.abs(avgEdge)}% after Sell`;
         } else if (sc.side === 'buy') {
           edgeSubtitle = avgEdge >= 0
-            ? `✓ Stock beat index by ${avgEdge}% after Buy`
-            : `✕ Stock lagged index by ${Math.abs(avgEdge)}% after Buy`;
+            ? `✓ ${benchPerfStr} · Stock beat index by ${avgEdge}% after Buy`
+            : `✕ ${benchPerfStr} · Stock lagged by ${Math.abs(avgEdge)}% after Buy`;
         } else {
           edgeSubtitle = avgEdge >= 0
-            ? '✓ Signals outperformed index (+ is good)'
-            : '✕ Signals trailed index (+ is good)';
+            ? `✓ ${benchPerfStr} · Signals beat index (+ is good)`
+            : `✕ ${benchPerfStr} · Signals trailed index (+ is good)`;
         }
       }
 
