@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v04.01)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -26,6 +26,7 @@
       --c-dir: #0284c7;
       --c-qual: #d97706;
       --c-fund: #7c3aed;
+      --c-retail: #db2777;
       --c-pos-bg: #ecfdf5;
       --c-pos-ink: #065f46;
       --c-pos-border: #6ee7b7;
@@ -428,7 +429,7 @@
     /* Hero KPI Strip */
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -916,6 +917,54 @@
       margin-top: 2px;
     }
 
+    .tune-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--bg);
+      margin-bottom: 16px;
+    }
+
+    .tune-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+      margin-top: 10px;
+    }
+
+    .tune-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .tune-slider-row input[type="range"] {
+      width: 100%;
+      accent-color: #0f172a;
+    }
+
+    .tune-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .tune-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
     .footer {
       margin-top: 28px;
       padding-top: 14px;
@@ -1013,13 +1062,14 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v04.01</span>
+        <span class="version-badge" id="versionBadge">v05.00</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
         <span class="agent-pill" id="pill-dir" data-agent-status="idle">○ Agent 1 · Direction</span>
         <span class="agent-pill" id="pill-qual" data-agent-status="idle">○ Agent 2 · Quality</span>
         <span class="agent-pill" id="pill-fund" data-agent-status="idle">○ Agent 3 · Fundamentals</span>
+        <span class="agent-pill" id="pill-retail" data-agent-status="idle">○ Agent 4 · Retail</span>
       </div>
     </header>
 
@@ -1052,7 +1102,7 @@
           <option value="^GSPC">S&amp;P 500 (^GSPC)</option>
         </select>
       </div>
-      <button id="runBtn" class="btn-primary" type="button">▶ Run 3-Agent Analysis</button>
+      <button id="runBtn" class="btn-primary" type="button">▶ Run 4-Agent Analysis</button>
       <label class="refresh-toggle" title="Bypass 6-hour edge cache and re-run all agents live">
         <input id="forceRefresh" type="checkbox" />
         <span>Force live sweep</span>
@@ -1114,6 +1164,15 @@
         <div class="kpi-value tabular" id="kpiFundVal">—</div>
         <div class="kpi-meta" id="kpiFundMeta">Earnings, guidance, products &amp; wins (-100 to +100)</div>
       </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-eyebrow">
+          <span>Agent 4 · Retail Crowd</span>
+          <span class="badge" id="kpiRetailBadge">● Pending</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiRetailVal">—</div>
+        <div class="kpi-meta" id="kpiRetailMeta">Reddit, StockTwits &amp; X FOMO/capitulation (-100 to +100)</div>
+      </div>
     </section>
 
     <!-- Main Chart Workspace -->
@@ -1146,12 +1205,15 @@
           <span class="swatch" style="color:var(--c-fund)">◆ ━━</span> Agent 3: Fundamentals
         </button>
         <button type="button" class="legend-chip" data-series="5">
-          <span class="swatch" style="color:#d97706">▮</span> Media Volume
+          <span class="swatch" style="color:var(--c-retail)">★ ···</span> Agent 4: Retail Crowd
         </button>
         <button type="button" class="legend-chip" data-series="6">
-          <span class="swatch" style="color:#dc2626">▼</span> Top Risk
+          <span class="swatch" style="color:#d97706">▮</span> Media Volume
         </button>
         <button type="button" class="legend-chip" data-series="7">
+          <span class="swatch" style="color:#dc2626">▼</span> Top Risk
+        </button>
+        <button type="button" class="legend-chip" data-series="8">
           <span class="swatch" style="color:#059669">▲</span> Bottom Setup
         </button>
       </div>
@@ -1172,6 +1234,7 @@
       <button class="tab-btn active" role="tab" data-tab="dir">Agent 1: Narrative Direction</button>
       <button class="tab-btn" role="tab" data-tab="qual">Agent 2: Narrative Quality</button>
       <button class="tab-btn" role="tab" data-tab="fund">Agent 3: Fundamentals Composite</button>
+      <button class="tab-btn" role="tab" data-tab="retail">Agent 4: Retail Sentiment</button>
       <button class="tab-btn" role="tab" data-tab="div">Divergence &amp; Synthesis</button>
       <button class="tab-btn" role="tab" data-tab="bt">Backtest &amp; Signals</button>
     </nav>
@@ -1194,6 +1257,12 @@
       </div>
     </section>
 
+    <section class="tab-panel" id="tab-retail">
+      <div class="panel-surface" id="panelRetailContent">
+        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 4's Reddit, StockTwits, and retail crowd positioning sweep.</p>
+      </div>
+    </section>
+
     <section class="tab-panel" id="tab-div">
       <div class="panel-surface" id="panelDivContent">
         <p style="color:var(--ink-secondary);margin:0;">Run an analysis to compute cross-agent divergences between narrative direction, media quality, fundamentals, and price.</p>
@@ -1207,14 +1276,14 @@
     </section>
 
     <footer class="footer">
-      <div>Stock Analysis Multi-Agent Framework · 4 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v04.01</strong></div>
+      <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection &amp; Backtest Engine</div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v04.01";
+    const APP_VERSION = "v05.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1233,7 +1302,16 @@
       dir: null,
       qual: null,
       fund: null,
+      retail: null,
       inflections: null,
+      tuning: {
+        topThreshold: 60,
+        bottomThreshold: 60,
+        requireParabolicGate: false,
+        requireOversoldGate: false,
+        requireCredibleTurnGate: false,
+        useRetail: true,
+      },
       suiteResults: [],
       suiteRunning: false,
       periodMonths: 6,
@@ -1366,13 +1444,18 @@
       return picked.sort((a, b) => a.date.localeCompare(b.date));
     }
 
-    function evaluateInflectionsClient({ stockSeries = [], benchmarkSeries = [], dirSeries = [], qualSeries = [], fundSeries = [] }) {
+    function evaluateInflectionsClient({ stockSeries = [], benchmarkSeries = [], dirSeries = [], qualSeries = [], fundSeries = [], retailSeries = [], opts = {} }) {
       if (!stockSeries.length || (!dirSeries.length && !qualSeries.length && !fundSeries.length)) return null;
+      const tCfg = { ...state.tuning, ...opts };
       const regime = computePriceRegimeClient(stockSeries);
       const dates = (dirSeries.length ? dirSeries : qualSeries.length ? qualSeries : fundSeries).map((p) => p.date);
+      const retailActive = Boolean(tCfg.useRetail && Array.isArray(retailSeries) && retailSeries.length > 0);
       const vols = qualSeries.map((q) => (typeof q.volumeIndex === 'number' ? q.volumeIndex : 50));
       const meanVol = vols.reduce((a, b) => a + b, 0) / Math.max(1, vols.length);
       const stdVol = Math.sqrt(vols.reduce((a, b) => a + (b - meanVol) ** 2, 0) / Math.max(1, vols.length)) || 1;
+      const buzzes = retailSeries.map((r) => (typeof r.buzzIndex === 'number' ? r.buzzIndex : 50));
+      const meanBuzz = buzzes.reduce((a, b) => a + b, 0) / Math.max(1, buzzes.length);
+      const stdBuzz = Math.sqrt(buzzes.reduce((a, b) => a + (b - meanBuzz) ** 2, 0) / Math.max(1, buzzes.length)) || 1;
 
       const bucketTimeline = [];
       const rawTops = [];
@@ -1384,6 +1467,7 @@
         const dirPt = nearestPoint(dirSeries, date) || { score: 0 };
         const qualPt = nearestPoint(qualSeries, date) || { score: 50, volumeIndex: 50, repackagingPct: 40 };
         const fundPt = nearestPoint(fundSeries, date) || { score: 0 };
+        const retPt = retailActive ? (nearestPoint(retailSeries, date) || { score: 0, buzzIndex: 50 }) : null;
 
         const prevDate = dates[Math.max(0, i - 1)];
         const deltaDir = Math.round(dirPt.score - (nearestPoint(dirSeries, prevDate)?.score ?? dirPt.score));
@@ -1393,32 +1477,48 @@
         const volIdx = typeof qualPt.volumeIndex === 'number' ? qualPt.volumeIndex : 50;
         const volZ = typeof qualPt.volumeZ === 'number' ? qualPt.volumeZ : Number(((volIdx - meanVol) / stdVol).toFixed(2));
         const repackPct = typeof qualPt.repackagingPct === 'number' ? qualPt.repackagingPct : (100 - (qualPt.score ?? 50));
+        const buzzIdx = retPt && typeof retPt.buzzIndex === 'number' ? retPt.buzzIndex : 50;
+        const buzzZ = retPt ? (typeof retPt.buzzZ === 'number' ? retPt.buzzZ : Number(((buzzIdx - meanBuzz) / stdBuzz).toFixed(2))) : 0;
 
+        const parabolicFired = pricePt.extFromMa50Pct >= 10 || pricePt.return20dPct >= 15 || pricePt.slopeAccel >= 10;
         const topChecks = [
-          { label: `Parabolic (${fmtSigned(pricePt.extFromMa50Pct, '%')} vs 50DMA, 20D ${fmtSigned(pricePt.return20dPct, '%')})`, points: 25, fired: pricePt.extFromMa50Pct >= 10 || pricePt.return20dPct >= 15 || pricePt.slopeAccel >= 10 },
-          { label: `Media saturation (Vol ${volIdx}/100, z=${volZ})`, points: 20, fired: volIdx >= 75 || volZ >= 1.0 },
-          { label: `Quality breakdown (${qualPt.score}/100, ${repackPct}% repackaged)`, points: 20, fired: qualPt.score <= 48 || repackPct >= 50 },
+          { label: `Parabolic (${fmtSigned(pricePt.extFromMa50Pct, '%')} vs 50DMA, 20D ${fmtSigned(pricePt.return20dPct, '%')})`, points: retailActive ? 20 : 25, fired: parabolicFired },
+          { label: `Media saturation (Vol ${volIdx}/100, z=${volZ})`, points: retailActive ? 15 : 20, fired: volIdx >= 75 || volZ >= 1.0 },
+          { label: `Quality breakdown (${qualPt.score}/100, ${repackPct}% repackaged)`, points: retailActive ? 15 : 20, fired: qualPt.score <= 48 || repackPct >= 50 },
           { label: deltaDir <= -6 ? `Credible rollover (ΔDir ${deltaDir})` : `Bullish froth (Dir ${dirPt.score})`, points: 15, fired: (deltaDir <= -6 && pricePt.extFromMa50Pct > 3) || (dirPt.score >= 70 && qualPt.score <= 52) },
-          { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || narrativeFundSpread >= 20 },
+          { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: retailActive ? 15 : 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || narrativeFundSpread >= 20 },
         ];
+        if (retailActive) {
+          topChecks.push({ label: `Retail FOMO/euphoria (Retail +${retPt.score}, Buzz ${buzzIdx}/100)`, points: 20, fired: retPt.score >= 65 && (buzzIdx >= 70 || buzzZ >= 0.9) });
+        }
         const topRisk = topChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0);
 
+        const oversoldFired = pricePt.extFromMa50Pct <= -7 || pricePt.drawdownPct <= -15;
+        const credibleTurnFired = deltaDir >= 6 && dirPt.score <= 20;
         const bottomChecks = [
-          { label: `Oversold (${pricePt.extFromMa50Pct}% vs 50DMA, DD ${pricePt.drawdownPct}%)`, points: 25, fired: pricePt.extFromMa50Pct <= -7 || pricePt.drawdownPct <= -15 },
-          { label: volIdx <= 32 ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: 20, fired: (qualPt.score <= 48 && dirPt.score <= -10) || volIdx <= 32 },
-          { label: `Credible contrarian turn (ΔDir +${deltaDir})`, points: 20, fired: deltaDir >= 6 && dirPt.score <= 20 },
-          { label: `Fundamentals stabilizing (Fund ${fundPt.score}, ΔFund ${fmtSigned(deltaFund)})`, points: 20, fired: deltaFund >= 0 && fundPt.score >= 10 },
+          { label: `Oversold (${pricePt.extFromMa50Pct}% vs 50DMA, DD ${pricePt.drawdownPct}%)`, points: retailActive ? 20 : 25, fired: oversoldFired },
+          { label: volIdx <= 32 ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: retailActive ? 15 : 20, fired: (qualPt.score <= 48 && dirPt.score <= -10) || volIdx <= 32 },
+          { label: `Credible contrarian turn (ΔDir +${deltaDir})`, points: retailActive ? 15 : 20, fired: credibleTurnFired },
+          { label: `Fundamentals stabilizing (Fund ${fundPt.score}, ΔFund ${fmtSigned(deltaFund)})`, points: retailActive ? 15 : 20, fired: deltaFund >= 0 && fundPt.score >= 10 },
           { label: `Fundamentals > Narrative (${narrativeFundSpread})`, points: 15, fired: narrativeFundSpread <= -20 },
         ];
+        if (retailActive) {
+          bottomChecks.push({ label: `Retail capitulation/apathy (Retail ${retPt.score}, Buzz ${buzzIdx}/100)`, points: 20, fired: retPt.score <= -45 || (retPt.score <= -25 && buzzIdx <= 32) });
+        }
         const bottomSetup = bottomChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0);
+        const totalFactors = topChecks.length;
 
         const topReasons = topChecks.filter((c) => c.fired).map((c) => c.label);
         const bottomReasons = bottomChecks.filter((c) => c.fired).map((c) => c.label);
 
         bucketTimeline.push({ date, pctReturn: pricePt.pctReturn, close: pricePt.close, extFromMa50Pct: pricePt.extFromMa50Pct, drawdownPct: pricePt.drawdownPct, volumeIndex: volIdx, volumeZ: volZ, deltaDir, deltaFund, narrativeFundSpread, topRisk, bottomSetup, topReasons, bottomReasons });
 
-        if (topRisk >= 60) rawTops.push({ type: 'TOP_RISK', date, score: topRisk, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: topReasons, criteriaCount: `${topReasons.length}/5` });
-        if (bottomSetup >= 60) rawBottoms.push({ type: 'BOTTOM_SETUP', date, score: bottomSetup, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: bottomReasons, criteriaCount: `${bottomReasons.length}/5` });
+        if (topRisk >= tCfg.topThreshold && (!tCfg.requireParabolicGate || parabolicFired)) {
+          rawTops.push({ type: 'TOP_RISK', date, score: topRisk, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: topReasons, criteriaCount: `${topReasons.length}/${totalFactors}` });
+        }
+        if (bottomSetup >= tCfg.bottomThreshold && (!tCfg.requireOversoldGate || oversoldFired) && (!tCfg.requireCredibleTurnGate || credibleTurnFired)) {
+          rawBottoms.push({ type: 'BOTTOM_SETUP', date, score: bottomSetup, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: bottomReasons, criteriaCount: `${bottomReasons.length}/${totalFactors}` });
+        }
       }
 
       const attach = (sigs) => sigs.map((sig) => {
@@ -1463,13 +1563,14 @@
     }
 
     function recomputeInflections() {
-      if (state.market && (state.dir || state.qual || state.fund)) {
+      if (state.market && (state.dir || state.qual || state.fund || state.retail)) {
         state.inflections = evaluateInflectionsClient({
           stockSeries: state.market.stockSeries || [],
           benchmarkSeries: state.market.benchmarkSeries || [],
           dirSeries: state.dir?.series || [],
           qualSeries: state.qual?.series || [],
           fundSeries: state.fund?.series || [],
+          retailSeries: state.retail?.series || [],
         });
       } else {
         state.inflections = null;
@@ -1482,6 +1583,7 @@
       const dirPts = (state.dir?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.theme, outlet: p.keyOutlet }));
       const qualPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.driver, repack: p.repackagingPct, vol: p.volumeIndex }));
       const fundPts = (state.fund?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.catalyst }));
+      const retailPts = (state.retail?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.theme, buzz: p.buzzIndex }));
       const volPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.volumeIndex ?? 50, volZ: p.volumeZ ?? 0 }));
       const topPts = (state.inflections?.topSignals || []).map((s) => ({ x: s.date, y: s.pricePct, sig: s }));
       const botPts = (state.inflections?.bottomSignals || []).map((s) => ({ x: s.date, y: s.pricePct, sig: s }));
@@ -1564,6 +1666,21 @@
           hidden: state.hiddenSeries.has(4),
         },
         {
+          label: 'Agent 4: Retail Crowd',
+          data: retailPts,
+          yAxisID: 'ySignal',
+          borderColor: '#db2777',
+          backgroundColor: '#db2777',
+          borderWidth: 2.0,
+          borderDash: [3, 3],
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointStyle: 'star',
+          tension: 0.25,
+          order: 2,
+          hidden: state.hiddenSeries.has(5),
+        },
+        {
           type: 'bar',
           label: 'Media Volume Saturation',
           data: volPts,
@@ -1573,7 +1690,7 @@
           borderWidth: 1,
           barThickness: 10,
           order: 5,
-          hidden: state.hiddenSeries.has(5),
+          hidden: state.hiddenSeries.has(6),
         },
         {
           type: 'line',
@@ -1589,7 +1706,7 @@
           pointRotation: 180,
           borderWidth: 2,
           order: 1,
-          hidden: state.hiddenSeries.has(6),
+          hidden: state.hiddenSeries.has(7),
         },
         {
           type: 'line',
@@ -1604,7 +1721,7 @@
           pointStyle: 'triangle',
           borderWidth: 2,
           order: 1,
-          hidden: state.hiddenSeries.has(7),
+          hidden: state.hiddenSeries.has(8),
         },
       ];
     }
@@ -1663,10 +1780,16 @@
               return `${ds}: ${fmtSigned(raw.y, '%')}${closeStr}`;
             }
             if (ctx.datasetIndex === 2) {
-              return `${ds}: ${fmtSigned(raw.y)} · ${raw.meta || ''}`;
+              if (ctx.datasetIndex === 5) {
+              return `${ds}: ${fmtSigned(raw.y)} (Buzz ${raw.buzz ?? '—'}/100) · ${raw.meta || ''}`;
+            }
+            return `${ds}: ${fmtSigned(raw.y)} · ${raw.meta || ''}`;
             }
             if (ctx.datasetIndex === 3) {
               return `${ds}: ${raw.y}/100 (Repack ${raw.repack ?? '—'}%, Vol ${raw.vol ?? '—'}) · ${raw.meta || ''}`;
+            }
+            if (ctx.datasetIndex === 5) {
+              return `${ds}: ${fmtSigned(raw.y)} (Buzz ${raw.buzz ?? '—'}/100) · ${raw.meta || ''}`;
             }
             return `${ds}: ${fmtSigned(raw.y)} · ${raw.meta || ''}`;
           },
@@ -1742,7 +1865,7 @@
         const pCtx = document.getElementById('splitPriceChart').getContext('2d');
         state.charts.splitPrice = new Chart(pCtx, {
           type: 'line',
-          data: { datasets: [datasets[0], datasets[1], datasets[6], datasets[7]].map((d) => ({ ...d, yAxisID: 'y' })) },
+          data: { datasets: [datasets[0], datasets[1], datasets[7], datasets[8]].map((d) => ({ ...d, yAxisID: 'y' })) },
           options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -1765,7 +1888,7 @@
         const sCtx = document.getElementById('splitSignalsChart').getContext('2d');
         state.charts.splitSignals = new Chart(sCtx, {
           type: 'line',
-          data: { datasets: [datasets[2], datasets[3], datasets[4], { ...datasets[5], yAxisID: 'yVolume' }].map((d, i) => (i < 3 ? { ...d, yAxisID: 'y' } : d)) },
+          data: { datasets: [datasets[2], datasets[3], datasets[4], datasets[5], { ...datasets[6], yAxisID: 'yVolume' }].map((d, i) => (i < 4 ? { ...d, yAxisID: 'y' } : d)) },
           options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -2083,6 +2206,50 @@
       `;
     }
 
+    function renderRetailPanel() {
+      const r = state.retail;
+      if (!r) return;
+      const score = r.summary?.latestScore ?? 0;
+      const b = score >= 60 ? { cls: 'badge-warn', icon: '⚠' } : score <= -40 ? { cls: 'badge-neg', icon: '▼' } : sentimentBadgeClass(score);
+
+      const badge = document.getElementById('kpiRetailBadge');
+      badge.className = `badge ${b.cls}`;
+      badge.textContent = `${b.icon} ${r.summary?.crowdRegime || 'Mixed'}`;
+      document.getElementById('kpiRetailVal').textContent = fmtSigned(score);
+      document.getElementById('kpiRetailMeta').textContent =
+        `Avg ${fmtSigned(r.summary?.averageScore)} · Peak Buzz ${r.summary?.peakBuzzIndex ?? 50}/100`;
+
+      const evHtml = (r.evidence || []).map((e) => {
+        const mCls = /euphoria|bull/i.test(e.mood || '') ? 'badge-pos' : /capitu|fear/i.test(e.mood || '') ? 'badge-neg' : 'badge-info';
+        const titleEl = e.url
+          ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>`
+          : esc(e.title);
+        return `
+          <div class="evidence-item">
+            <div class="evidence-top">
+              <span><strong>${esc(e.platform || 'Retail')}</strong> · ${esc(e.date)}</span>
+              <span class="badge ${mCls}">${esc(e.mood || 'Mixed')}</span>
+            </div>
+            <h4 class="evidence-title">${titleEl}</h4>
+            <p class="evidence-note">${esc(e.takeaway)}</p>
+          </div>
+        `;
+      }).join('');
+
+      const degHtml = r.degradedReasons?.length
+        ? `<div class="degraded-box"><strong>⚠ Degraded Sources:</strong> ${esc(r.degradedReasons.join(' | '))}</div>`
+        : '';
+
+      document.getElementById('panelRetailContent').innerHTML = `
+        <div class="summary-callout">
+          <strong>Agent 4 Retail Crowd Synthesis:</strong> ${esc(r.summary?.headlineSummary)}
+          ${r.summary?.positioningNote ? `<div style="margin-top:6px;color:var(--ink-secondary)"><strong>Positioning &amp; Crowding:</strong> ${esc(r.summary.positioningNote)}</div>` : ''}
+        </div>
+        <div class="evidence-list">${evHtml || '<p>No retail sentiment evidence returned.</p>'}</div>
+        ${degHtml}
+      `;
+    }
+
     function renderDivergencePanel() {
       if (!state.market || !state.dir || !state.qual || !state.fund) return;
       const dir = state.dir.summary?.latestScore ?? 0;
@@ -2220,7 +2387,31 @@
         `;
       }
 
+      const t = state.tuning;
       document.getElementById('panelBtContent').innerHTML = `
+        <div class="tune-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:13px;">Live Signal Calibration (Instant Replay — Zero API Calls)</strong>
+            <button type="button" id="resetTuneBtn" class="btn-subtle">Reset Defaults (60/60)</button>
+          </div>
+          <div class="tune-grid">
+            <div class="tune-slider-row tabular">
+              <span>▼ Top Risk Threshold: <strong id="lblTopThresh">${t.topThreshold}</strong> / 100</span>
+              <input type="range" id="slTopThresh" min="50" max="85" step="5" value="${t.topThreshold}" />
+            </div>
+            <div class="tune-slider-row tabular">
+              <span>▲ Bottom Setup Threshold: <strong id="lblBotThresh">${t.bottomThreshold}</strong> / 100</span>
+              <input type="range" id="slBotThresh" min="50" max="85" step="5" value="${t.bottomThreshold}" />
+            </div>
+          </div>
+          <div class="tune-checks">
+            <label><input type="checkbox" id="chkParabGate" ${t.requireParabolicGate ? 'checked' : ''} /> Require Parabolic Extension (Tops)</label>
+            <label><input type="checkbox" id="chkOverGate" ${t.requireOversoldGate ? 'checked' : ''} /> Require Oversold Drawdown (Bottoms)</label>
+            <label><input type="checkbox" id="chkTurnGate" ${t.requireCredibleTurnGate ? 'checked' : ''} /> Require Credible Media Turn (Bottoms)</label>
+            <label><input type="checkbox" id="chkUseRetail" ${t.useRetail ? 'checked' : ''} /> Include Agent 4 Retail Crowd</label>
+          </div>
+        </div>
+
         <div class="bt-kpi-row tabular">
           <div class="bt-kpi">
             <div class="bt-kpi-label">▼ Top Risk Signals</div>
@@ -2291,6 +2482,33 @@
       if (suiteBtn) {
         suiteBtn.addEventListener('click', runBacktestSuite);
       }
+
+      const applyTuning = () => {
+        state.tuning.topThreshold = Number(document.getElementById('slTopThresh').value);
+        state.tuning.bottomThreshold = Number(document.getElementById('slBotThresh').value);
+        state.tuning.requireParabolicGate = document.getElementById('chkParabGate').checked;
+        state.tuning.requireOversoldGate = document.getElementById('chkOverGate').checked;
+        state.tuning.requireCredibleTurnGate = document.getElementById('chkTurnGate').checked;
+        state.tuning.useRetail = document.getElementById('chkUseRetail').checked;
+        recomputeInflections();
+        renderCharts();
+        renderDivergencePanel();
+        renderBacktestPanel();
+      };
+      ['slTopThresh', 'slBotThresh', 'chkParabGate', 'chkOverGate', 'chkTurnGate', 'chkUseRetail'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', applyTuning);
+      });
+      const resetBtn = document.getElementById('resetTuneBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.tuning = { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: false, requireOversoldGate: false, requireCredibleTurnGate: false, useRetail: true };
+          recomputeInflections();
+          renderCharts();
+          renderDivergencePanel();
+          renderBacktestPanel();
+        });
+      }
     }
 
     async function runBacktestSuite() {
@@ -2307,10 +2525,11 @@
         try {
           const m = await callAgent('/api/agent/market', { ticker: c.ticker, anchorDate: c.anchorDate, periodMonths: c.periodMonths });
           const p = { ticker: m.ticker, companyName: m.companyName, anchorDate: c.anchorDate, periodMonths: c.periodMonths };
-          const [d, q, f] = await Promise.all([
+          const [d, q, f, r] = await Promise.all([
             callAgent('/api/agent/narrative-direction', p),
             callAgent('/api/agent/narrative-quality', p),
             callAgent('/api/agent/fundamentals', p),
+            callAgent('/api/agent/retail-sentiment', p),
           ]);
           const inf = evaluateInflectionsClient({
             stockSeries: m.stockSeries || [],
@@ -2318,6 +2537,7 @@
             dirSeries: d.series || [],
             qualSeries: q.series || [],
             fundSeries: f.series || [],
+            retailSeries: r.series || [],
           });
           const top60s = (inf?.topSignals || []).map((s) => s.fwd60dPct).filter((v) => v !== null);
           const bot60s = (inf?.bottomSignals || []).map((s) => s.fwd60dPct).filter((v) => v !== null);
@@ -2447,17 +2667,19 @@
           `Mapped <strong>"${esc(resolvedFrom)}"</strong> → <strong>${esc(ticker)}</strong>${companyName ? ` (${esc(companyName)})` : ''} · Launching 4 agents...`;
       }
 
-      btn.textContent = '⟳ Running 4 Agents...';
+      btn.textContent = '⟳ Running 5 Agents...';
 
       state.market = null;
       state.dir = null;
       state.qual = null;
       state.fund = null;
+      state.retail = null;
 
       setAgentPill('pill-market', 'running', 'Market & Index');
       setAgentPill('pill-dir', 'running', 'Agent 1 · Direction');
       setAgentPill('pill-qual', 'running', 'Agent 2 · Quality');
       setAgentPill('pill-fund', 'running', 'Agent 3 · Fundamentals');
+      setAgentPill('pill-retail', 'running', 'Agent 4 · Retail');
 
       // Step 1: Fire Market Agent first (fast ~1-2s) to resolve official companyName + benchmark
       try {
@@ -2525,9 +2747,24 @@
           document.getElementById('panelFundContent').innerHTML = `<div class="degraded-box">✕ Agent 3 failed: ${esc(err.message)}</div>`;
         });
 
-      await Promise.allSettled([p1, p2, p3]);
+      const p4 = callAgent('/api/agent/retail-sentiment', payload)
+        .then((res) => {
+          state.retail = res;
+          setAgentPill('pill-retail', res.degraded ? 'degraded' : 'ready', 'Agent 4 · Retail');
+          recomputeInflections();
+          renderRetailPanel();
+          renderCharts();
+          renderDivergencePanel();
+          renderBacktestPanel();
+        })
+        .catch((err) => {
+          setAgentPill('pill-retail', 'error', 'Agent 4 Error');
+          document.getElementById('panelRetailContent').innerHTML = `<div class="degraded-box">✕ Agent 4 failed: ${esc(err.message)}</div>`;
+        });
+
+      await Promise.allSettled([p1, p2, p3, p4]);
       btn.disabled = false;
-      btn.textContent = '▶ Run 3-Agent Analysis';
+      btn.textContent = '▶ Run 4-Agent Analysis';
     }
 
     // Event Wiring — default period 6M, default anchor date = 6 months before today
