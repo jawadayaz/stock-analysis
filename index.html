@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v03.01)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v04.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -869,6 +869,53 @@
       font-size: 12px;
     }
 
+    .bt-cases-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .bt-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 18px 0 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bt-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .bt-kpi {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+    }
+
+    .bt-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .bt-kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
     .footer {
       margin-top: 28px;
       padding-top: 14px;
@@ -889,7 +936,8 @@
       .kpi-cell {
         border-bottom: 1px solid var(--border);
       }
-      .pillars-grid {
+      .pillars-grid,
+      .bt-kpi-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .evidence-list,
@@ -965,7 +1013,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v03.01</span>
+        <span class="version-badge" id="versionBadge">v04.00</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1097,6 +1145,15 @@
         <button type="button" class="legend-chip" data-series="4">
           <span class="swatch" style="color:var(--c-fund)">◆ ━━</span> Agent 3: Fundamentals
         </button>
+        <button type="button" class="legend-chip" data-series="5">
+          <span class="swatch" style="color:#d97706">▮</span> Media Volume
+        </button>
+        <button type="button" class="legend-chip" data-series="6">
+          <span class="swatch" style="color:#dc2626">▼</span> Top Risk
+        </button>
+        <button type="button" class="legend-chip" data-series="7">
+          <span class="swatch" style="color:#059669">▲</span> Bottom Setup
+        </button>
       </div>
 
       <div class="chart-canvas-wrap" id="unifiedWrap">
@@ -1106,6 +1163,7 @@
       <div class="split-panel-wrap" id="splitWrap">
         <div class="split-box"><canvas id="splitPriceChart"></canvas></div>
         <div class="split-box"><canvas id="splitSignalsChart"></canvas></div>
+        <div class="split-box"><canvas id="splitSpreadChart"></canvas></div>
       </div>
     </section>
 
@@ -1115,6 +1173,7 @@
       <button class="tab-btn" role="tab" data-tab="qual">Agent 2: Narrative Quality</button>
       <button class="tab-btn" role="tab" data-tab="fund">Agent 3: Fundamentals Composite</button>
       <button class="tab-btn" role="tab" data-tab="div">Divergence &amp; Synthesis</button>
+      <button class="tab-btn" role="tab" data-tab="bt">Backtest &amp; Signals</button>
     </nav>
 
     <section class="tab-panel active" id="tab-dir">
@@ -1141,24 +1200,42 @@
       </div>
     </section>
 
+    <section class="tab-panel" id="tab-bt">
+      <div class="panel-surface" id="panelBtContent">
+        <p style="color:var(--ink-secondary);margin:0;">Run an analysis or launch a historical backtest case below to inspect Top Risk &amp; Bottom Setup signals and forward outcomes.</p>
+      </div>
+    </section>
+
     <footer class="footer">
-      <div>Stock Analysis Multi-Agent Framework · 4 Independent Agents (Market + Direction + Quality + Fundamentals)</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v03.01</strong></div>
+      <div>Stock Analysis Multi-Agent Framework · 4 Independent Agents + Inflection &amp; Backtest Engine</div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v04.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v03.01";
+    const APP_VERSION = "v04.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
+
+    const BACKTEST_CASES = [
+      { id: 'smci-top', label: 'SMCI 2024 Blow-Off Top', ticker: 'SMCI', anchorDate: '2024-03-15', periodMonths: 6, expected: 'Top Risk' },
+      { id: 'meta-bot', label: 'META 2022 Capitulation Bottom', ticker: 'META', anchorDate: '2022-11-01', periodMonths: 6, expected: 'Bottom Setup' },
+      { id: 'nvda-surge', label: 'NVDA Mid-2024 Parabolic Surge', ticker: 'NVDA', anchorDate: '2024-06-20', periodMonths: 6, expected: 'Top Risk' },
+      { id: 'pltr-surge', label: 'PLTR Early-2025 Surge', ticker: 'PLTR', anchorDate: '2025-02-18', periodMonths: 6, expected: 'Top Risk' },
+      { id: 'net-top', label: 'NET 2021 Blow-Off Top', ticker: 'NET', anchorDate: '2021-11-18', periodMonths: 6, expected: 'Top Risk' },
+      { id: 'tsla-bot', label: 'TSLA 2023 Capitulation Bottom', ticker: 'TSLA', anchorDate: '2023-01-06', periodMonths: 6, expected: 'Bottom Setup' },
+    ];
 
     const state = {
       market: null,
       dir: null,
       qual: null,
       fund: null,
+      inflections: null,
+      suiteResults: [],
+      suiteRunning: false,
       periodMonths: 6,
       layout: 'unified',
       hiddenSeries: new Set(),
@@ -1166,6 +1243,7 @@
         unified: null,
         splitPrice: null,
         splitSignals: null,
+        splitSpread: null,
       },
     };
 
@@ -1233,12 +1311,180 @@
       return data;
     }
 
+    // ── Deterministic Price Regime & Top/Bottom Inflection Engine (mirrors src/utils/inflectionEngine.js) ──
+    function computePriceRegimeClient(stockSeries = []) {
+      let rollingHigh = 0;
+      return stockSeries.map((pt, idx) => {
+        const close = pt.close;
+        if (close > rollingHigh) rollingHigh = close;
+        const maWinStart = Math.max(0, idx - 49);
+        let sum = 0;
+        for (let j = maWinStart; j <= idx; j++) sum += stockSeries[j].close;
+        const ma50 = sum / (idx - maWinStart + 1);
+        const extFromMa50Pct = ma50 > 0 ? Number((((close - ma50) / ma50) * 100).toFixed(2)) : 0;
+        const base20 = stockSeries[Math.max(0, idx - 20)]?.close || close;
+        const return20dPct = base20 > 0 ? Number((((close - base20) / base20) * 100).toFixed(2)) : 0;
+        const base60 = stockSeries[Math.max(0, idx - 60)]?.close || close;
+        const return60dPct = base60 > 0 ? Number((((close - base60) / base60) * 100).toFixed(2)) : 0;
+        const slopeAccel = Number((return20dPct - (return60dPct / 3)).toFixed(2));
+        const drawdownPct = rollingHigh > 0 ? Number((((close - rollingHigh) / rollingHigh) * 100).toFixed(2)) : 0;
+        return { date: pt.date, close, pctReturn: pt.pctReturn, ma50: Number(ma50.toFixed(2)), extFromMa50Pct, return20dPct, slopeAccel, drawdownPct };
+      });
+    }
+
+    function nearestPoint(sortedSeries, targetDate) {
+      if (!sortedSeries?.length) return null;
+      let best = sortedSeries[0];
+      for (const pt of sortedSeries) {
+        if (pt.date <= targetDate) best = pt;
+        else break;
+      }
+      return best;
+    }
+
+    function forwardReturnDays(stockSeries, fromDate, daysAhead) {
+      if (!stockSeries?.length) return null;
+      const startPt = nearestPoint(stockSeries, fromDate);
+      if (!startPt || !startPt.close) return null;
+      const targetISO = new Date(Date.parse(fromDate + 'T00:00:00Z') + daysAhead * 86400000).toISOString().slice(0, 10);
+      const lastDate = stockSeries.at(-1)?.date;
+      if (!lastDate || targetISO > lastDate) return null;
+      const endPt = stockSeries.find((p) => p.date >= targetISO);
+      if (!endPt || !endPt.close) return null;
+      return Number((((endPt.close - startPt.close) / startPt.close) * 100).toFixed(2));
+    }
+
+    function declusterSignals(candidates, minGapDays = 28) {
+      const sorted = [...candidates].sort((a, b) => b.score - a.score);
+      const picked = [];
+      for (const cand of sorted) {
+        const cMs = Date.parse(cand.date + 'T00:00:00Z');
+        if (!picked.some((p) => Math.abs(cMs - Date.parse(p.date + 'T00:00:00Z')) < minGapDays * 86400000)) {
+          picked.push(cand);
+        }
+      }
+      return picked.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function evaluateInflectionsClient({ stockSeries = [], benchmarkSeries = [], dirSeries = [], qualSeries = [], fundSeries = [] }) {
+      if (!stockSeries.length || (!dirSeries.length && !qualSeries.length && !fundSeries.length)) return null;
+      const regime = computePriceRegimeClient(stockSeries);
+      const dates = (dirSeries.length ? dirSeries : qualSeries.length ? qualSeries : fundSeries).map((p) => p.date);
+      const vols = qualSeries.map((q) => (typeof q.volumeIndex === 'number' ? q.volumeIndex : 50));
+      const meanVol = vols.reduce((a, b) => a + b, 0) / Math.max(1, vols.length);
+      const stdVol = Math.sqrt(vols.reduce((a, b) => a + (b - meanVol) ** 2, 0) / Math.max(1, vols.length)) || 1;
+
+      const bucketTimeline = [];
+      const rawTops = [];
+      const rawBottoms = [];
+
+      for (let i = 0; i < dates.length; i++) {
+        const date = dates[i];
+        const pricePt = nearestPoint(regime, date) || { close: 0, pctReturn: 0, extFromMa50Pct: 0, return20dPct: 0, slopeAccel: 0, drawdownPct: 0 };
+        const dirPt = nearestPoint(dirSeries, date) || { score: 0 };
+        const qualPt = nearestPoint(qualSeries, date) || { score: 50, volumeIndex: 50, repackagingPct: 40 };
+        const fundPt = nearestPoint(fundSeries, date) || { score: 0 };
+
+        const prevDate = dates[Math.max(0, i - 1)];
+        const deltaDir = Math.round(dirPt.score - (nearestPoint(dirSeries, prevDate)?.score ?? dirPt.score));
+        const deltaFund = Math.round(fundPt.score - (nearestPoint(fundSeries, prevDate)?.score ?? fundPt.score));
+        const narrativeFundSpread = Math.round(dirPt.score - fundPt.score);
+
+        const volIdx = typeof qualPt.volumeIndex === 'number' ? qualPt.volumeIndex : 50;
+        const volZ = typeof qualPt.volumeZ === 'number' ? qualPt.volumeZ : Number(((volIdx - meanVol) / stdVol).toFixed(2));
+        const repackPct = typeof qualPt.repackagingPct === 'number' ? qualPt.repackagingPct : (100 - (qualPt.score ?? 50));
+
+        const topChecks = [
+          { label: `Parabolic (${fmtSigned(pricePt.extFromMa50Pct, '%')} vs 50DMA, 20D ${fmtSigned(pricePt.return20dPct, '%')})`, points: 25, fired: pricePt.extFromMa50Pct >= 10 || pricePt.return20dPct >= 15 || pricePt.slopeAccel >= 10 },
+          { label: `Media saturation (Vol ${volIdx}/100, z=${volZ})`, points: 20, fired: volIdx >= 75 || volZ >= 1.0 },
+          { label: `Quality breakdown (${qualPt.score}/100, ${repackPct}% repackaged)`, points: 20, fired: qualPt.score <= 48 || repackPct >= 50 },
+          { label: deltaDir <= -6 ? `Credible rollover (ΔDir ${deltaDir})` : `Bullish froth (Dir ${dirPt.score})`, points: 15, fired: (deltaDir <= -6 && pricePt.extFromMa50Pct > 3) || (dirPt.score >= 70 && qualPt.score <= 52) },
+          { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || narrativeFundSpread >= 20 },
+        ];
+        const topRisk = topChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0);
+
+        const bottomChecks = [
+          { label: `Oversold (${pricePt.extFromMa50Pct}% vs 50DMA, DD ${pricePt.drawdownPct}%)`, points: 25, fired: pricePt.extFromMa50Pct <= -7 || pricePt.drawdownPct <= -15 },
+          { label: volIdx <= 32 ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: 20, fired: (qualPt.score <= 48 && dirPt.score <= -10) || volIdx <= 32 },
+          { label: `Credible contrarian turn (ΔDir +${deltaDir})`, points: 20, fired: deltaDir >= 6 && dirPt.score <= 20 },
+          { label: `Fundamentals stabilizing (Fund ${fundPt.score}, ΔFund ${fmtSigned(deltaFund)})`, points: 20, fired: deltaFund >= 0 && fundPt.score >= 10 },
+          { label: `Fundamentals > Narrative (${narrativeFundSpread})`, points: 15, fired: narrativeFundSpread <= -20 },
+        ];
+        const bottomSetup = bottomChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0);
+
+        const topReasons = topChecks.filter((c) => c.fired).map((c) => c.label);
+        const bottomReasons = bottomChecks.filter((c) => c.fired).map((c) => c.label);
+
+        bucketTimeline.push({ date, pctReturn: pricePt.pctReturn, close: pricePt.close, extFromMa50Pct: pricePt.extFromMa50Pct, drawdownPct: pricePt.drawdownPct, volumeIndex: volIdx, volumeZ: volZ, deltaDir, deltaFund, narrativeFundSpread, topRisk, bottomSetup, topReasons, bottomReasons });
+
+        if (topRisk >= 60) rawTops.push({ type: 'TOP_RISK', date, score: topRisk, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: topReasons, criteriaCount: `${topReasons.length}/5` });
+        if (bottomSetup >= 60) rawBottoms.push({ type: 'BOTTOM_SETUP', date, score: bottomSetup, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: bottomReasons, criteriaCount: `${bottomReasons.length}/5` });
+      }
+
+      const attach = (sigs) => sigs.map((sig) => {
+        const fwd30dPct = forwardReturnDays(stockSeries, sig.date, 30);
+        const fwd60dPct = forwardReturnDays(stockSeries, sig.date, 60);
+        const fwd90dPct = forwardReturnDays(stockSeries, sig.date, 90);
+        const bench60dPct = forwardReturnDays(benchmarkSeries, sig.date, 60);
+        const alpha60dPct = fwd60dPct !== null && bench60dPct !== null ? Number((fwd60dPct - bench60dPct).toFixed(2)) : null;
+        const evalRet = fwd60dPct ?? fwd30dPct;
+        let outcome = 'Pending';
+        if (evalRet !== null) {
+          outcome = sig.type === 'TOP_RISK'
+            ? (evalRet <= 0 || (alpha60dPct !== null && alpha60dPct <= -3) ? 'Hit' : 'Miss')
+            : (evalRet >= 0 || (alpha60dPct !== null && alpha60dPct >= 3) ? 'Hit' : 'Miss');
+        }
+        return { ...sig, fwd30dPct, fwd60dPct, fwd90dPct, alpha60dPct, outcome };
+      });
+
+      const topSignals = attach(declusterSignals(rawTops, 28));
+      const bottomSignals = attach(declusterSignals(rawBottoms, 28));
+      const all = [...topSignals, ...bottomSignals];
+      const evaluated = all.filter((s) => s.outcome === 'Hit' || s.outcome === 'Miss');
+      const hits = evaluated.filter((s) => s.outcome === 'Hit').length;
+      const latest = bucketTimeline.at(-1) || {};
+
+      return {
+        bucketTimeline,
+        topSignals,
+        bottomSignals,
+        summary: {
+          topCount: topSignals.length,
+          bottomCount: bottomSignals.length,
+          evaluatedSignals: evaluated.length,
+          hits,
+          hitRatePct: evaluated.length ? Math.round((hits / evaluated.length) * 100) : null,
+          latestSpread: latest.narrativeFundSpread ?? 0,
+          latestDeltaFund: latest.deltaFund ?? 0,
+          latestTopRisk: latest.topRisk ?? 0,
+          latestBottomSetup: latest.bottomSetup ?? 0,
+        },
+      };
+    }
+
+    function recomputeInflections() {
+      if (state.market && (state.dir || state.qual || state.fund)) {
+        state.inflections = evaluateInflectionsClient({
+          stockSeries: state.market.stockSeries || [],
+          benchmarkSeries: state.market.benchmarkSeries || [],
+          dirSeries: state.dir?.series || [],
+          qualSeries: state.qual?.series || [],
+          fundSeries: state.fund?.series || [],
+        });
+      } else {
+        state.inflections = null;
+      }
+    }
+
     function buildDatasets() {
       const stockPts = (state.market?.stockSeries || []).map((p) => ({ x: p.date, y: p.pctReturn, rawClose: p.close }));
       const benchPts = (state.market?.benchmarkSeries || []).map((p) => ({ x: p.date, y: p.pctReturn, rawClose: p.close }));
       const dirPts = (state.dir?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.theme, outlet: p.keyOutlet }));
-      const qualPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.driver, repack: p.repackagingPct }));
+      const qualPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.driver, repack: p.repackagingPct, vol: p.volumeIndex }));
       const fundPts = (state.fund?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.catalyst }));
+      const volPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.volumeIndex ?? 50, volZ: p.volumeZ ?? 0 }));
+      const topPts = (state.inflections?.topSignals || []).map((s) => ({ x: s.date, y: s.pricePct, sig: s }));
+      const botPts = (state.inflections?.bottomSignals || []).map((s) => ({ x: s.date, y: s.pricePct, sig: s }));
 
       const stockLabel = state.market?.ticker ? `${state.market.ticker} Return (%)` : 'Stock Return (%)';
       const benchLabel = state.market?.benchmark?.name ? `${state.market.benchmark.name} (%)` : 'Benchmark (%)';
@@ -1256,6 +1502,7 @@
           pointHoverRadius: 5,
           pointStyle: 'circle',
           tension: 0.15,
+          order: 2,
           hidden: state.hiddenSeries.has(0),
         },
         {
@@ -1270,6 +1517,7 @@
           pointHoverRadius: 4,
           pointStyle: 'line',
           tension: 0.15,
+          order: 3,
           hidden: state.hiddenSeries.has(1),
         },
         {
@@ -1283,6 +1531,7 @@
           pointHoverRadius: 7,
           pointStyle: 'triangle',
           tension: 0.25,
+          order: 2,
           hidden: state.hiddenSeries.has(2),
         },
         {
@@ -1297,6 +1546,7 @@
           pointHoverRadius: 7,
           pointStyle: 'rect',
           tension: 0.25,
+          order: 2,
           hidden: state.hiddenSeries.has(3),
         },
         {
@@ -1310,7 +1560,51 @@
           pointHoverRadius: 7,
           pointStyle: 'rectRot',
           tension: 0.2,
+          order: 2,
           hidden: state.hiddenSeries.has(4),
+        },
+        {
+          type: 'bar',
+          label: 'Media Volume Saturation',
+          data: volPts,
+          yAxisID: 'yVolume',
+          backgroundColor: 'rgba(217, 119, 6, 0.16)',
+          borderColor: 'rgba(217, 119, 6, 0.35)',
+          borderWidth: 1,
+          barThickness: 10,
+          order: 5,
+          hidden: state.hiddenSeries.has(5),
+        },
+        {
+          type: 'line',
+          label: '▼ Top Risk Signal',
+          data: topPts,
+          yAxisID: 'yPrice',
+          showLine: false,
+          borderColor: '#991b1b',
+          backgroundColor: '#dc2626',
+          pointRadius: 9,
+          pointHoverRadius: 11,
+          pointStyle: 'triangle',
+          pointRotation: 180,
+          borderWidth: 2,
+          order: 1,
+          hidden: state.hiddenSeries.has(6),
+        },
+        {
+          type: 'line',
+          label: '▲ Bottom Setup Signal',
+          data: botPts,
+          yAxisID: 'yPrice',
+          showLine: false,
+          borderColor: '#065f46',
+          backgroundColor: '#059669',
+          pointRadius: 9,
+          pointHoverRadius: 11,
+          pointStyle: 'triangle',
+          borderWidth: 2,
+          order: 1,
+          hidden: state.hiddenSeries.has(7),
         },
       ];
     }
@@ -1356,6 +1650,14 @@
           label: (ctx) => {
             const ds = ctx.dataset.label;
             const raw = ctx.raw || {};
+            if (raw.sig) {
+              const s = raw.sig;
+              const fwd = s.fwd60dPct !== null ? ` · +60D: ${fmtSigned(s.fwd60dPct, '%')} (${s.outcome})` : '';
+              return `${ds}: ${s.score}/100 (${s.criteriaCount})${fwd} — ${s.reasons.slice(0, 2).join('; ')}`;
+            }
+            if (ctx.dataset.yAxisID === 'yVolume') {
+              return `${ds}: ${raw.y}/100 (z=${raw.volZ ?? 0})`;
+            }
             if (ctx.datasetIndex <= 1) {
               const closeStr = raw.rawClose ? ` ($${raw.rawClose})` : '';
               return `${ds}: ${fmtSigned(raw.y, '%')}${closeStr}`;
@@ -1364,7 +1666,7 @@
               return `${ds}: ${fmtSigned(raw.y)} · ${raw.meta || ''}`;
             }
             if (ctx.datasetIndex === 3) {
-              return `${ds}: ${raw.y}/100 (Repack ${raw.repack ?? '—'}%) · ${raw.meta || ''}`;
+              return `${ds}: ${raw.y}/100 (Repack ${raw.repack ?? '—'}%, Vol ${raw.vol ?? '—'}) · ${raw.meta || ''}`;
             }
             return `${ds}: ${fmtSigned(raw.y)} · ${raw.meta || ''}`;
           },
@@ -1419,6 +1721,14 @@
               ticks: { color: '#475569' },
               grid: { drawOnChartArea: false },
             },
+            yVolume: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 240,
+              display: false,
+              grid: { drawOnChartArea: false },
+            },
           },
         },
       });
@@ -1427,11 +1737,12 @@
       if (state.layout === 'split') {
         if (state.charts.splitPrice) state.charts.splitPrice.destroy();
         if (state.charts.splitSignals) state.charts.splitSignals.destroy();
+        if (state.charts.splitSpread) state.charts.splitSpread.destroy();
 
         const pCtx = document.getElementById('splitPriceChart').getContext('2d');
         state.charts.splitPrice = new Chart(pCtx, {
           type: 'line',
-          data: { datasets: datasets.slice(0, 2).map((d) => ({ ...d, yAxisID: 'y' })) },
+          data: { datasets: [datasets[0], datasets[1], datasets[6], datasets[7]].map((d) => ({ ...d, yAxisID: 'y' })) },
           options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -1443,7 +1754,7 @@
             scales: {
               x: xScale,
               y: {
-                title: { display: true, text: 'Price & Benchmark (%)', font: { size: 11, weight: '600' } },
+                title: { display: true, text: 'Price, Benchmark & Top/Bottom Pins (%)', font: { size: 11, weight: '600' } },
                 ticks: { callback: (v) => `${v > 0 ? '+' : ''}${v}%` },
                 grid: { color: '#e2e8f0' },
               },
@@ -1454,7 +1765,7 @@
         const sCtx = document.getElementById('splitSignalsChart').getContext('2d');
         state.charts.splitSignals = new Chart(sCtx, {
           type: 'line',
-          data: { datasets: datasets.slice(2).map((d) => ({ ...d, yAxisID: 'y' })) },
+          data: { datasets: [datasets[2], datasets[3], datasets[4], { ...datasets[5], yAxisID: 'yVolume' }].map((d, i) => (i < 3 ? { ...d, yAxisID: 'y' } : d)) },
           options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -1468,7 +1779,63 @@
               y: {
                 min: -100,
                 max: 100,
-                title: { display: true, text: 'Agent Signals', font: { size: 11, weight: '600' } },
+                title: { display: true, text: 'Agent Signals & Volume', font: { size: 11, weight: '600' } },
+                grid: { color: '#e2e8f0' },
+              },
+              yVolume: { min: 0, max: 220, display: false },
+            },
+          },
+        });
+
+        const tl = state.inflections?.bucketTimeline || [];
+        const spCtx = document.getElementById('splitSpreadChart').getContext('2d');
+        state.charts.splitSpread = new Chart(spCtx, {
+          type: 'line',
+          data: {
+            datasets: [
+              {
+                label: 'Narrative − Fundamentals Spread',
+                data: tl.map((r) => ({ x: r.date, y: r.narrativeFundSpread })),
+                borderColor: '#0f172a',
+                backgroundColor: 'rgba(15, 23, 42, 0.08)',
+                fill: true,
+                borderWidth: 2,
+                pointRadius: 2.5,
+                tension: 0.2,
+              },
+              {
+                label: 'Top Risk Score (0..100)',
+                data: tl.map((r) => ({ x: r.date, y: r.topRisk })),
+                borderColor: '#dc2626',
+                borderDash: [5, 3],
+                borderWidth: 1.8,
+                pointRadius: 2,
+                tension: 0.2,
+              },
+              {
+                label: 'Bottom Setup Score (0..100)',
+                data: tl.map((r) => ({ x: r.date, y: r.bottomSetup })),
+                borderColor: '#059669',
+                borderDash: [2, 3],
+                borderWidth: 1.8,
+                pointRadius: 2,
+                tension: 0.2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+              annotation: { annotations: anchorAnnotation(anchorDate) },
+            },
+            scales: {
+              x: xScale,
+              y: {
+                min: -100,
+                max: 100,
+                title: { display: true, text: 'Spread & Top/Bottom Scores', font: { size: 11, weight: '600' } },
                 grid: { color: '#e2e8f0' },
               },
             },
@@ -1747,10 +2114,13 @@
         priceVsFundNote += ' Price trajectory broadly reflects the fundamental composite direction.';
       }
 
+      const inf = state.inflections;
+      const mSum = state.market.summary || {};
+
       document.getElementById('panelDivContent').innerHTML = `
         <div class="divergence-grid">
           <div class="div-card">
-            <h4>1. Credible Narrative vs. Fundamentals</h4>
+            <h4>1. Credible Narrative vs. Fundamentals (Spread: ${fmtSigned(dirVsFundGap)})</h4>
             <p>${esc(dirFundNote)}</p>
           </div>
           <div class="div-card">
@@ -1758,20 +2128,232 @@
             <p>${esc(qualityWarning)}</p>
           </div>
           <div class="div-card">
-            <h4>3. Price Alpha vs. Fundamentals</h4>
-            <p>${esc(priceVsFundNote)}</p>
+            <h4>3. Price Parabolic Extension &amp; Drawdown</h4>
+            <p class="tabular">
+              ${esc(priceVsFundNote)} Peak extension above 50D MA: <strong>${fmtSigned(mSum.maxExtFromMa50Pct ?? 0, '%')}</strong> (${esc(mSum.parabolicPeakDate || '—')}) · Max drawdown: <strong>${mSum.maxDrawdownPct ?? 0}%</strong> (${esc(mSum.exhaustionLowDate || '—')}).
+            </p>
           </div>
           <div class="div-card">
-            <h4>4. Multi-Agent Snapshot (Latest)</h4>
+            <h4>4. Current Inflection Regime &amp; Momentum</h4>
             <p class="tabular">
-              Stock Return: <strong>${fmtSigned(state.market.summary?.stockReturnPct, '%')}</strong> ·
-              Direction: <strong>${fmtSigned(dir)}</strong> ·
-              Quality: <strong>${qual}/100</strong> ·
-              Fundamentals: <strong>${fmtSigned(fund)}</strong>
+              Top Risk: <strong>${inf?.summary?.latestTopRisk ?? 0}/100</strong> ·
+              Bottom Setup: <strong>${inf?.summary?.latestBottomSetup ?? 0}/100</strong> ·
+              Δ Fundamentals: <strong>${fmtSigned(inf?.summary?.latestDeltaFund ?? 0)}</strong> ·
+              Signals Fired: <strong>${inf?.summary?.topCount ?? 0} ▼ Top / ${inf?.summary?.bottomCount ?? 0} ▲ Bottom</strong>
             </p>
           </div>
         </div>
       `;
+    }
+
+    function renderBacktestPanel() {
+      const inf = state.inflections;
+      const allSigs = inf ? [...inf.topSignals, ...inf.bottomSignals].sort((a, b) => a.date.localeCompare(b.date)) : [];
+
+      const sigRows = allSigs.map((s) => {
+        const isTop = s.type === 'TOP_RISK';
+        const sigBadge = isTop
+          ? `<span class="badge badge-neg">▼ Top Risk ${s.score}</span>`
+          : `<span class="badge badge-pos">▲ Bottom ${s.score}</span>`;
+        const outBadge = s.outcome === 'Hit'
+          ? `<span class="badge badge-pos">✓ Hit</span>`
+          : s.outcome === 'Miss'
+            ? `<span class="badge badge-neg">✕ Miss</span>`
+            : `<span class="badge">⏳ Pending</span>`;
+        return `
+          <tr>
+            <td class="tabular"><strong>${esc(s.date)}</strong></td>
+            <td>${sigBadge}</td>
+            <td style="font-size:12px;color:var(--ink-secondary)"><strong>${esc(s.criteriaCount)}:</strong> ${esc(s.reasons.join(' · '))}</td>
+            <td class="num">$${esc(s.close)}</td>
+            <td class="num">${s.fwd30dPct !== null ? fmtSigned(s.fwd30dPct, '%') : '—'}</td>
+            <td class="num">${s.fwd60dPct !== null ? fmtSigned(s.fwd60dPct, '%') : '—'}</td>
+            <td class="num">${s.fwd90dPct !== null ? fmtSigned(s.fwd90dPct, '%') : '—'}</td>
+            <td class="num">${s.alpha60dPct !== null ? fmtSigned(s.alpha60dPct, '%') : '—'}</td>
+            <td>${outBadge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const caseBtns = BACKTEST_CASES.map((c) => `
+        <button type="button" class="btn-subtle" data-bt-case="${esc(c.id)}">
+          ${c.expected === 'Top Risk' ? '▼' : '▲'} ${esc(c.label)}
+        </button>
+      `).join('');
+
+      let suiteHtml = '';
+      if (state.suiteResults.length) {
+        const totalEval = state.suiteResults.reduce((a, r) => a + (r.evaluated || 0), 0);
+        const totalHits = state.suiteResults.reduce((a, r) => a + (r.hits || 0), 0);
+        const aggRate = totalEval ? `${Math.round((totalHits / totalEval) * 100)}% (${totalHits}/${totalEval})` : '—';
+        const sRows = state.suiteResults.map((r) => `
+          <tr>
+            <td><strong>${esc(r.label)}</strong></td>
+            <td class="tabular">${esc(r.ticker)} · ${esc(r.anchorDate)}</td>
+            <td class="num">${r.topCount} ▼ / ${r.bottomCount} ▲</td>
+            <td class="num">${r.avgTop60d !== null ? fmtSigned(r.avgTop60d, '%') : '—'}</td>
+            <td class="num">${r.avgBot60d !== null ? fmtSigned(r.avgBot60d, '%') : '—'}</td>
+            <td><span class="badge ${r.hitRatePct >= 60 ? 'badge-pos' : r.hitRatePct !== null ? 'badge-warn' : ''}">${r.hitRatePct !== null ? `${r.hitRatePct}% (${r.hits}/${r.evaluated})` : 'No eval'}</span></td>
+          </tr>
+        `).join('');
+        suiteHtml = `
+          <div style="margin-top:14px;">
+            <div class="summary-callout">
+              <strong>Aggregate Backtest Hit Rate:</strong> ${esc(aggRate)} across ${state.suiteResults.length} historical turning-point cases.
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Historical Case</th>
+                    <th>Ticker &amp; Anchor</th>
+                    <th class="num">Signals Fired</th>
+                    <th class="num">Avg +60D After ▼ Top</th>
+                    <th class="num">Avg +60D After ▲ Bottom</th>
+                    <th>Hit Rate</th>
+                  </tr>
+                </thead>
+                <tbody>${sRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('panelBtContent').innerHTML = `
+        <div class="bt-kpi-row tabular">
+          <div class="bt-kpi">
+            <div class="bt-kpi-label">▼ Top Risk Signals</div>
+            <div class="bt-kpi-val">${inf?.summary?.topCount ?? 0}</div>
+          </div>
+          <div class="bt-kpi">
+            <div class="bt-kpi-label">▲ Bottom Setups</div>
+            <div class="bt-kpi-val">${inf?.summary?.bottomCount ?? 0}</div>
+          </div>
+          <div class="bt-kpi">
+            <div class="bt-kpi-label">Evaluated Forward</div>
+            <div class="bt-kpi-val">${inf?.summary?.evaluatedSignals ?? 0}</div>
+          </div>
+          <div class="bt-kpi">
+            <div class="bt-kpi-label">Current Run Hit Rate</div>
+            <div class="bt-kpi-val">${inf?.summary?.hitRatePct !== null && inf?.summary?.hitRatePct !== undefined ? `${inf.summary.hitRatePct}%` : '—'}</div>
+          </div>
+        </div>
+
+        ${sigRows ? `
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Signal Date</th>
+                  <th>Signal</th>
+                  <th>Fired Criteria (5-Factor Model)</th>
+                  <th class="num">Price</th>
+                  <th class="num">+30D</th>
+                  <th class="num">+60D</th>
+                  <th class="num">+90D</th>
+                  <th class="num">60D Alpha</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody>${sigRows}</tbody>
+            </table>
+          </div>
+        ` : `<div class="summary-callout">No high-conviction Top Risk (≥60) or Bottom Setup (≥60) signals fired in this window. Try one of the historical turning-point cases below to stress-test the detector.</div>`}
+
+        <div class="bt-header-row">
+          <div>
+            <strong style="font-size:14px;">Historical Stress-Test &amp; Backtest Lab</strong>
+            <div style="font-size:12px;color:var(--ink-secondary)">Click any famous turning point to load it immediately, or run the full 6-case benchmark suite.</div>
+          </div>
+          <button type="button" id="runSuiteBtn" class="btn-primary" ${state.suiteRunning ? 'disabled' : ''}>
+            ${state.suiteRunning ? '⟳ Running Backtest Suite...' : '▶ Run 6-Case Backtest Suite'}
+          </button>
+        </div>
+        <div class="bt-cases-grid">${caseBtns}</div>
+        <div id="btSuiteStatus" style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;"></div>
+        ${suiteHtml}
+      `;
+
+      document.querySelectorAll('[data-bt-case]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const c = BACKTEST_CASES.find((x) => x.id === btn.dataset.btCase);
+          if (!c) return;
+          document.getElementById('tickerInput').value = c.ticker;
+          setPeriod(c.periodMonths, false);
+          document.getElementById('anchorDateInput').value = c.anchorDate;
+          syncPeriodConstraints(false);
+          runAllAgents();
+        });
+      });
+
+      const suiteBtn = document.getElementById('runSuiteBtn');
+      if (suiteBtn) {
+        suiteBtn.addEventListener('click', runBacktestSuite);
+      }
+    }
+
+    async function runBacktestSuite() {
+      if (state.suiteRunning) return;
+      state.suiteRunning = true;
+      state.suiteResults = [];
+      renderBacktestPanel();
+
+      for (let i = 0; i < BACKTEST_CASES.length; i++) {
+        const c = BACKTEST_CASES[i];
+        const statusEl = document.getElementById('btSuiteStatus');
+        if (statusEl) statusEl.textContent = `⟳ Running case ${i + 1}/${BACKTEST_CASES.length}: ${c.label} (${c.ticker} @ ${c.anchorDate})...`;
+
+        try {
+          const m = await callAgent('/api/agent/market', { ticker: c.ticker, anchorDate: c.anchorDate, periodMonths: c.periodMonths });
+          const p = { ticker: m.ticker, companyName: m.companyName, anchorDate: c.anchorDate, periodMonths: c.periodMonths };
+          const [d, q, f] = await Promise.all([
+            callAgent('/api/agent/narrative-direction', p),
+            callAgent('/api/agent/narrative-quality', p),
+            callAgent('/api/agent/fundamentals', p),
+          ]);
+          const inf = evaluateInflectionsClient({
+            stockSeries: m.stockSeries || [],
+            benchmarkSeries: m.benchmarkSeries || [],
+            dirSeries: d.series || [],
+            qualSeries: q.series || [],
+            fundSeries: f.series || [],
+          });
+          const top60s = (inf?.topSignals || []).map((s) => s.fwd60dPct).filter((v) => v !== null);
+          const bot60s = (inf?.bottomSignals || []).map((s) => s.fwd60dPct).filter((v) => v !== null);
+          state.suiteResults.push({
+            label: c.label,
+            ticker: c.ticker,
+            anchorDate: c.anchorDate,
+            topCount: inf?.summary?.topCount ?? 0,
+            bottomCount: inf?.summary?.bottomCount ?? 0,
+            evaluated: inf?.summary?.evaluatedSignals ?? 0,
+            hits: inf?.summary?.hits ?? 0,
+            hitRatePct: inf?.summary?.hitRatePct ?? null,
+            avgTop60d: top60s.length ? Number((top60s.reduce((a, b) => a + b, 0) / top60s.length).toFixed(2)) : null,
+            avgBot60d: bot60s.length ? Number((bot60s.reduce((a, b) => a + b, 0) / bot60s.length).toFixed(2)) : null,
+          });
+        } catch (err) {
+          state.suiteResults.push({
+            label: `${c.label} (Error: ${err.message})`,
+            ticker: c.ticker,
+            anchorDate: c.anchorDate,
+            topCount: 0,
+            bottomCount: 0,
+            evaluated: 0,
+            hits: 0,
+            hitRatePct: null,
+            avgTop60d: null,
+            avgBot60d: null,
+          });
+        }
+        renderBacktestPanel();
+      }
+
+      state.suiteRunning = false;
+      renderBacktestPanel();
+      const statusEl = document.getElementById('btSuiteStatus');
+      if (statusEl) statusEl.textContent = '✓ Completed 6-case historical backtest suite.';
     }
 
     function maxAllowedAnchor(periodMonths) {
@@ -1899,9 +2481,11 @@
         .then((res) => {
           state.dir = res;
           setAgentPill('pill-dir', res.degraded ? 'degraded' : 'ready', 'Agent 1 · Direction');
+          recomputeInflections();
           renderDirPanel();
           renderCharts();
           renderDivergencePanel();
+          renderBacktestPanel();
         })
         .catch((err) => {
           setAgentPill('pill-dir', 'error', 'Agent 1 Error');
@@ -1912,9 +2496,11 @@
         .then((res) => {
           state.qual = res;
           setAgentPill('pill-qual', res.degraded ? 'degraded' : 'ready', 'Agent 2 · Quality');
+          recomputeInflections();
           renderQualPanel();
           renderCharts();
           renderDivergencePanel();
+          renderBacktestPanel();
         })
         .catch((err) => {
           setAgentPill('pill-qual', 'error', 'Agent 2 Error');
@@ -1925,9 +2511,11 @@
         .then((res) => {
           state.fund = res;
           setAgentPill('pill-fund', res.degraded ? 'degraded' : 'ready', 'Agent 3 · Fundamentals');
+          recomputeInflections();
           renderFundPanel();
           renderCharts();
           renderDivergencePanel();
+          renderBacktestPanel();
         })
         .catch((err) => {
           setAgentPill('pill-fund', 'error', 'Agent 3 Error');
@@ -2111,6 +2699,9 @@
         renderCharts();
       });
     });
+
+    // Render Backtest Lab cases immediately so user can click any historical case on load
+    renderBacktestPanel();
 
     // Auto-run if ticker query param passed
     if (urlParams.get('ticker')) {
