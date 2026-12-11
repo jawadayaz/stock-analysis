@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.01)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -965,6 +965,30 @@
       cursor: pointer;
     }
 
+    .btn-toggle {
+      height: 32px;
+      padding: 0 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .btn-toggle.active {
+      background: #fdf2f8;
+      color: #9d174d;
+      border-color: #db2777;
+    }
+
     .footer {
       margin-top: 28px;
       padding-top: 14px;
@@ -1062,7 +1086,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v05.00</span>
+        <span class="version-badge" id="versionBadge">v05.01</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1216,6 +1240,9 @@
         <button type="button" class="legend-chip" data-series="8">
           <span class="swatch" style="color:#059669">▲</span> Bottom Setup
         </button>
+        <button type="button" id="retailBoostHeaderBtn" class="btn-toggle active" title="Toggle Agent 4 Retail FOMO/Capitulation (+15 additive booster) in Top/Bottom signal scoring">
+          ★ Retail Booster (+15): ON
+        </button>
       </div>
 
       <div class="chart-canvas-wrap" id="unifiedWrap">
@@ -1277,13 +1304,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.01</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v05.00";
+    const APP_VERSION = "v05.01";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1482,30 +1509,30 @@
 
         const parabolicFired = pricePt.extFromMa50Pct >= 10 || pricePt.return20dPct >= 15 || pricePt.slopeAccel >= 10;
         const topChecks = [
-          { label: `Parabolic (${fmtSigned(pricePt.extFromMa50Pct, '%')} vs 50DMA, 20D ${fmtSigned(pricePt.return20dPct, '%')})`, points: retailActive ? 20 : 25, fired: parabolicFired },
-          { label: `Media saturation (Vol ${volIdx}/100, z=${volZ})`, points: retailActive ? 15 : 20, fired: volIdx >= 75 || volZ >= 1.0 },
-          { label: `Quality breakdown (${qualPt.score}/100, ${repackPct}% repackaged)`, points: retailActive ? 15 : 20, fired: qualPt.score <= 48 || repackPct >= 50 },
+          { label: `Parabolic (${fmtSigned(pricePt.extFromMa50Pct, '%')} vs 50DMA, 20D ${fmtSigned(pricePt.return20dPct, '%')})`, points: 25, fired: parabolicFired },
+          { label: `Media saturation (Vol ${volIdx}/100, z=${volZ})`, points: 20, fired: volIdx >= 75 || volZ >= 1.0 },
+          { label: `Quality breakdown (${qualPt.score}/100, ${repackPct}% repackaged)`, points: 20, fired: qualPt.score <= 48 || repackPct >= 50 },
           { label: deltaDir <= -6 ? `Credible rollover (ΔDir ${deltaDir})` : `Bullish froth (Dir ${dirPt.score})`, points: 15, fired: (deltaDir <= -6 && pricePt.extFromMa50Pct > 3) || (dirPt.score >= 70 && qualPt.score <= 52) },
-          { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: retailActive ? 15 : 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || narrativeFundSpread >= 20 },
+          { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || narrativeFundSpread >= 20 },
         ];
         if (retailActive) {
-          topChecks.push({ label: `Retail FOMO/euphoria (Retail +${retPt.score}, Buzz ${buzzIdx}/100)`, points: 20, fired: retPt.score >= 65 && (buzzIdx >= 70 || buzzZ >= 0.9) });
+          topChecks.push({ label: `Retail FOMO booster (+15: Retail +${retPt.score}, Buzz ${buzzIdx}/100)`, points: 15, fired: retPt.score >= 65 && (buzzIdx >= 70 || buzzZ >= 0.9) });
         }
-        const topRisk = topChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0);
+        const topRisk = Math.min(100, topChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0));
 
         const oversoldFired = pricePt.extFromMa50Pct <= -7 || pricePt.drawdownPct <= -15;
         const credibleTurnFired = deltaDir >= 6 && dirPt.score <= 20;
         const bottomChecks = [
-          { label: `Oversold (${pricePt.extFromMa50Pct}% vs 50DMA, DD ${pricePt.drawdownPct}%)`, points: retailActive ? 20 : 25, fired: oversoldFired },
-          { label: volIdx <= 32 ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: retailActive ? 15 : 20, fired: (qualPt.score <= 48 && dirPt.score <= -10) || volIdx <= 32 },
-          { label: `Credible contrarian turn (ΔDir +${deltaDir})`, points: retailActive ? 15 : 20, fired: credibleTurnFired },
-          { label: `Fundamentals stabilizing (Fund ${fundPt.score}, ΔFund ${fmtSigned(deltaFund)})`, points: retailActive ? 15 : 20, fired: deltaFund >= 0 && fundPt.score >= 10 },
+          { label: `Oversold (${pricePt.extFromMa50Pct}% vs 50DMA, DD ${pricePt.drawdownPct}%)`, points: 25, fired: oversoldFired },
+          { label: volIdx <= 32 ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: 20, fired: (qualPt.score <= 48 && dirPt.score <= -10) || volIdx <= 32 },
+          { label: `Credible contrarian turn (ΔDir +${deltaDir})`, points: 20, fired: credibleTurnFired },
+          { label: `Fundamentals stabilizing (Fund ${fundPt.score}, ΔFund ${fmtSigned(deltaFund)})`, points: 20, fired: deltaFund >= 0 && fundPt.score >= 10 },
           { label: `Fundamentals > Narrative (${narrativeFundSpread})`, points: 15, fired: narrativeFundSpread <= -20 },
         ];
         if (retailActive) {
-          bottomChecks.push({ label: `Retail capitulation/apathy (Retail ${retPt.score}, Buzz ${buzzIdx}/100)`, points: 20, fired: retPt.score <= -45 || (retPt.score <= -25 && buzzIdx <= 32) });
+          bottomChecks.push({ label: `Retail capitulation booster (+15: Retail ${retPt.score}, Buzz ${buzzIdx}/100)`, points: 15, fired: retPt.score <= -45 || (retPt.score <= -25 && buzzIdx <= 32) });
         }
-        const bottomSetup = bottomChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0);
+        const bottomSetup = Math.min(100, bottomChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0));
         const totalFactors = topChecks.length;
 
         const topReasons = topChecks.filter((c) => c.fired).map((c) => c.label);
@@ -2392,7 +2419,12 @@
         <div class="tune-box">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <strong style="font-size:13px;">Live Signal Calibration (Instant Replay — Zero API Calls)</strong>
-            <button type="button" id="resetTuneBtn" class="btn-subtle">Reset Defaults (60/60)</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="toggleRetailBoostBtn" class="btn-toggle ${t.useRetail ? 'active' : ''}">
+                ${t.useRetail ? '✓ ★ Additive Retail (+15): ON' : '○ ★ Additive Retail (+15): OFF'}
+              </button>
+              <button type="button" id="resetTuneBtn" class="btn-subtle">Reset Defaults (60/60)</button>
+            </div>
           </div>
           <div class="tune-grid">
             <div class="tune-slider-row tabular">
@@ -2408,7 +2440,6 @@
             <label><input type="checkbox" id="chkParabGate" ${t.requireParabolicGate ? 'checked' : ''} /> Require Parabolic Extension (Tops)</label>
             <label><input type="checkbox" id="chkOverGate" ${t.requireOversoldGate ? 'checked' : ''} /> Require Oversold Drawdown (Bottoms)</label>
             <label><input type="checkbox" id="chkTurnGate" ${t.requireCredibleTurnGate ? 'checked' : ''} /> Require Credible Media Turn (Bottoms)</label>
-            <label><input type="checkbox" id="chkUseRetail" ${t.useRetail ? 'checked' : ''} /> Include Agent 4 Retail Crowd</label>
           </div>
         </div>
 
@@ -2489,26 +2520,49 @@
         state.tuning.requireParabolicGate = document.getElementById('chkParabGate').checked;
         state.tuning.requireOversoldGate = document.getElementById('chkOverGate').checked;
         state.tuning.requireCredibleTurnGate = document.getElementById('chkTurnGate').checked;
-        state.tuning.useRetail = document.getElementById('chkUseRetail').checked;
+        syncRetailBoostButtons();
         recomputeInflections();
         renderCharts();
         renderDivergencePanel();
         renderBacktestPanel();
       };
-      ['slTopThresh', 'slBotThresh', 'chkParabGate', 'chkOverGate', 'chkTurnGate', 'chkUseRetail'].forEach((id) => {
+      ['slTopThresh', 'slBotThresh', 'chkParabGate', 'chkOverGate', 'chkTurnGate'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('change', applyTuning);
       });
+      const rtBtn = document.getElementById('toggleRetailBoostBtn');
+      if (rtBtn) {
+        rtBtn.addEventListener('click', toggleAdditiveRetail);
+      }
       const resetBtn = document.getElementById('resetTuneBtn');
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
           state.tuning = { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: false, requireOversoldGate: false, requireCredibleTurnGate: false, useRetail: true };
+          syncRetailBoostButtons();
           recomputeInflections();
           renderCharts();
           renderDivergencePanel();
           renderBacktestPanel();
         });
       }
+    }
+
+    function syncRetailBoostButtons() {
+      const on = state.tuning.useRetail;
+      const hdr = document.getElementById('retailBoostHeaderBtn');
+      if (hdr) {
+        hdr.classList.toggle('active', on);
+        hdr.textContent = on ? '★ Retail Booster (+15): ON' : '○ Retail Booster (+15): OFF';
+      }
+    }
+
+    function toggleAdditiveRetail() {
+      state.tuning.useRetail = !state.tuning.useRetail;
+      syncRetailBoostButtons();
+      recomputeInflections();
+      renderCharts();
+      renderDivergencePanel();
+      renderBacktestPanel();
     }
 
     async function runBacktestSuite() {
@@ -2939,6 +2993,8 @@
         renderCharts();
       });
     });
+
+    document.getElementById('retailBoostHeaderBtn').addEventListener('click', toggleAdditiveRetail);
 
     // Render Backtest Lab cases immediately so user can click any historical case on load
     renderBacktestPanel();
