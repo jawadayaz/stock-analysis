@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v07.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v07.01)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1268,7 +1268,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v07.00</span>
+        <span class="version-badge" id="versionBadge">v07.01</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1501,13 +1501,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection, Trade Sim &amp; Portfolio Radar</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v07.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v07.01</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v07.00";
+    const APP_VERSION = "v07.01";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -3107,6 +3107,155 @@
       try {
         localStorage.setItem(SAVED_PF_KEY, JSON.stringify(list));
       } catch {}
+      pushPortfolios(list);
+    }
+
+    // ── Cross-device sync (server-side KV, keyed by a private sync code) ──
+    const SYNC_CODE_KEY = 'stock_analysis_sync_code_v1';
+    const SYNC_LINKED_KEY = 'stock_analysis_sync_linked_v1';
+    const syncUi = { status: 'connecting', msg: 'Connecting…', panelOpen: false, memCode: null };
+
+    function genSyncCode() {
+      const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';
+      const bytes = new Uint8Array(24);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+    }
+    function getSyncCode() {
+      try {
+        let c = localStorage.getItem(SYNC_CODE_KEY);
+        if (!c) { c = genSyncCode(); localStorage.setItem(SYNC_CODE_KEY, c); }
+        return c;
+      } catch {
+        return syncUi.memCode || (syncUi.memCode = genSyncCode());
+      }
+    }
+    function setSyncStatus(status, msg) {
+      syncUi.status = status;
+      syncUi.msg = msg;
+      renderSyncBar();
+    }
+    async function syncFetch(path, opts = {}) {
+      const res = await fetch(`${ACTIVE_WORKER_URL}${path}`, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', 'X-Sync-Key': getSyncCode(), ...(opts.headers || {}) },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+    async function pushPortfolios(list) {
+      try {
+        await syncFetch('/api/sync/portfolios', { method: 'PUT', body: JSON.stringify({ portfolios: list }) });
+        setSyncStatus('ok', 'Synced');
+      } catch (err) {
+        setSyncStatus('error', `Sync failed: ${err.message}`);
+      }
+    }
+    async function pushSnapshot() {
+      const pf = state.portfolio;
+      const okRecords = Object.values(pf.records).filter((r) => r && !r.error);
+      if (!okRecords.length) return;
+      setSyncStatus('connecting', 'Saving scan to server…');
+      try {
+        await syncFetch('/api/sync/snapshot', {
+          method: 'PUT',
+          body: JSON.stringify({
+            snapshot: {
+              title: pf.title, description: pf.description, tickers: pf.tickers, records: pf.records,
+              scan: pf.lastScan || null, appVersion: APP_VERSION,
+            },
+          }),
+        });
+        setSyncStatus('ok', 'Scan saved to server');
+      } catch (err) {
+        setSyncStatus('error', `Scan not saved: ${err.message}`);
+      }
+    }
+    async function initSync() {
+      const code = getSyncCode();
+      try {
+        const data = await syncFetch('/api/sync/state');
+        const local = loadSavedPortfolios();
+        const firstLink = (() => { try { return localStorage.getItem(SYNC_LINKED_KEY) !== code; } catch { return false; } })();
+        let merged = data.portfolios;
+        let needsPush = false;
+        if (merged === null) {
+          merged = local;
+          needsPush = local.length > 0;
+        } else if (firstLink) {
+          const titles = new Set(merged.map((p) => p.title));
+          const extra = local.filter((p) => !titles.has(p.title));
+          if (extra.length) { merged = [...merged, ...extra].slice(0, 12); needsPush = true; }
+        }
+        try {
+          localStorage.setItem(SAVED_PF_KEY, JSON.stringify(merged));
+          localStorage.setItem(SYNC_LINKED_KEY, code);
+        } catch {}
+        if (needsPush) await pushPortfolios(merged);
+
+        const pf = state.portfolio;
+        const snap = data.snapshot;
+        if (snap && snap.records && !pf.running && !Object.keys(pf.records).length) {
+          pf.title = snap.title || pf.title;
+          pf.description = snap.description || pf.description;
+          pf.tickers = Array.isArray(snap.tickers) && snap.tickers.length ? snap.tickers : pf.tickers;
+          pf.records = snap.records;
+          pf.lastScan = snap.scan || null;
+          pf.progressPct = 100;
+          const when = snap.savedAt ? new Date(snap.savedAt).toLocaleString() : 'earlier';
+          const sc = snap.scan ? ` (Anchor ${snap.scan.anchorDate}, ±${snap.scan.periodMonths}M)` : '';
+          pf.progressText = `↺ Restored last scan from server — saved ${when}${sc}. Run a new scan to refresh.`;
+        }
+        setSyncStatus('ok', 'Synced');
+        renderPortfolioPanel();
+      } catch (err) {
+        setSyncStatus('error', `Server sync unavailable (${err.message}) — using this device only`);
+      }
+    }
+    function renderSyncBar() {
+      const el = document.getElementById('pfSyncBar');
+      if (!el) return;
+      el.innerHTML = buildSyncHtml();
+      bindSyncControls(el);
+    }
+    function buildSyncHtml() {
+      const icon = syncUi.status === 'ok' ? '✓' : syncUi.status === 'error' ? '✕' : '⟳';
+      const color = syncUi.status === 'error' ? 'var(--c-neg-ink)' : 'var(--ink-secondary)';
+      const panel = syncUi.panelOpen ? `
+        <div style="margin-top:8px;padding:10px;border:1px solid var(--line,#ccc);border-radius:8px;font-size:12px;">
+          <div>Your sync code (keep private — anyone with it can read and change your synced data):</div>
+          <div style="margin:6px 0;"><code id="pfSyncCodeText" style="font-size:14px;font-weight:700;user-select:all;word-break:break-all;">${esc(getSyncCode())}</code>
+            <button type="button" id="pfSyncCopy" class="btn-subtle" style="margin-left:8px;">Copy</button></div>
+          <div>On another browser or device, open this app and paste that code here:</div>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+            <input id="pfSyncInput" type="text" placeholder="Paste sync code from your other device" style="flex:1;min-width:200px;" />
+            <button type="button" id="pfSyncLink" class="btn-subtle">Link this device</button>
+          </div>
+        </div>` : '';
+      return `
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:${color};">
+          <span>${icon} Server sync: ${esc(syncUi.msg)}</span>
+          <button type="button" id="pfSyncToggle" class="btn-subtle">${syncUi.panelOpen ? 'Hide' : 'Link another device'}</button>
+        </div>${panel}`;
+    }
+    function bindSyncControls(root) {
+      const toggle = root.querySelector('#pfSyncToggle');
+      if (toggle) toggle.addEventListener('click', () => { syncUi.panelOpen = !syncUi.panelOpen; renderSyncBar(); });
+      const copy = root.querySelector('#pfSyncCopy');
+      if (copy) copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(getSyncCode()); copy.textContent = 'Copied ✓'; } catch { copy.textContent = 'Select & copy manually'; }
+      });
+      const link = root.querySelector('#pfSyncLink');
+      if (link) link.addEventListener('click', async () => {
+        const v = (root.querySelector('#pfSyncInput').value || '').trim();
+        if (!/^[A-Za-z0-9_-]{20,128}$/.test(v)) { setSyncStatus('error', 'That does not look like a valid sync code'); return; }
+        try { localStorage.setItem(SYNC_CODE_KEY, v); } catch { syncUi.memCode = v; }
+        state.portfolio.records = {};
+        syncUi.panelOpen = false;
+        setSyncStatus('connecting', 'Linking…');
+        await initSync();
+      });
     }
 
     async function buildPortfolioUniverse(promptText) {
@@ -3144,6 +3293,7 @@
       pf.running = true;
       pf.aborted = false;
       pf.records = {};
+      pf.lastScan = { anchorDate, periodMonths, benchmark };
       pf.progressPct = 0;
       pf.progressText = `Starting scan of ${pf.tickers.length} stocks (Anchor ${anchorDate}, ±${periodMonths}M)...`;
       renderPortfolioPanel();
@@ -3183,6 +3333,7 @@
         ? `■ Stopped after ${completed}/${total} stocks.`
         : `✓ Completed scan of ${completed}/${total} stocks (Anchor ${anchorDate}, ±${periodMonths}M).`;
       renderPortfolioPanel();
+      pushSnapshot();
     }
 
     function inspectPortfolioStock(ticker) {
@@ -3428,6 +3579,7 @@
           </div>
 
           ${savedHtml}
+          <div id="pfSyncBar" style="margin-top:8px;">${buildSyncHtml()}</div>
 
           <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
             <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;">
@@ -3529,6 +3681,8 @@
           if (e.key === 'Enter') buildPortfolioUniverse(promptEl.value);
         });
       }
+      const syncBarEl = document.getElementById('pfSyncBar');
+      if (syncBarEl) bindSyncControls(syncBarEl);
       const runBtn = document.getElementById('pfRunBtn');
       if (runBtn) runBtn.addEventListener('click', runPortfolioScan);
       const stopBtn = document.getElementById('pfStopBtn');
@@ -4052,6 +4206,7 @@
     // Render Backtest Lab & Portfolio Radar immediately on load
     renderBacktestPanel();
     renderPortfolioPanel();
+    initSync();
 
     // Auto-run if ticker query param passed
     if (urlParams.get('ticker')) {
