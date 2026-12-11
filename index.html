@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v04.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v04.01)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1013,7 +1013,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v04.00</span>
+        <span class="version-badge" id="versionBadge">v04.01</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1208,13 +1208,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 4 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v04.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v04.01</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v04.00";
+    const APP_VERSION = "v04.01";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -2377,13 +2377,16 @@
       }
     }
 
-    function setPeriod(periodMonths, autoRun = false) {
+    function setPeriod(periodMonths, autoRun = false, resetAnchor = false) {
       const allowed = [3, 6, 12];
       state.periodMonths = allowed.includes(Number(periodMonths)) ? Number(periodMonths) : 6;
       document.querySelectorAll('#periodSwitch button').forEach((b) => {
         b.classList.toggle('active', Number(b.dataset.period) === state.periodMonths);
       });
-      syncPeriodConstraints(true);
+      if (resetAnchor) {
+        document.getElementById('anchorDateInput').value = maxAllowedAnchor(state.periodMonths);
+      }
+      syncPeriodConstraints(!resetAnchor);
       if (autoRun) runAllAgents();
     }
 
@@ -2535,7 +2538,7 @@
 
     document.querySelectorAll('#periodSwitch button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        setPeriod(Number(btn.dataset.period), Boolean(state.market));
+        setPeriod(Number(btn.dataset.period), true, true);
       });
     });
 
