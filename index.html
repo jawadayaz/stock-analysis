@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.07)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v06.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1181,7 +1181,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v05.07</span>
+        <span class="version-badge" id="versionBadge">v06.00</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1409,13 +1409,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.07</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v06.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v05.07";
+    const APP_VERSION = "v06.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1721,6 +1721,74 @@
           oversoldSuppressed,
           totalBuckets: dates.length,
         },
+      };
+    }
+
+    function simulateSignalTradesClient({ stockSeries = [], benchmarkSeries = [], topSignals = [], bottomSignals = [], side = 'both' }) {
+      if (!stockSeries.length) {
+        return { trades: [], totalReturnPct: 0, buyHoldReturnPct: 0, benchmarkReturnPct: 0, edgeVsBuyHoldPct: 0, edgeVsIndexPct: 0, winRatePct: null, wins: 0, avgTradePct: null, avgHoldDays: null };
+      }
+      const events = [...topSignals, ...bottomSignals].sort((a, b) => a.date.localeCompare(b.date));
+      const lastStock = stockSeries.at(-1);
+      const firstStock = stockSeries[0];
+      const buyHoldReturnPct = firstStock?.close ? Number((((lastStock.close - firstStock.close) / firstStock.close) * 100).toFixed(2)) : 0;
+      const firstBench = benchmarkSeries[0];
+      const lastBench = benchmarkSeries.at(-1);
+      const benchmarkReturnPct = firstBench?.close && lastBench?.close ? Number((((lastBench.close - firstBench.close) / firstBench.close) * 100).toFixed(2)) : 0;
+
+      const trades = [];
+      let openPos = null;
+      const benchAt = (iso) => nearestPoint(benchmarkSeries, iso)?.close ?? null;
+      const closePos = (exitDate, exitPrice, exitReason) => {
+        if (!openPos || !openPos.entryPrice) return;
+        const rawPct = ((exitPrice - openPos.entryPrice) / openPos.entryPrice) * 100;
+        const returnPct = Number((openPos.direction === 'Long' ? rawPct : -rawPct).toFixed(2));
+        const exitBench = benchAt(exitDate);
+        const benchPct = openPos.entryBench && exitBench ? Number((((exitBench - openPos.entryBench) / openPos.entryBench) * 100).toFixed(2)) : null;
+        const edgeVsIndexPct = benchPct !== null ? Number((openPos.direction === 'Long' ? (returnPct - benchPct) : (returnPct + benchPct)).toFixed(2)) : null;
+        const holdDays = Math.max(1, Math.round((Date.parse(exitDate + 'T00:00:00Z') - Date.parse(openPos.entryDate + 'T00:00:00Z')) / 86400000));
+        trades.push({ direction: openPos.direction, entryDate: openPos.entryDate, entryPrice: openPos.entryPrice, entryScore: openPos.entryScore, exitDate, exitPrice, exitReason, holdDays, returnPct, benchPct, edgeVsIndexPct });
+        openPos = null;
+      };
+
+      for (const ev of events) {
+        const isBuy = ev.type === 'BOTTOM_SETUP';
+        const isSell = ev.type === 'TOP_RISK';
+        const px = ev.close || nearestPoint(stockSeries, ev.date)?.close;
+        if (!px) continue;
+        if (side === 'buy') {
+          if (isBuy && !openPos) openPos = { direction: 'Long', entryDate: ev.date, entryPrice: px, entryBench: benchAt(ev.date), entryScore: ev.score };
+          else if (isSell && openPos) closePos(ev.date, px, '▼ Sell Signal');
+        } else if (side === 'sell') {
+          if (isSell && !openPos) openPos = { direction: 'Short', entryDate: ev.date, entryPrice: px, entryBench: benchAt(ev.date), entryScore: ev.score };
+          else if (isBuy && openPos) closePos(ev.date, px, '▲ Buy Signal');
+        } else {
+          if (isBuy) {
+            if (openPos?.direction === 'Short') closePos(ev.date, px, '▲ Buy Signal');
+            if (!openPos) openPos = { direction: 'Long', entryDate: ev.date, entryPrice: px, entryBench: benchAt(ev.date), entryScore: ev.score };
+          } else if (isSell) {
+            if (openPos?.direction === 'Long') closePos(ev.date, px, '▼ Sell Signal');
+            if (!openPos) openPos = { direction: 'Short', entryDate: ev.date, entryPrice: px, entryBench: benchAt(ev.date), entryScore: ev.score };
+          }
+        }
+      }
+      if (openPos && lastStock?.close) closePos(lastStock.date, lastStock.close, 'Window End (MTM)');
+
+      let equity = 1.0;
+      for (const t of trades) equity *= (1 + t.returnPct / 100);
+      const totalReturnPct = Number(((equity - 1) * 100).toFixed(2));
+      const wins = trades.filter((t) => t.returnPct > 0).length;
+      return {
+        trades,
+        totalReturnPct,
+        buyHoldReturnPct,
+        benchmarkReturnPct,
+        edgeVsBuyHoldPct: Number((totalReturnPct - buyHoldReturnPct).toFixed(2)),
+        edgeVsIndexPct: Number((totalReturnPct - benchmarkReturnPct).toFixed(2)),
+        winRatePct: trades.length ? Math.round((wins / trades.length) * 100) : null,
+        wins,
+        avgTradePct: trades.length ? Number((trades.reduce((a, b) => a + b.returnPct, 0) / trades.length).toFixed(2)) : null,
+        avgHoldDays: trades.length ? Math.round(trades.reduce((a, b) => a + b.holdDays, 0) / trades.length) : null,
       };
     }
 
@@ -2484,7 +2552,8 @@
     function renderBacktestPanel() {
       const inf = state.inflections;
       const sc = state.scorecard;
-      const h = sc.horizon;
+      const isSim = sc.horizon === 'sim';
+      const h = isSim ? 60 : Number(sc.horizon || 60);
       const retKey = h === 30 ? 'fwd30dPct' : h === 90 ? 'fwd90dPct' : 'fwd60dPct';
       const benchKey = h === 30 ? 'bench30dPct' : h === 90 ? 'bench90dPct' : 'bench60dPct';
       const alphaKey = h === 30 ? 'alpha30dPct' : h === 90 ? 'alpha90dPct' : 'alpha60dPct';
@@ -2492,6 +2561,13 @@
 
       const topList = inf?.topSignals || [];
       const botList = inf?.bottomSignals || [];
+      const sim = isSim ? simulateSignalTradesClient({
+        stockSeries: state.market?.stockSeries || [],
+        benchmarkSeries: state.market?.benchmarkSeries || [],
+        topSignals: topList,
+        bottomSignals: botList,
+        side: sc.side,
+      }) : null;
       const filteredSigs = (
         sc.side === 'buy' ? botList
           : sc.side === 'sell' ? topList
@@ -2648,35 +2724,60 @@
               </div>
             </div>
             <div class="sc-group">
-              <span class="sc-label">Forward:</span>
+              <span class="sc-label">Mode:</span>
               <div class="sc-switch" role="group" aria-label="Forward performance window">
-                <button type="button" data-sc-horizon="30" class="${h === 30 ? 'active' : ''}">30D</button>
-                <button type="button" data-sc-horizon="60" class="${h === 60 ? 'active' : ''}">60D</button>
-                <button type="button" data-sc-horizon="90" class="${h === 90 ? 'active' : ''}">90D</button>
+                <button type="button" data-sc-horizon="30" class="${sc.horizon === 30 ? 'active' : ''}">30D</button>
+                <button type="button" data-sc-horizon="60" class="${sc.horizon === 60 ? 'active' : ''}">60D</button>
+                <button type="button" data-sc-horizon="90" class="${sc.horizon === 90 ? 'active' : ''}">90D</button>
+                <button type="button" data-sc-horizon="sim" class="${isSim ? 'active' : ''}">Trade Sim</button>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="bt-kpi-row tabular">
-          <div class="bt-kpi">
-            <div class="bt-kpi-label">Signals (${sc.side === 'buy' ? '▲ Buy' : sc.side === 'sell' ? '▼ Sell' : '▲ Buy + ▼ Sell'})</div>
-            <div class="bt-kpi-val">${filteredSigs.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">(${evaluated.length} eval)</span></div>
+        ${isSim && sim ? `
+          <div class="bt-kpi-row tabular">
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">Round-Trip Trades (${sc.side === 'buy' ? 'Long Only' : sc.side === 'sell' ? 'Short Only' : 'Long / Short'})</div>
+              <div class="bt-kpi-val">${sim.trades.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">${sim.avgHoldDays ? `(avg ${sim.avgHoldDays}d)` : ''}</span></div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">Trade Win Rate</div>
+              <div class="bt-kpi-val">${sim.winRatePct !== null ? `${sim.winRatePct}% (${sim.wins}/${sim.trades.length})` : '—'}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.avgTradePct !== null ? `Avg trade: ${fmtSigned(sim.avgTradePct, '%')}` : 'No closed/MTM trades'}</div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">Strategy Return (Compounded)</div>
+              <div class="bt-kpi-val">${fmtSigned(sim.totalReturnPct, '%')}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.edgeVsBuyHoldPct >= 0 ? '✓' : '✕'} Buy &amp; Hold: ${fmtSigned(sim.buyHoldReturnPct, '%')} (${fmtSigned(sim.edgeVsBuyHoldPct, '%')} edge)</div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">Strategy Edge vs. ${esc(benchName)}</div>
+              <div class="bt-kpi-val">${fmtSigned(sim.edgeVsIndexPct, '%')}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.edgeVsIndexPct >= 0 ? '✓' : '✕'} ${esc(benchName)} ${fmtSigned(sim.benchmarkReturnPct, '%')} over window</div>
+            </div>
           </div>
-          <div class="bt-kpi">
-            <div class="bt-kpi-label">+${h}D Hit Rate</div>
-            <div class="bt-kpi-val">${esc(hitRateStr)}</div>
+        ` : `
+          <div class="bt-kpi-row tabular">
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">Signals (${sc.side === 'buy' ? '▲ Buy' : sc.side === 'sell' ? '▼ Sell' : '▲ Buy + ▼ Sell'})</div>
+              <div class="bt-kpi-val">${filteredSigs.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">(${evaluated.length} eval)</span></div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">+${h}D Hit Rate</div>
+              <div class="bt-kpi-val">${esc(hitRateStr)}</div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">${esc(retCardLabel)}</div>
+              <div class="bt-kpi-val">${esc(retCardVal)}</div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">+${h}D Signal Edge vs. Index</div>
+              <div class="bt-kpi-val">${avgEdge !== null ? fmtSigned(avgEdge, '%') : '—'}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${esc(edgeSubtitle)}</div>
+            </div>
           </div>
-          <div class="bt-kpi">
-            <div class="bt-kpi-label">${esc(retCardLabel)}</div>
-            <div class="bt-kpi-val">${esc(retCardVal)}</div>
-          </div>
-          <div class="bt-kpi">
-            <div class="bt-kpi-label">+${h}D Signal Edge vs. Index</div>
-            <div class="bt-kpi-val">${avgEdge !== null ? fmtSigned(avgEdge, '%') : '—'}</div>
-            <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${esc(edgeSubtitle)}</div>
-          </div>
-        </div>
+        `}
 
         <div class="tune-box">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
@@ -2717,7 +2818,42 @@
           </div>
         </div>
 
-        ${sigRows ? `
+        ${isSim && sim ? (sim.trades.length ? `
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Side</th>
+                  <th>Entry Date</th>
+                  <th class="num">Entry Price</th>
+                  <th>Exit Date</th>
+                  <th>Exit Trigger</th>
+                  <th class="num">Exit Price</th>
+                  <th class="num">Hold</th>
+                  <th class="num active-col">Trade P&amp;L</th>
+                  <th class="num">${esc(benchName)}</th>
+                  <th class="num">Edge vs. Index</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sim.trades.map((tr) => `
+                  <tr>
+                    <td><span class="badge ${tr.direction === 'Long' ? 'badge-pos' : 'badge-neg'}">${tr.direction === 'Long' ? '▲ Long' : '▼ Short'}</span></td>
+                    <td class="tabular"><strong>${esc(tr.entryDate)}</strong></td>
+                    <td class="num">$${esc(tr.entryPrice)}</td>
+                    <td class="tabular"><strong>${esc(tr.exitDate)}</strong></td>
+                    <td>${esc(tr.exitReason)}</td>
+                    <td class="num">$${esc(tr.exitPrice)}</td>
+                    <td class="num">${tr.holdDays}d</td>
+                    <td class="num active-col">${tr.returnPct >= 0 ? '✓ ' : '✕ '}${fmtSigned(tr.returnPct, '%')}</td>
+                    <td class="num">${tr.benchPct !== null ? fmtSigned(tr.benchPct, '%') : '—'}</td>
+                    <td class="num">${tr.edgeVsIndexPct !== null ? fmtSigned(tr.edgeVsIndexPct, '%') : '—'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="summary-callout">No signal-to-signal trades triggered in this window with current thresholds and add-in gates.</div>`) : (sigRows ? `
           <div class="table-scroll">
             <table>
               <thead>
@@ -2736,7 +2872,7 @@
               <tbody>${sigRows}</tbody>
             </table>
           </div>
-        ` : `<div class="summary-callout">No matching signals (${sc.side === 'buy' ? 'Only Buy' : sc.side === 'sell' ? 'Only Sell' : 'Buy + Sell'}) fired in this window with current thresholds.</div>`}
+        ` : `<div class="summary-callout">No matching signals (${sc.side === 'buy' ? 'Only Buy' : sc.side === 'sell' ? 'Only Sell' : 'Buy + Sell'}) fired in this window with current thresholds.</div>`)}
 
         <div class="bt-header-row">
           <div>
@@ -2761,7 +2897,8 @@
 
       document.querySelectorAll('[data-sc-horizon]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.scorecard.horizon = Number(btn.dataset.scHorizon);
+          const val = btn.dataset.scHorizon;
+          state.scorecard.horizon = val === 'sim' ? 'sim' : Number(val);
           renderCharts();
           renderBacktestPanel();
         });
