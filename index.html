@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v02.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v03.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -215,9 +215,79 @@
       box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
     }
 
+    .ticker-wrap {
+      position: relative;
+      width: 210px;
+    }
+
     #tickerInput {
-      width: 110px;
-      text-transform: uppercase;
+      width: 100%;
+    }
+
+    .suggestions-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      min-width: 260px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .suggestions-menu.open {
+      display: block;
+    }
+
+    .suggestion-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: inherit;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover,
+    .suggestion-item:focus {
+      background: var(--surface-subtle);
+      outline: none;
+    }
+
+    .sug-sym {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .sug-name {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 165px;
+    }
+
+    .sug-ex {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
     }
 
     .period-switch {
@@ -380,13 +450,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--ink-secondary);
       margin-bottom: 6px;
+    }
+
+    .kpi-eyebrow > span:first-child {
+      white-space: nowrap;
     }
 
     .kpi-value {
@@ -846,10 +921,14 @@
       .field {
         width: 100%;
       }
+      .ticker-wrap,
       #tickerInput,
       #anchorDateInput,
       #benchmarkSelect {
         width: 100%;
+      }
+      .suggestions-menu {
+        min-width: 0;
       }
       .period-switch {
         width: 100%;
@@ -886,7 +965,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v02.00</span>
+        <span class="version-badge" id="versionBadge">v03.00</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -899,8 +978,11 @@
     <!-- Controls Bar -->
     <section class="controls-bar" aria-label="Analysis Parameters">
       <div class="field">
-        <label for="tickerInput">Stock Ticker</label>
-        <input id="tickerInput" type="text" value="NVDA" maxlength="12" autocomplete="off" placeholder="NVDA" />
+        <label for="tickerInput">Stock Ticker or Company</label>
+        <div class="ticker-wrap">
+          <input id="tickerInput" type="text" value="NVDA" maxlength="60" autocomplete="off" placeholder="NVDA or Cloudflare" />
+          <div id="tickerSuggestions" class="suggestions-menu" role="listbox" aria-label="Matching stocks"></div>
+        </div>
       </div>
       <div class="field">
         <label>Analysis Period (±)</label>
@@ -1061,13 +1143,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 4 Independent Agents (Market + Direction + Quality + Fundamentals)</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v02.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v03.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v02.00";
+    const APP_VERSION = "v03.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1416,8 +1498,11 @@
 
       const win = m.window;
       const pM = win.periodMonths || state.periodMonths || 6;
+      const mappedNote = m.resolvedFrom
+        ? ` · <span class="badge badge-info">✓ Mapped "${esc(m.resolvedFrom)}" → ${esc(m.ticker)}</span>`
+        : '';
       document.getElementById('windowSummaryText').innerHTML =
-        `Window: <strong>${esc(win.start)}</strong> to <strong>${esc(win.end)}</strong> · Anchor: <strong>${esc(win.anchorDate)}</strong> · Benchmark: <strong>${esc(m.benchmark?.name)} (${esc(m.benchmark?.symbol)})</strong>`;
+        `Window: <strong>${esc(win.start)}</strong> to <strong>${esc(win.end)}</strong> · Anchor: <strong>${esc(win.anchorDate)}</strong> · Benchmark: <strong>${esc(m.benchmark?.name)} (${esc(m.benchmark?.symbol)})</strong>${mappedNote}`;
 
       const clampWrap = document.getElementById('windowClampWrap');
       clampWrap.innerHTML = `<span class="badge badge-pos">✓ Full ${pM * 2}M (-${pM}M to +${pM}M) window</span>`;
@@ -1720,18 +1805,63 @@
       if (autoRun) runAllAgents();
     }
 
+    function closeSuggestions() {
+      const menu = document.getElementById('tickerSuggestions');
+      if (menu) {
+        menu.classList.remove('open');
+        menu.innerHTML = '';
+      }
+    }
+
+    async function resolveInputSymbol(rawText) {
+      const cleaned = String(rawText || '').trim();
+      if (!cleaned) return null;
+      // Direct uppercase 1-5 char ticker doesn't need extra round-trip
+      if (/^[A-Z]{1,5}(?:-[A-Z])?$/.test(cleaned)) {
+        return { symbol: cleaned, name: '', resolvedFrom: null };
+      }
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/resolve?q=${encodeURIComponent(cleaned)}`);
+        if (!res.ok) return { symbol: cleaned.toUpperCase(), name: '', resolvedFrom: null };
+        const data = await res.json();
+        if (data?.bestMatch?.symbol) {
+          const sym = data.bestMatch.symbol;
+          return {
+            symbol: sym,
+            name: data.bestMatch.name || '',
+            resolvedFrom: sym.toLowerCase() !== cleaned.toLowerCase() ? cleaned : null,
+          };
+        }
+      } catch {}
+      return { symbol: cleaned.toUpperCase(), name: '', resolvedFrom: null };
+    }
+
     async function runAllAgents() {
+      closeSuggestions();
       syncPeriodConstraints(true);
-      const ticker = document.getElementById('tickerInput').value.trim().toUpperCase();
+      const rawInput = document.getElementById('tickerInput').value.trim();
       const periodMonths = state.periodMonths;
       const anchorDate = document.getElementById('anchorDateInput').value || maxAllowedAnchor(periodMonths);
       const benchmark = document.getElementById('benchmarkSelect').value;
       const forceRefresh = document.getElementById('forceRefresh').checked;
 
-      if (!ticker) return;
+      if (!rawInput) return;
 
       const btn = document.getElementById('runBtn');
       btn.disabled = true;
+      btn.textContent = '⟳ Resolving & Running...';
+
+      const resolved = await resolveInputSymbol(rawInput);
+      const ticker = resolved?.symbol || rawInput.toUpperCase();
+      let companyName = resolved?.name || '';
+      const resolvedFrom = resolved?.resolvedFrom || null;
+
+      if (resolvedFrom) {
+        document.getElementById('tickerInput').value = ticker;
+        document.getElementById('windowSummaryText').innerHTML =
+          `Mapped <strong>"${esc(resolvedFrom)}"</strong> → <strong>${esc(ticker)}</strong>${companyName ? ` (${esc(companyName)})` : ''} · Launching 4 agents...`;
+      }
+
       btn.textContent = '⟳ Running 4 Agents...';
 
       state.market = null;
@@ -1745,11 +1875,14 @@
       setAgentPill('pill-fund', 'running', 'Agent 3 · Fundamentals');
 
       // Step 1: Fire Market Agent first (fast ~1-2s) to resolve official companyName + benchmark
-      let companyName = '';
       try {
         const marketData = await callAgent('/api/agent/market', { ticker, anchorDate, periodMonths, benchmark, forceRefresh });
+        if (resolvedFrom && !marketData.resolvedFrom) marketData.resolvedFrom = resolvedFrom;
         state.market = marketData;
-        companyName = marketData.companyName || ticker;
+        companyName = marketData.companyName || companyName || ticker;
+        if (marketData.ticker && marketData.ticker !== ticker) {
+          document.getElementById('tickerInput').value = marketData.ticker;
+        }
         setAgentPill('pill-market', marketData.degraded ? 'degraded' : 'ready', 'Market & Index');
         renderMarketKPI();
         renderCharts();
@@ -1759,7 +1892,8 @@
       }
 
       // Step 2: Launch all 3 independent analytical agents in parallel
-      const payload = { ticker, companyName, anchorDate, periodMonths, forceRefresh };
+      const finalTicker = state.market?.ticker || ticker;
+      const payload = { ticker: finalTicker, companyName, anchorDate, periodMonths, forceRefresh };
 
       const p1 = callAgent('/api/agent/narrative-direction', payload)
         .then((res) => {
@@ -1823,7 +1957,61 @@
 
     document.getElementById('runBtn').addEventListener('click', runAllAgents);
     document.getElementById('tickerInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') runAllAgents();
+      if (e.key === 'Enter') {
+        closeSuggestions();
+        runAllAgents();
+      } else if (e.key === 'Escape') {
+        closeSuggestions();
+      }
+    });
+
+    // Live company-name / ticker autocomplete
+    let sugTimer = null;
+    let sugReqId = 0;
+    document.getElementById('tickerInput').addEventListener('input', (e) => {
+      const q = e.target.value.trim();
+      clearTimeout(sugTimer);
+      if (q.length < 2) {
+        closeSuggestions();
+        return;
+      }
+      const reqId = ++sugReqId;
+      sugTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`${ACTIVE_WORKER_URL}/api/resolve?q=${encodeURIComponent(q)}`);
+          if (!res.ok || reqId !== sugReqId) return;
+          const data = await res.json();
+          const matches = Array.isArray(data?.matches) ? data.matches.slice(0, 5) : [];
+          const menu = document.getElementById('tickerSuggestions');
+          if (!matches.length) {
+            closeSuggestions();
+            return;
+          }
+          menu.innerHTML = matches.map((m) => `
+            <button type="button" class="suggestion-item" role="option" data-sym="${esc(m.symbol)}">
+              <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="sug-sym">${esc(m.symbol)}</span>
+                <span class="sug-name">${esc(m.name)}</span>
+              </span>
+              <span class="sug-ex">${esc(m.exchange || m.quoteType || '')}</span>
+            </button>
+          `).join('');
+          menu.classList.add('open');
+          menu.querySelectorAll('.suggestion-item').forEach((item) => {
+            item.addEventListener('click', () => {
+              document.getElementById('tickerInput').value = item.dataset.sym;
+              closeSuggestions();
+              runAllAgents();
+            });
+          });
+        } catch {
+          closeSuggestions();
+        }
+      }, 220);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.ticker-wrap')) closeSuggestions();
     });
 
     document.querySelectorAll('[data-preset-ticker]').forEach((btn) => {
@@ -1891,7 +2079,7 @@
 
     // Auto-run if ticker query param passed
     if (urlParams.get('ticker')) {
-      document.getElementById('tickerInput').value = urlParams.get('ticker').toUpperCase();
+      document.getElementById('tickerInput').value = urlParams.get('ticker').trim();
       if (urlParams.get('date')) document.getElementById('anchorDateInput').value = urlParams.get('date');
       syncPeriodConstraints(true);
       runAllAgents();
