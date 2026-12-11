@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v03.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v03.01)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -965,7 +965,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v03.00</span>
+        <span class="version-badge" id="versionBadge">v03.01</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1143,13 +1143,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 4 Independent Agents (Market + Direction + Quality + Fundamentals)</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v03.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v03.01</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v03.00";
+    const APP_VERSION = "v03.01";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1953,6 +1953,41 @@
 
     document.getElementById('anchorDateInput').addEventListener('change', () => {
       syncPeriodConstraints(true);
+    });
+
+    async function refreshBenchmarkOnly() {
+      if (!state.market?.ticker) return;
+      const ticker = state.market.ticker;
+      const anchorDate = state.market.anchorDate || document.getElementById('anchorDateInput').value;
+      const periodMonths = state.market.window?.periodMonths || state.periodMonths;
+      const benchmark = document.getElementById('benchmarkSelect').value;
+      const prevResolvedFrom = state.market.resolvedFrom || null;
+
+      setAgentPill('pill-market', 'running', 'Updating Index...');
+      try {
+        const marketData = await callAgent('/api/agent/market', {
+          ticker,
+          anchorDate,
+          periodMonths,
+          benchmark,
+          forceRefresh: false,
+        });
+        if (prevResolvedFrom && !marketData.resolvedFrom) marketData.resolvedFrom = prevResolvedFrom;
+        state.market = marketData;
+        setAgentPill('pill-market', marketData.degraded ? 'degraded' : 'ready', 'Market & Index');
+        renderMarketKPI();
+        renderCharts();
+        renderDivergencePanel();
+      } catch (err) {
+        setAgentPill('pill-market', 'error', 'Market Error');
+        document.getElementById('windowSummaryText').textContent = `Benchmark switch error: ${err.message}`;
+      }
+    }
+
+    document.getElementById('benchmarkSelect').addEventListener('change', () => {
+      if (state.market) {
+        refreshBenchmarkOnly();
+      }
     });
 
     document.getElementById('runBtn').addEventListener('click', runAllAgents);
