@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v01.00)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0f172a;
+      --c-stock: #0f172a;
+      --c-bench: #64748b;
+      --c-dir: #0284c7;
+      --c-qual: #d97706;
+      --c-fund: #7c3aed;
+      --c-pos-bg: #ecfdf5;
+      --c-pos-ink: #065f46;
+      --c-pos-border: #6ee7b7;
+      --c-neg-bg: #fef2f2;
+      --c-neg-ink: #991b1b;
+      --c-neg-border: #fca5a5;
+      --c-warn-bg: #fffbeb;
+      --c-warn-ink: #92400e;
+      --c-warn-border: #fcd34d;
+      --c-info-bg: #eff6ff;
+      --c-info-ink: #1e40af;
+      --c-info-border: #93c5fd;
+      --version-bg: #f5c842;
+      --version-ink: #0f172a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 2px 0 0;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--version-bg);
+      color: var(--version-ink);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #d4a71c;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .agent-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .agent-pill[data-agent-status="running"] {
+      background: var(--c-info-bg);
+      color: var(--c-info-ink);
+      border-color: var(--c-info-border);
+    }
+
+    .agent-pill[data-agent-status="ready"] {
+      background: var(--c-pos-bg);
+      color: var(--c-pos-ink);
+      border-color: var(--c-pos-border);
+    }
+
+    .agent-pill[data-agent-status="degraded"] {
+      background: var(--c-warn-bg);
+      color: var(--c-warn-ink);
+      border-color: var(--c-warn-border);
+    }
+
+    .agent-pill[data-agent-status="error"] {
+      background: var(--c-neg-bg);
+      color: var(--c-neg-ink);
+      border-color: var(--c-neg-border);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spin {
+      display: inline-block;
+      animation: spin 1.1s linear infinite;
+    }
+
+    /* Controls Toolbar */
+    .controls-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .field input,
+    .field select {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--c-dir);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    #tickerInput {
+      width: 110px;
+      text-transform: uppercase;
+    }
+
+    #anchorDateInput {
+      width: 158px;
+    }
+
+    #benchmarkSelect {
+      width: 180px;
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 18px;
+      border: 1px solid #0f172a;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-subtle {
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-subtle:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .presets-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .preset-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .refresh-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      height: 38px;
+      padding: 0 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Window Banner */
+    .window-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 0 4px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .window-banner strong {
+      color: var(--ink);
+    }
+
+    .clamp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--c-warn-bg);
+      color: var(--c-warn-ink);
+      border: 1px solid var(--c-warn-border);
+    }
+
+    /* Hero KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 14px 0 18px;
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 16px 18px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    /* Status / Sentiment Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .badge-pos {
+      background: var(--c-pos-bg);
+      color: var(--c-pos-ink);
+      border-color: var(--c-pos-border);
+    }
+
+    .badge-neg {
+      background: var(--c-neg-bg);
+      color: var(--c-neg-ink);
+      border-color: var(--c-neg-border);
+    }
+
+    .badge-warn {
+      background: var(--c-warn-bg);
+      color: var(--c-warn-ink);
+      border-color: var(--c-warn-border);
+    }
+
+    .badge-info {
+      background: var(--c-info-bg);
+      color: var(--c-info-ink);
+      border-color: var(--c-info-border);
+    }
+
+    /* Chart Card */
+    .chart-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .chart-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 2px 0 0;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .mode-switch button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.15s;
+    }
+
+    .legend-chip.off {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 430px;
+    }
+
+    .split-panel-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .split-panel-wrap.visible {
+      display: flex;
+    }
+
+    .split-box {
+      position: relative;
+      width: 100%;
+      height: 250px;
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .tab-btn {
+      padding: 10px 14px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .panel-surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .summary-callout {
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--ink);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pillar-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+      min-width: 0;
+    }
+
+    .pillar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pillar-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pillar-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    /* Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      background: var(--bg);
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .evidence-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .evidence-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .evidence-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .evidence-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .evidence-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .evidence-title a:hover {
+      text-decoration: underline;
+      color: var(--c-dir);
+    }
+
+    .evidence-note {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .quality-bar-wrap {
+      margin: 12px 0 18px;
+    }
+
+    .quality-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .quality-bar-orig {
+      background: var(--c-dir);
+    }
+
+    .quality-bar-rep {
+      background: var(--c-qual);
+    }
+
+    .quality-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
+      color: var(--ink-secondary);
+    }
+
+    .divergence-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .div-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--bg);
+    }
+
+    .div-card h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .div-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .degraded-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--c-warn-border);
+      background: var(--c-warn-bg);
+      color: var(--c-warn-ink);
+      font-size: 12px;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Mobile Responsive (390px Geometry Gate) */
+    @media (max-width: 960px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-cell {
+        border-bottom: 1px solid var(--border);
+      }
+      .pillars-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .evidence-list,
+      .divergence-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-wrap {
+        padding: 14px 12px 36px;
+      }
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+      .kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .kpi-cell:last-child {
+        border-bottom: none;
+      }
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .controls-bar {
+        align-items: stretch;
+      }
+      .field {
+        width: 100%;
+      }
+      #tickerInput,
+      #anchorDateInput,
+      #benchmarkSelect {
+        width: 100%;
+      }
+      .btn-primary {
+        width: 100%;
+        justify-content: center;
+      }
+      .presets-row {
+        margin-left: 0;
+        width: 100%;
+      }
+      .chart-section {
+        padding: 14px 12px;
+      }
+      .chart-canvas-wrap {
+        height: 320px;
+      }
+      .panel-surface {
+        padding: 14px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
+          <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
+        </div>
+        <span class="version-badge" id="versionBadge">v01.00</span>
+      </div>
+      <div class="agent-strip" id="agentStrip">
+        <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
+        <span class="agent-pill" id="pill-dir" data-agent-status="idle">○ Agent 1 · Direction</span>
+        <span class="agent-pill" id="pill-qual" data-agent-status="idle">○ Agent 2 · Quality</span>
+        <span class="agent-pill" id="pill-fund" data-agent-status="idle">○ Agent 3 · Fundamentals</span>
+      </div>
+    </header>
+
+    <!-- Controls Bar -->
+    <section class="controls-bar" aria-label="Analysis Parameters">
+      <div class="field">
+        <label for="tickerInput">Stock Ticker</label>
+        <input id="tickerInput" type="text" value="NVDA" maxlength="12" autocomplete="off" placeholder="NVDA" />
+      </div>
+      <div class="field">
+        <label for="anchorDateInput">Anchor Date (-6M to +6M)</label>
+        <input id="anchorDateInput" type="date" />
+      </div>
+      <div class="field">
+        <label for="benchmarkSelect">Benchmark Index</label>
+        <select id="benchmarkSelect">
+          <option value="">Auto (NASDAQ-100 / S&amp;P 500)</option>
+          <option value="^NDX">NASDAQ-100 (^NDX)</option>
+          <option value="^GSPC">S&amp;P 500 (^GSPC)</option>
+        </select>
+      </div>
+      <button id="runBtn" class="btn-primary" type="button">▶ Run 3-Agent Analysis</button>
+      <label class="refresh-toggle" title="Bypass 6-hour edge cache and re-run all agents live">
+        <input id="forceRefresh" type="checkbox" />
+        <span>Force live sweep</span>
+      </label>
+      <div class="presets-row">
+        <span class="preset-label">Quick:</span>
+        <button class="btn-subtle" type="button" data-preset-ticker="NVDA">NVDA</button>
+        <button class="btn-subtle" type="button" data-preset-ticker="AAPL">AAPL</button>
+        <button class="btn-subtle" type="button" data-preset-ticker="MSFT">MSFT</button>
+        <button class="btn-subtle" type="button" data-preset-ticker="AMD">AMD</button>
+        <button class="btn-subtle" type="button" data-preset-ticker="JPM">JPM</button>
+        <span class="preset-label" style="margin-left:4px;">Date:</span>
+        <button class="btn-subtle" type="button" data-preset-date="today">Today</button>
+        <button class="btn-subtle" type="button" data-preset-date="6m">6M Ago</button>
+        <button class="btn-subtle" type="button" data-preset-date="1y">1Y Ago</button>
+      </div>
+    </section>
+
+    <!-- Window & Company Context Banner -->
+    <div class="window-banner" id="windowBanner">
+      <div id="windowSummaryText">Select a stock and anchor date, then run the 3 independent agents.</div>
+      <div id="windowClampWrap"></div>
+    </div>
+
+    <!-- Hero KPI Strip -->
+    <section class="kpi-strip" aria-label="Signal Summary">
+      <div class="kpi-cell">
+        <div class="kpi-eyebrow">
+          <span>Stock vs. Benchmark</span>
+          <span class="badge" id="kpiBenchBadge">● Pending</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiPriceVal">—</div>
+        <div class="kpi-meta tabular" id="kpiPriceMeta">Price movement &amp; relative alpha</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-eyebrow">
+          <span>Agent 1 · Direction</span>
+          <span class="badge" id="kpiDirBadge">● Pending</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiDirVal">—</div>
+        <div class="kpi-meta" id="kpiDirMeta">Selective credible media &amp; podcasts (-100 to +100)</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-eyebrow">
+          <span>Agent 2 · Quality</span>
+          <span class="badge" id="kpiQualBadge">● Pending</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiQualVal">—</div>
+        <div class="kpi-meta" id="kpiQualMeta">Broad sweep originality vs. repackaging (0 to 100)</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-eyebrow">
+          <span>Agent 3 · Fundamentals</span>
+          <span class="badge" id="kpiFundBadge">● Pending</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiFundVal">—</div>
+        <div class="kpi-meta" id="kpiFundMeta">Earnings, guidance, products &amp; wins (-100 to +100)</div>
+      </div>
+    </section>
+
+    <!-- Main Chart Workspace -->
+    <section class="chart-section" aria-label="Multi-Agent Overlay Chart">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title" id="chartHeading">Multi-Agent Narrative &amp; Fundamentals Overlay</h2>
+          <p class="chart-sub" id="chartSub">Left Axis: Cumulative Price Return (%) · Right Axis: Agent Signal Scores · Vertical Marker: Anchor Date</p>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Chart layout mode">
+          <button type="button" id="modeUnified" class="active">Unified Overlay</button>
+          <button type="button" id="modeSplit">Split Panels</button>
+        </div>
+      </div>
+
+      <div class="legend-bar" id="legendBar">
+        <button type="button" class="legend-chip" data-series="0">
+          <span class="swatch" style="color:var(--c-stock)">● ━━</span> Stock Return (%)
+        </button>
+        <button type="button" class="legend-chip" data-series="1">
+          <span class="swatch" style="color:var(--c-bench)">━ ━</span> <span id="legendBenchLabel">Benchmark (%)</span>
+        </button>
+        <button type="button" class="legend-chip" data-series="2">
+          <span class="swatch" style="color:var(--c-dir)">▲ ━━</span> Agent 1: Narrative Direction
+        </button>
+        <button type="button" class="legend-chip" data-series="3">
+          <span class="swatch" style="color:var(--c-qual)">■ ━·━</span> Agent 2: Narrative Quality
+        </button>
+        <button type="button" class="legend-chip" data-series="4">
+          <span class="swatch" style="color:var(--c-fund)">◆ ━━</span> Agent 3: Fundamentals
+        </button>
+      </div>
+
+      <div class="chart-canvas-wrap" id="unifiedWrap">
+        <canvas id="overlayChart"></canvas>
+      </div>
+
+      <div class="split-panel-wrap" id="splitWrap">
+        <div class="split-box"><canvas id="splitPriceChart"></canvas></div>
+        <div class="split-box"><canvas id="splitSignalsChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Inspector Tabs -->
+    <nav class="tabs-nav" role="tablist" aria-label="Agent Evidence Inspector">
+      <button class="tab-btn active" role="tab" data-tab="dir">Agent 1: Narrative Direction</button>
+      <button class="tab-btn" role="tab" data-tab="qual">Agent 2: Narrative Quality</button>
+      <button class="tab-btn" role="tab" data-tab="fund">Agent 3: Fundamentals Composite</button>
+      <button class="tab-btn" role="tab" data-tab="div">Divergence &amp; Synthesis</button>
+    </nav>
+
+    <section class="tab-panel active" id="tab-dir">
+      <div class="panel-surface" id="panelDirContent">
+        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 1's selective credible media and podcast sweep.</p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-qual">
+      <div class="panel-surface" id="panelQualContent">
+        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 2's broad media sweep, repackaging ratio, and signal-to-noise audit.</p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-fund">
+      <div class="panel-surface" id="panelFundContent">
+        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 3's 4-pillar fundamentals breakdown, quarterly financials, and analyst synthesis.</p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-div">
+      <div class="panel-surface" id="panelDivContent">
+        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to compute cross-agent divergences between narrative direction, media quality, fundamentals, and price.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Stock Analysis Multi-Agent Framework · 4 Independent Agents (Market + Direction + Quality + Fundamentals)</div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v01.00</strong></div>
+    </footer>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
+    const APP_VERSION = "v01.00";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
+
+    const state = {
+      market: null,
+      dir: null,
+      qual: null,
+      fund: null,
+      layout: 'unified',
+      hiddenSeries: new Set(),
+      charts: {
+        unified: null,
+        splitPrice: null,
+        splitSignals: null,
+      },
+    };
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function shiftMonthsISO(iso, deltaMonths) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const t = (m - 1) + deltaMonths;
+      const ny = y + Math.floor(t / 12);
+      const nm = ((t % 12) + 12) % 12;
+      const maxD = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+      return new Date(Date.UTC(ny, nm, Math.min(d, maxD))).toISOString().slice(0, 10);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtSigned(num, suffix = '') {
+      if (typeof num !== 'number' || Number.isNaN(num)) return '—';
+      const prefix = num > 0 ? '+' : '';
+      return `${prefix}${num}${suffix}`;
+    }
+
+    function setAgentPill(id, status, label) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.dataset.agentStatus = status;
+      const icons = {
+        idle: '○',
+        running: '<span class="spin">⟳</span>',
+        ready: '✓',
+        degraded: '⚠',
+        error: '✕',
+      };
+      el.innerHTML = `${icons[status] || '○'} ${esc(label)}`;
+    }
+
+    function sentimentBadgeClass(score) {
+      if (score >= 20) return { cls: 'badge-pos', icon: '▲' };
+      if (score <= -20) return { cls: 'badge-neg', icon: '▼' };
+      return { cls: 'badge-info', icon: '●' };
+    }
+
+    function qualityBadgeClass(score) {
+      if (score >= 70) return { cls: 'badge-pos', icon: '✓' };
+      if (score >= 45) return { cls: 'badge-warn', icon: '●' };
+      return { cls: 'badge-neg', icon: '⚠' };
+    }
+
+    async function callAgent(endpoint, payload) {
+      const res = await fetch(`${ACTIVE_WORKER_URL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function buildDatasets() {
+      const stockPts = (state.market?.stockSeries || []).map((p) => ({ x: p.date, y: p.pctReturn, rawClose: p.close }));
+      const benchPts = (state.market?.benchmarkSeries || []).map((p) => ({ x: p.date, y: p.pctReturn, rawClose: p.close }));
+      const dirPts = (state.dir?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.theme, outlet: p.keyOutlet }));
+      const qualPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.driver, repack: p.repackagingPct }));
+      const fundPts = (state.fund?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.catalyst }));
+
+      const stockLabel = state.market?.ticker ? `${state.market.ticker} Return (%)` : 'Stock Return (%)';
+      const benchLabel = state.market?.benchmark?.name ? `${state.market.benchmark.name} (%)` : 'Benchmark (%)';
+      document.getElementById('legendBenchLabel').textContent = benchLabel;
+
+      return [
+        {
+          label: stockLabel,
+          data: stockPts,
+          yAxisID: 'yPrice',
+          borderColor: '#0f172a',
+          backgroundColor: '#0f172a',
+          borderWidth: 2.5,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          pointStyle: 'circle',
+          tension: 0.15,
+          hidden: state.hiddenSeries.has(0),
+        },
+        {
+          label: benchLabel,
+          data: benchPts,
+          yAxisID: 'yPrice',
+          borderColor: '#64748b',
+          backgroundColor: '#64748b',
+          borderWidth: 1.8,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointStyle: 'line',
+          tension: 0.15,
+          hidden: state.hiddenSeries.has(1),
+        },
+        {
+          label: 'Agent 1: Narrative Direction',
+          data: dirPts,
+          yAxisID: 'ySignal',
+          borderColor: '#0284c7',
+          backgroundColor: '#0284c7',
+          borderWidth: 2.2,
+          pointRadius: 4.5,
+          pointHoverRadius: 7,
+          pointStyle: 'triangle',
+          tension: 0.25,
+          hidden: state.hiddenSeries.has(2),
+        },
+        {
+          label: 'Agent 2: Narrative Quality',
+          data: qualPts,
+          yAxisID: 'ySignal',
+          borderColor: '#d97706',
+          backgroundColor: '#d97706',
+          borderWidth: 2.2,
+          borderDash: [8, 4, 2, 4],
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointStyle: 'rect',
+          tension: 0.25,
+          hidden: state.hiddenSeries.has(3),
+        },
+        {
+          label: 'Agent 3: Fundamentals Composite',
+          data: fundPts,
+          yAxisID: 'ySignal',
+          borderColor: '#7c3aed',
+          backgroundColor: '#7c3aed',
+          borderWidth: 2.4,
+          pointRadius: 4.5,
+          pointHoverRadius: 7,
+          pointStyle: 'rectRot',
+          tension: 0.2,
+          hidden: state.hiddenSeries.has(4),
+        },
+      ];
+    }
+
+    function anchorAnnotation(anchorDate) {
+      if (!anchorDate) return {};
+      return {
+        anchorLine: {
+          type: 'line',
+          xMin: anchorDate,
+          xMax: anchorDate,
+          borderColor: '#0f172a',
+          borderWidth: 1.6,
+          borderDash: [4, 4],
+          label: {
+            display: true,
+            content: `Anchor ${anchorDate}`,
+            position: 'start',
+            backgroundColor: '#0f172a',
+            color: '#ffffff',
+            font: { size: 11, weight: '600' },
+            padding: { x: 6, y: 3 },
+            borderRadius: 4,
+          },
+        },
+      };
+    }
+
+    function tooltipConfig() {
+      return {
+        mode: 'nearest',
+        intersect: false,
+        backgroundColor: '#0f172a',
+        titleColor: '#f8fafc',
+        bodyColor: '#e2e8f0',
+        padding: 10,
+        cornerRadius: 8,
+        callbacks: {
+          title: (items) => {
+            const raw = items?.[0]?.raw?.x || items?.[0]?.label || '';
+            return String(raw).slice(0, 10);
+          },
+          label: (ctx) => {
+            const ds = ctx.dataset.label;
+            const raw = ctx.raw || {};
+            if (ctx.datasetIndex <= 1) {
+              const closeStr = raw.rawClose ? ` ($${raw.rawClose})` : '';
+              return `${ds}: ${fmtSigned(raw.y, '%')}${closeStr}`;
+            }
+            if (ctx.datasetIndex === 2) {
+              return `${ds}: ${fmtSigned(raw.y)} · ${raw.meta || ''}`;
+            }
+            if (ctx.datasetIndex === 3) {
+              return `${ds}: ${raw.y}/100 (Repack ${raw.repack ?? '—'}%) · ${raw.meta || ''}`;
+            }
+            return `${ds}: ${fmtSigned(raw.y)} · ${raw.meta || ''}`;
+          },
+        },
+      };
+    }
+
+    function renderCharts() {
+      const datasets = buildDatasets();
+      const anchorDate = state.market?.anchorDate || state.dir?.anchorDate || document.getElementById('anchorDateInput').value;
+      const win = state.market?.window || state.dir?.window;
+
+      const xScale = {
+        type: 'time',
+        time: { unit: 'month', displayFormats: { month: 'MMM yyyy' } },
+        min: win?.start,
+        max: win?.end,
+        grid: { color: '#f1f5f9' },
+        ticks: { color: '#475569', font: { size: 11 } },
+      };
+
+      // 1. Unified Overlay Chart
+      if (state.charts.unified) state.charts.unified.destroy();
+      const uCtx = document.getElementById('overlayChart').getContext('2d');
+      state.charts.unified = new Chart(uCtx, {
+        type: 'line',
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'nearest', axis: 'x', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: tooltipConfig(),
+            annotation: { annotations: anchorAnnotation(anchorDate) },
+          },
+          scales: {
+            x: xScale,
+            yPrice: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: 'Cumulative Return (%)', color: '#0f172a', font: { size: 11, weight: '600' } },
+              ticks: { color: '#475569', callback: (v) => `${v > 0 ? '+' : ''}${v}%` },
+              grid: { color: '#e2e8f0' },
+            },
+            ySignal: {
+              type: 'linear',
+              position: 'right',
+              min: -100,
+              max: 100,
+              title: { display: true, text: 'Agent Signals (-100 to +100 | Quality 0..100)', color: '#475569', font: { size: 11, weight: '600' } },
+              ticks: { color: '#475569' },
+              grid: { drawOnChartArea: false },
+            },
+          },
+        },
+      });
+
+      // 2. Split Charts (if split mode active)
+      if (state.layout === 'split') {
+        if (state.charts.splitPrice) state.charts.splitPrice.destroy();
+        if (state.charts.splitSignals) state.charts.splitSignals.destroy();
+
+        const pCtx = document.getElementById('splitPriceChart').getContext('2d');
+        state.charts.splitPrice = new Chart(pCtx, {
+          type: 'line',
+          data: { datasets: datasets.slice(0, 2).map((d) => ({ ...d, yAxisID: 'y' })) },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: tooltipConfig(),
+              annotation: { annotations: anchorAnnotation(anchorDate) },
+            },
+            scales: {
+              x: xScale,
+              y: {
+                title: { display: true, text: 'Price & Benchmark (%)', font: { size: 11, weight: '600' } },
+                ticks: { callback: (v) => `${v > 0 ? '+' : ''}${v}%` },
+                grid: { color: '#e2e8f0' },
+              },
+            },
+          },
+        });
+
+        const sCtx = document.getElementById('splitSignalsChart').getContext('2d');
+        state.charts.splitSignals = new Chart(sCtx, {
+          type: 'line',
+          data: { datasets: datasets.slice(2).map((d) => ({ ...d, yAxisID: 'y' })) },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: tooltipConfig(),
+              annotation: { annotations: anchorAnnotation(anchorDate) },
+            },
+            scales: {
+              x: xScale,
+              y: {
+                min: -100,
+                max: 100,
+                title: { display: true, text: 'Agent Signals', font: { size: 11, weight: '600' } },
+                grid: { color: '#e2e8f0' },
+              },
+            },
+          },
+        });
+      }
+    }
+
+    function renderMarketKPI() {
+      const m = state.market;
+      if (!m) return;
+      const ret = m.summary?.stockReturnPct ?? 0;
+      const bRet = m.summary?.benchmarkReturnPct ?? 0;
+      const alpha = m.summary?.relativeAlphaPct ?? 0;
+
+      document.getElementById('kpiPriceVal').textContent = fmtSigned(ret, '%');
+      const alphaIcon = alpha >= 0 ? '▲' : '▼';
+      const bBadge = document.getElementById('kpiBenchBadge');
+      bBadge.className = `badge ${alpha >= 0 ? 'badge-pos' : 'badge-neg'}`;
+      bBadge.textContent = `${alphaIcon} ${fmtSigned(alpha, '%')} vs ${m.benchmark?.name || 'Index'}`;
+
+      document.getElementById('kpiPriceMeta').textContent =
+        `${m.companyName} ($${m.summary?.startPrice ?? '—'} → $${m.summary?.endPrice ?? '—'}) · ${m.benchmark?.name}: ${fmtSigned(bRet, '%')}`;
+
+      document.getElementById('chartHeading').textContent =
+        `${m.ticker} (${m.companyName}) — Narrative & Fundamentals vs. ${m.benchmark?.name || 'Index'}`;
+
+      const win = m.window;
+      document.getElementById('windowSummaryText').innerHTML =
+        `Window: <strong>${esc(win.start)}</strong> to <strong>${esc(win.end)}</strong> · Anchor: <strong>${esc(win.anchorDate)}</strong> · Benchmark: <strong>${esc(m.benchmark?.name)} (${esc(m.benchmark?.symbol)})</strong>`;
+
+      const clampWrap = document.getElementById('windowClampWrap');
+      if (win.clampedToToday) {
+        clampWrap.innerHTML = `<span class="clamp-pill">⏳ Post-anchor clamped to today (${esc(win.today)})</span>`;
+      } else {
+        clampWrap.innerHTML = `<span class="badge badge-pos">✓ Full 12M (-6M to +6M) window</span>`;
+      }
+    }
+
+    function renderDirPanel() {
+      const d = state.dir;
+      if (!d) return;
+      const score = d.summary?.latestScore ?? 0;
+      const b = sentimentBadgeClass(score);
+      const badge = document.getElementById('kpiDirBadge');
+      badge.className = `badge ${b.cls}`;
+      badge.textContent = `${b.icon} ${d.summary?.overallDirection || 'Neutral'}`;
+      document.getElementById('kpiDirVal').textContent = fmtSigned(score);
+      document.getElementById('kpiDirMeta').textContent =
+        `Avg ${fmtSigned(d.summary?.averageScore)} · ${d.summary?.credibleArticlesScanned ?? 0} credible articles + ${d.summary?.podcastsScanned ?? 0} podcasts`;
+
+      const evHtml = (d.evidence || []).map((e) => {
+        const dirCls = e.direction === 'Bullish' ? 'badge-pos' : e.direction === 'Bearish' ? 'badge-neg' : 'badge-info';
+        const dirIcon = e.direction === 'Bullish' ? '▲' : e.direction === 'Bearish' ? '▼' : '●';
+        const titleEl = e.url
+          ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>`
+          : esc(e.title);
+        return `
+          <div class="evidence-item">
+            <div class="evidence-top">
+              <span><strong>${esc(e.outlet)}</strong> · ${esc(e.date)}</span>
+              <span>
+                <span class="badge">${esc(e.category || 'Media')}</span>
+                <span class="badge ${dirCls}">${dirIcon} ${esc(e.direction || 'Neutral')}</span>
+              </span>
+            </div>
+            <h4 class="evidence-title">${titleEl}</h4>
+            <p class="evidence-note">${esc(e.takeaway)}</p>
+          </div>
+        `;
+      }).join('');
+
+      const degHtml = d.degradedReasons?.length
+        ? `<div class="degraded-box"><strong>⚠ Degraded Sources:</strong> ${esc(d.degradedReasons.join(' | '))}</div>`
+        : '';
+
+      document.getElementById('panelDirContent').innerHTML = `
+        <div class="summary-callout">
+          <strong>Agent 1 Thesis:</strong> ${esc(d.summary?.headlineSummary)}
+          ${d.summary?.inflectionNote ? `<div style="margin-top:6px;color:var(--ink-secondary)"><strong>Anchor Inflection:</strong> ${esc(d.summary.inflectionNote)}</div>` : ''}
+        </div>
+        <div class="evidence-list">${evHtml || '<p>No evidence items returned.</p>'}</div>
+        ${degHtml}
+      `;
+    }
+
+    function renderQualPanel() {
+      const q = state.qual;
+      if (!q) return;
+      const avg = q.summary?.averageQualityScore ?? 50;
+      const repack = q.summary?.repackagingRatioPct ?? 50;
+      const orig = q.summary?.originalResearchPct ?? (100 - repack);
+      const b = qualityBadgeClass(avg);
+
+      const badge = document.getElementById('kpiQualBadge');
+      badge.className = `badge ${b.cls}`;
+      badge.textContent = `${b.icon} ${q.summary?.qualityRegime || 'Mixed'}`;
+      document.getElementById('kpiQualVal').textContent = `${avg} / 100`;
+      document.getElementById('kpiQualMeta').textContent =
+        `${repack}% repackaged / ${orig}% original · ${q.summary?.totalArticlesScanned ?? 0} broad items swept`;
+
+      const evHtml = (q.evidence || []).map((e) => {
+        const isOrig = /original|deep/i.test(e.classification || '');
+        const cls = isOrig ? 'badge-pos' : 'badge-warn';
+        const icon = isOrig ? '✓' : '⚠';
+        const titleEl = e.url
+          ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>`
+          : esc(e.title);
+        return `
+          <div class="evidence-item">
+            <div class="evidence-top">
+              <span><strong>${esc(e.outlet)}</strong> · ${esc(e.date)}</span>
+              <span class="badge ${cls}">${icon} ${esc(e.classification || 'Broad Media')}</span>
+            </div>
+            <h4 class="evidence-title">${titleEl}</h4>
+            <p class="evidence-note">${esc(e.qualityNote)}</p>
+          </div>
+        `;
+      }).join('');
+
+      const degHtml = q.degradedReasons?.length
+        ? `<div class="degraded-box"><strong>⚠ Degraded Sources:</strong> ${esc(q.degradedReasons.join(' | '))}</div>`
+        : '';
+
+      document.getElementById('panelQualContent').innerHTML = `
+        <div class="summary-callout">
+          <strong>Agent 2 Quality Audit:</strong> ${esc(q.summary?.headlineSummary)}
+          ${q.summary?.podcastDepthNote ? `<div style="margin-top:6px;color:var(--ink-secondary)"><strong>Podcast Depth:</strong> ${esc(q.summary.podcastDepthNote)}</div>` : ''}
+        </div>
+        <div class="quality-bar-wrap">
+          <div class="quality-bar">
+            <div class="quality-bar-orig" style="width:${orig}%"></div>
+            <div class="quality-bar-rep" style="width:${repack}%"></div>
+          </div>
+          <div class="quality-bar-labels tabular">
+            <span>✓ Original Analysis &amp; Primary Reporting: ${orig}%</span>
+            <span>⚠ Repackaged / Syndicated / Echo: ${repack}% (${q.summary?.uniqueStoryClusters ?? 0} unique clusters / ${q.summary?.totalArticlesScanned ?? 0} articles)</span>
+          </div>
+        </div>
+        <div class="evidence-list">${evHtml || '<p>No evidence items returned.</p>'}</div>
+        ${degHtml}
+      `;
+    }
+
+    function renderFundPanel() {
+      const f = state.fund;
+      if (!f) return;
+      const score = f.summary?.latestScore ?? 0;
+      const b = sentimentBadgeClass(score);
+
+      const badge = document.getElementById('kpiFundBadge');
+      badge.className = `badge ${b.cls}`;
+      badge.textContent = `${b.icon} ${f.summary?.fundamentalTrajectory || 'Stable'}`;
+      document.getElementById('kpiFundVal').textContent = fmtSigned(score);
+      document.getElementById('kpiFundMeta').textContent =
+        `Avg ${fmtSigned(f.summary?.averageScore)} across earnings, guidance, products & wins`;
+
+      const p = f.summary?.pillars || {};
+      const pillarList = [
+        ['Revenue & Earnings', p.revenueEarnings],
+        ['Forward Guidance', p.guidance],
+        ['Product Releases', p.productReleases],
+        ['Customer Wins', p.customerWins],
+      ];
+
+      const pillarsHtml = pillarList.map(([name, item]) => {
+        const s = item?.score ?? 0;
+        const sb = sentimentBadgeClass(s);
+        return `
+          <div class="pillar-card">
+            <div class="pillar-head">
+              <span class="pillar-name">${esc(name)}</span>
+              <span class="badge ${sb.cls} tabular">${sb.icon} ${fmtSigned(s)}</span>
+            </div>
+            <p class="pillar-desc">${esc(item?.summary || '—')}</p>
+          </div>
+        `;
+      }).join('');
+
+      const qRows = (f.quarterlyMetrics || []).map((q) => {
+        const gCls = /rais/i.test(q.guidanceDirection) ? 'badge-pos' : /low|cut/i.test(q.guidanceDirection) ? 'badge-neg' : 'badge-info';
+        return `
+          <tr>
+            <td><strong>${esc(q.period)}</strong></td>
+            <td class="tabular">${esc(q.reportDate)}</td>
+            <td class="num">${esc(q.revenue)}</td>
+            <td class="num">${esc(q.revenueYoY)}</td>
+            <td class="num">${esc(q.epsActual)}</td>
+            <td class="num">${esc(q.epsSurprise)}</td>
+            <td><span class="badge ${gCls}">${esc(q.guidanceDirection || 'Maintained')}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const evHtml = (f.evidence || []).map((e) => {
+        const iCls = e.impact === 'Positive' ? 'badge-pos' : e.impact === 'Negative' ? 'badge-neg' : 'badge-info';
+        const iIcon = e.impact === 'Positive' ? '▲' : e.impact === 'Negative' ? '▼' : '●';
+        const titleEl = e.url
+          ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>`
+          : esc(e.title);
+        return `
+          <div class="evidence-item">
+            <div class="evidence-top">
+              <span><strong>${esc(e.source)}</strong> · ${esc(e.date)}</span>
+              <span>
+                <span class="badge">${esc(e.pillar)}</span>
+                <span class="badge ${iCls}">${iIcon} ${esc(e.impact || 'Neutral')}</span>
+              </span>
+            </div>
+            <h4 class="evidence-title">${titleEl}</h4>
+            <p class="evidence-note">${esc(e.detail)}</p>
+          </div>
+        `;
+      }).join('');
+
+      const degHtml = f.degradedReasons?.length
+        ? `<div class="degraded-box"><strong>⚠ Degraded Sources:</strong> ${esc(f.degradedReasons.join(' | '))}</div>`
+        : '';
+
+      document.getElementById('panelFundContent').innerHTML = `
+        <div class="summary-callout">
+          <strong>Agent 3 Fundamentals Synthesis:</strong> ${esc(f.summary?.headlineSummary)}
+        </div>
+        <div class="pillars-grid">${pillarsHtml}</div>
+        ${qRows ? `
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Quarter</th>
+                  <th>Report Date</th>
+                  <th class="num">Revenue</th>
+                  <th class="num">Rev YoY</th>
+                  <th class="num">EPS</th>
+                  <th class="num">EPS Surprise</th>
+                  <th>Guidance</th>
+                </tr>
+              </thead>
+              <tbody>${qRows}</tbody>
+            </table>
+          </div>
+        ` : ''}
+        <div class="evidence-list">${evHtml || '<p>No analyst or catalyst evidence returned.</p>'}</div>
+        ${degHtml}
+      `;
+    }
+
+    function renderDivergencePanel() {
+      if (!state.market || !state.dir || !state.qual || !state.fund) return;
+      const dir = state.dir.summary?.latestScore ?? 0;
+      const qual = state.qual.summary?.averageQualityScore ?? 50;
+      const fund = state.fund.summary?.latestScore ?? 0;
+      const alpha = state.market.summary?.relativeAlphaPct ?? 0;
+
+      const dirVsFundGap = dir - fund;
+      let dirFundNote = 'Credible media direction and underlying fundamentals are broadly aligned.';
+      if (dirVsFundGap >= 25) {
+        dirFundNote = `Narrative Ahead of Fundamentals (gap +${dirVsFundGap}): Credible media sentiment is notably more optimistic than synthesized fundamental execution. Watch for expectation-reset risk.`;
+      } else if (dirVsFundGap <= -25) {
+        dirFundNote = `Fundamentals Outpacing Narrative (gap ${dirVsFundGap}): Earnings, guidance, products, and customer wins are stronger than current media sentiment — classic contrarian setup.`;
+      }
+
+      let qualityWarning = `Broad media quality averages ${qual}/100 with ${state.qual.summary?.repackagingRatioPct ?? 0}% repackaged coverage.`;
+      if (qual < 50 && Math.abs(dir) > 25) {
+        qualityWarning = `Echo-Chamber Alert (Quality ${qual}/100): Strong directional narrative is accompanied by heavy repackaging/syndication. Treat headline momentum with extra skepticism.`;
+      } else if (qual >= 70) {
+        qualityWarning = `High Signal-to-Noise Regime (Quality ${qual}/100): Coverage is anchored by primary reporting and deep analysis rather than recycled wires.`;
+      }
+
+      let priceVsFundNote = `Stock delivered ${fmtSigned(alpha, '%')} relative alpha vs. ${state.market.benchmark?.name}.`;
+      if (alpha > 15 && fund < 10) {
+        priceVsFundNote += ' Multiple expansion / narrative momentum is carrying price ahead of fundamental acceleration.';
+      } else if (alpha < -10 && fund > 25) {
+        priceVsFundNote += ' Share price lags strengthening fundamentals — potential valuation disconnect.';
+      } else {
+        priceVsFundNote += ' Price trajectory broadly reflects the fundamental composite direction.';
+      }
+
+      document.getElementById('panelDivContent').innerHTML = `
+        <div class="divergence-grid">
+          <div class="div-card">
+            <h4>1. Credible Narrative vs. Fundamentals</h4>
+            <p>${esc(dirFundNote)}</p>
+          </div>
+          <div class="div-card">
+            <h4>2. Signal-to-Noise &amp; Repackaging Risk</h4>
+            <p>${esc(qualityWarning)}</p>
+          </div>
+          <div class="div-card">
+            <h4>3. Price Alpha vs. Fundamentals</h4>
+            <p>${esc(priceVsFundNote)}</p>
+          </div>
+          <div class="div-card">
+            <h4>4. Multi-Agent Snapshot (Latest)</h4>
+            <p class="tabular">
+              Stock Return: <strong>${fmtSigned(state.market.summary?.stockReturnPct, '%')}</strong> ·
+              Direction: <strong>${fmtSigned(dir)}</strong> ·
+              Quality: <strong>${qual}/100</strong> ·
+              Fundamentals: <strong>${fmtSigned(fund)}</strong>
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function runAllAgents() {
+      const ticker = document.getElementById('tickerInput').value.trim().toUpperCase();
+      const anchorDate = document.getElementById('anchorDateInput').value || todayISO();
+      const benchmark = document.getElementById('benchmarkSelect').value;
+      const forceRefresh = document.getElementById('forceRefresh').checked;
+
+      if (!ticker) return;
+
+      const btn = document.getElementById('runBtn');
+      btn.disabled = true;
+      btn.textContent = '⟳ Running 4 Agents...';
+
+      state.market = null;
+      state.dir = null;
+      state.qual = null;
+      state.fund = null;
+
+      setAgentPill('pill-market', 'running', 'Market & Index');
+      setAgentPill('pill-dir', 'running', 'Agent 1 · Direction');
+      setAgentPill('pill-qual', 'running', 'Agent 2 · Quality');
+      setAgentPill('pill-fund', 'running', 'Agent 3 · Fundamentals');
+
+      // Step 1: Fire Market Agent first (fast ~1-2s) to resolve official companyName + benchmark
+      let companyName = '';
+      try {
+        const marketData = await callAgent('/api/agent/market', { ticker, anchorDate, benchmark, forceRefresh });
+        state.market = marketData;
+        companyName = marketData.companyName || ticker;
+        setAgentPill('pill-market', marketData.degraded ? 'degraded' : 'ready', 'Market & Index');
+        renderMarketKPI();
+        renderCharts();
+      } catch (err) {
+        setAgentPill('pill-market', 'error', 'Market Error');
+        document.getElementById('windowSummaryText').textContent = `Market Agent error: ${err.message}`;
+      }
+
+      // Step 2: Launch all 3 independent analytical agents in parallel
+      const payload = { ticker, companyName, anchorDate, forceRefresh };
+
+      const p1 = callAgent('/api/agent/narrative-direction', payload)
+        .then((res) => {
+          state.dir = res;
+          setAgentPill('pill-dir', res.degraded ? 'degraded' : 'ready', 'Agent 1 · Direction');
+          renderDirPanel();
+          renderCharts();
+          renderDivergencePanel();
+        })
+        .catch((err) => {
+          setAgentPill('pill-dir', 'error', 'Agent 1 Error');
+          document.getElementById('panelDirContent').innerHTML = `<div class="degraded-box">✕ Agent 1 failed: ${esc(err.message)}</div>`;
+        });
+
+      const p2 = callAgent('/api/agent/narrative-quality', payload)
+        .then((res) => {
+          state.qual = res;
+          setAgentPill('pill-qual', res.degraded ? 'degraded' : 'ready', 'Agent 2 · Quality');
+          renderQualPanel();
+          renderCharts();
+          renderDivergencePanel();
+        })
+        .catch((err) => {
+          setAgentPill('pill-qual', 'error', 'Agent 2 Error');
+          document.getElementById('panelQualContent').innerHTML = `<div class="degraded-box">✕ Agent 2 failed: ${esc(err.message)}</div>`;
+        });
+
+      const p3 = callAgent('/api/agent/fundamentals', payload)
+        .then((res) => {
+          state.fund = res;
+          setAgentPill('pill-fund', res.degraded ? 'degraded' : 'ready', 'Agent 3 · Fundamentals');
+          renderFundPanel();
+          renderCharts();
+          renderDivergencePanel();
+        })
+        .catch((err) => {
+          setAgentPill('pill-fund', 'error', 'Agent 3 Error');
+          document.getElementById('panelFundContent').innerHTML = `<div class="degraded-box">✕ Agent 3 failed: ${esc(err.message)}</div>`;
+        });
+
+      await Promise.allSettled([p1, p2, p3]);
+      btn.disabled = false;
+      btn.textContent = '▶ Run 3-Agent Analysis';
+    }
+
+    // Event Wiring
+    document.getElementById('anchorDateInput').value = todayISO();
+    document.getElementById('runBtn').addEventListener('click', runAllAgents);
+    document.getElementById('tickerInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runAllAgents();
+    });
+
+    document.querySelectorAll('[data-preset-ticker]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('tickerInput').value = btn.dataset.presetTicker;
+        runAllAgents();
+      });
+    });
+
+    document.querySelectorAll('[data-preset-date]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.presetDate;
+        const today = todayISO();
+        const target = mode === 'today' ? today : mode === '6m' ? shiftMonthsISO(today, -6) : shiftMonthsISO(today, -12);
+        document.getElementById('anchorDateInput').value = target;
+        runAllAgents();
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    document.getElementById('modeUnified').addEventListener('click', () => {
+      state.layout = 'unified';
+      document.getElementById('modeUnified').classList.add('active');
+      document.getElementById('modeSplit').classList.remove('active');
+      document.getElementById('unifiedWrap').style.display = 'block';
+      document.getElementById('splitWrap').classList.remove('visible');
+      renderCharts();
+    });
+
+    document.getElementById('modeSplit').addEventListener('click', () => {
+      state.layout = 'split';
+      document.getElementById('modeSplit').classList.add('active');
+      document.getElementById('modeUnified').classList.remove('active');
+      document.getElementById('unifiedWrap').style.display = 'none';
+      document.getElementById('splitWrap').classList.add('visible');
+      renderCharts();
+    });
+
+    document.querySelectorAll('.legend-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const idx = Number(chip.dataset.series);
+        if (state.hiddenSeries.has(idx)) {
+          state.hiddenSeries.delete(idx);
+          chip.classList.remove('off');
+        } else {
+          state.hiddenSeries.add(idx);
+          chip.classList.add('off');
+        }
+        renderCharts();
+      });
+    });
+
+    // Auto-run if ticker query param passed
+    if (urlParams.get('ticker')) {
+      document.getElementById('tickerInput').value = urlParams.get('ticker').toUpperCase();
+      if (urlParams.get('date')) document.getElementById('anchorDateInput').value = urlParams.get('date');
+      runAllAgents();
+    }
+  </script>
+</body>
+</html>
