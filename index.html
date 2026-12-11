@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.06)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v05.07)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1181,7 +1181,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v05.06</span>
+        <span class="version-badge" id="versionBadge">v05.07</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1409,13 +1409,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.06</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v05.07</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v05.06";
+    const APP_VERSION = "v05.07";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1596,6 +1596,9 @@
       const bucketTimeline = [];
       const rawTops = [];
       const rawBottoms = [];
+      let retailBoostedBuckets = 0;
+      let parabolicSuppressed = 0;
+      let oversoldSuppressed = 0;
 
       for (let i = 0; i < dates.length; i++) {
         const date = dates[i];
@@ -1625,7 +1628,9 @@
           { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || narrativeFundSpread >= 20 },
         ];
         if (retailActive) {
-          topChecks.push({ label: `Retail FOMO booster (+15: Retail +${retPt.score}, Buzz ${buzzIdx}/100)`, points: 15, fired: retPt.score >= 65 && (buzzIdx >= 70 || buzzZ >= 0.9) });
+          const rfFired = retPt.score >= 65 && (buzzIdx >= 70 || buzzZ >= 0.9);
+          if (rfFired) retailBoostedBuckets++;
+          topChecks.push({ label: `Retail FOMO booster (+15: Retail +${retPt.score}, Buzz ${buzzIdx}/100)`, points: 15, fired: rfFired });
         }
         const topRisk = Math.min(100, topChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0));
 
@@ -1639,7 +1644,9 @@
           { label: `Fundamentals > Narrative (${narrativeFundSpread})`, points: 15, fired: narrativeFundSpread <= -20 },
         ];
         if (retailActive) {
-          bottomChecks.push({ label: `Retail capitulation booster (+15: Retail ${retPt.score}, Buzz ${buzzIdx}/100)`, points: 15, fired: retPt.score <= -45 || (retPt.score <= -25 && buzzIdx <= 32) });
+          const rcFired = retPt.score <= -45 || (retPt.score <= -25 && buzzIdx <= 32);
+          if (rcFired) retailBoostedBuckets++;
+          bottomChecks.push({ label: `Retail capitulation booster (+15: Retail ${retPt.score}, Buzz ${buzzIdx}/100)`, points: 15, fired: rcFired });
         }
         const bottomSetup = Math.min(100, bottomChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0));
         const totalFactors = topChecks.length;
@@ -1649,11 +1656,19 @@
 
         bucketTimeline.push({ date, pctReturn: pricePt.pctReturn, close: pricePt.close, extFromMa50Pct: pricePt.extFromMa50Pct, drawdownPct: pricePt.drawdownPct, volumeIndex: volIdx, volumeZ: volZ, deltaDir, deltaFund, narrativeFundSpread, topRisk, bottomSetup, topReasons, bottomReasons });
 
-        if (topRisk >= tCfg.topThreshold && (!tCfg.requireParabolicGate || parabolicFired)) {
-          rawTops.push({ type: 'TOP_RISK', date, score: topRisk, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: topReasons, criteriaCount: `${topReasons.length}/${totalFactors}` });
+        if (topRisk >= tCfg.topThreshold) {
+          if (!tCfg.requireParabolicGate || parabolicFired) {
+            rawTops.push({ type: 'TOP_RISK', date, score: topRisk, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: topReasons, criteriaCount: `${topReasons.length}/${totalFactors}` });
+          } else {
+            parabolicSuppressed++;
+          }
         }
-        if (bottomSetup >= tCfg.bottomThreshold && (!tCfg.requireOversoldGate || oversoldFired) && (!tCfg.requireCredibleTurnGate || credibleTurnFired)) {
-          rawBottoms.push({ type: 'BOTTOM_SETUP', date, score: bottomSetup, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: bottomReasons, criteriaCount: `${bottomReasons.length}/${totalFactors}` });
+        if (bottomSetup >= tCfg.bottomThreshold) {
+          if ((!tCfg.requireOversoldGate || oversoldFired) && (!tCfg.requireCredibleTurnGate || credibleTurnFired)) {
+            rawBottoms.push({ type: 'BOTTOM_SETUP', date, score: bottomSetup, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: bottomReasons, criteriaCount: `${bottomReasons.length}/${totalFactors}` });
+          } else if (tCfg.requireOversoldGate && !oversoldFired) {
+            oversoldSuppressed++;
+          }
         }
       }
 
@@ -1701,6 +1716,10 @@
           latestDeltaFund: latest.deltaFund ?? 0,
           latestTopRisk: latest.topRisk ?? 0,
           latestBottomSetup: latest.bottomSetup ?? 0,
+          retailBoostedBuckets,
+          parabolicSuppressed,
+          oversoldSuppressed,
+          totalBuckets: dates.length,
         },
       };
     }
@@ -2675,6 +2694,14 @@
               ${t.requireOversoldGate ? '✓ ▲ Oversold Bottom Gate: ON' : '○ ▲ Oversold Bottom Gate: OFF'}
             </button>
           </div>
+          ${inf ? `
+            <div class="tabular" style="font-size:11px;color:var(--ink-secondary);margin-top:8px;">
+              Impact on <strong>${esc(state.market?.ticker || 'stock')}</strong>:
+              Retail FOMO/Capitulation triggered on <strong>${inf.summary.retailBoostedBuckets ?? 0}/${inf.summary.totalBuckets ?? 0}</strong> buckets ·
+              Parabolic Gate filtered <strong>${inf.summary.parabolicSuppressed ?? 0}</strong> Sell buckets ·
+              Oversold Gate filtered <strong>${inf.summary.oversoldSuppressed ?? 0}</strong> Buy buckets
+            </div>
+          ` : ''}
           <div class="tune-grid">
             <div class="tune-slider-row tabular">
               <span>▼ Top Risk Threshold: <strong id="lblTopThresh">${t.topThreshold}</strong> / 100</span>
@@ -2767,10 +2794,12 @@
         renderDivergencePanel();
         renderBacktestPanel();
       };
-      ['slTopThresh', 'slBotThresh', 'chkTurnGate'].forEach((id) => {
+      ['slTopThresh', 'slBotThresh'].forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('change', applyTuning);
+        if (el) el.addEventListener('input', applyTuning);
       });
+      const turnEl = document.getElementById('chkTurnGate');
+      if (turnEl) turnEl.addEventListener('change', applyTuning);
       const rtBtn = document.getElementById('toggleRetailBoostBtn');
       if (rtBtn) rtBtn.addEventListener('click', () => toggleAddin('useRetail'));
       const pbBtn = document.getElementById('toggleParabGateBtn');
