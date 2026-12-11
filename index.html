@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v06.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v07.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1084,6 +1084,93 @@
       font-weight: 700;
     }
 
+    .pf-builder {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--bg);
+      margin-bottom: 16px;
+    }
+
+    .pf-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .pf-input-row input {
+      flex: 1;
+      min-width: 220px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .pf-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .pf-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pf-chip button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .pf-chip button:hover {
+      color: var(--c-neg-ink);
+    }
+
+    .pf-progress-wrap {
+      margin: 12px 0;
+      display: none;
+    }
+
+    .pf-progress-wrap.active {
+      display: block;
+    }
+
+    .pf-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .pf-progress-fill {
+      height: 100%;
+      background: #0f172a;
+      transition: width 0.2s ease;
+    }
+
     .footer {
       margin-top: 28px;
       padding-top: 14px;
@@ -1181,7 +1268,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v06.00</span>
+        <span class="version-badge" id="versionBadge">v07.00</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1369,6 +1456,7 @@
       <button class="tab-btn" role="tab" data-tab="retail">Agent 4: Retail Sentiment</button>
       <button class="tab-btn" role="tab" data-tab="div">Divergence &amp; Synthesis</button>
       <button class="tab-btn" role="tab" data-tab="bt">Backtest &amp; Signals</button>
+      <button class="tab-btn" role="tab" data-tab="pf">Portfolio Radar</button>
     </nav>
 
     <section class="tab-panel active" id="tab-dir">
@@ -1407,15 +1495,19 @@
       </div>
     </section>
 
+    <section class="tab-panel" id="tab-pf">
+      <div class="panel-surface" id="panelPfContent"></div>
+    </section>
+
     <footer class="footer">
-      <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection &amp; Backtest Engine</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v06.00</strong></div>
+      <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection, Trade Sim &amp; Portfolio Radar</div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v07.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v06.00";
+    const APP_VERSION = "v07.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1446,7 +1538,18 @@
       },
       scorecard: {
         side: 'both',      // 'both' | 'buy' | 'sell'
-        horizon: 60,       // 30 | 60 | 90
+        horizon: 60,       // 30 | 60 | 90 | 'sim'
+      },
+      portfolio: {
+        title: 'AI Semiconductors',
+        description: 'Core AI compute, foundry, networking, memory, and wafer-fab equipment leaders',
+        tickers: ['NVDA', 'AMD', 'AVGO', 'TSM', 'ASML', 'ARM', 'MRVL', 'MU', 'QCOM', 'KLAC', 'LRCX', 'AMAT', 'ON', 'INTC', 'SMCI'],
+        records: {},       // ticker -> { market, dir, qual, fund, retail, error? }
+        running: false,
+        aborted: false,
+        progressText: '',
+        progressPct: 0,
+        sortBy: 'topRisk', // 'topRisk' | 'bottomSetup' | 'perf' | 'ticker'
       },
       suiteResults: [],
       suiteRunning: false,
@@ -2930,6 +3033,7 @@
         renderCharts();
         renderDivergencePanel();
         renderBacktestPanel();
+        renderPortfolioPanel();
       };
       ['slTopThresh', 'slBotThresh'].forEach((id) => {
         const el = document.getElementById(id);
@@ -2983,6 +3087,533 @@
       renderCharts();
       renderDivergencePanel();
       renderBacktestPanel();
+      renderPortfolioPanel();
+    }
+
+    // ── Portfolio Radar: Prompt/Manual Universe Builder, Parallel Scanner, Reactive Scorecard & CSV Export ──
+    const SAVED_PF_KEY = 'stock_analysis_saved_portfolios_v1';
+
+    function loadSavedPortfolios() {
+      try {
+        const raw = localStorage.getItem(SAVED_PF_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function savePortfoliosList(list) {
+      try {
+        localStorage.setItem(SAVED_PF_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    async function buildPortfolioUniverse(promptText) {
+      const q = String(promptText || '').trim();
+      if (!q) return;
+      state.portfolio.progressText = `⟳ Resolving universe "${q}"...`;
+      renderPortfolioPanel();
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/universe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: q, maxCount: 25 }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        state.portfolio.title = data.title || q;
+        state.portfolio.description = data.description || '';
+        state.portfolio.tickers = (data.tickers || []).map((t) => (typeof t === 'string' ? t : t.symbol));
+        state.portfolio.progressText = `✓ Loaded ${state.portfolio.tickers.length} stocks (${data.source === 'preset' ? 'Preset' : data.source === 'manual' ? 'Manual list' : 'AI prompt'})`;
+      } catch (err) {
+        state.portfolio.progressText = `✕ Universe build failed: ${err.message}`;
+      }
+      renderPortfolioPanel();
+    }
+
+    async function runPortfolioScan() {
+      const pf = state.portfolio;
+      if (pf.running || !pf.tickers.length) return;
+      syncPeriodConstraints(true);
+      const anchorDate = document.getElementById('anchorDateInput').value || maxAllowedAnchor(state.periodMonths);
+      const periodMonths = state.periodMonths;
+      const forceRefresh = document.getElementById('forceRefresh').checked;
+      const benchmark = document.getElementById('benchmarkSelect').value;
+
+      pf.running = true;
+      pf.aborted = false;
+      pf.records = {};
+      pf.progressPct = 0;
+      pf.progressText = `Starting scan of ${pf.tickers.length} stocks (Anchor ${anchorDate}, ±${periodMonths}M)...`;
+      renderPortfolioPanel();
+
+      const queue = [...pf.tickers];
+      let completed = 0;
+      const total = queue.length;
+      const concurrency = 4;
+
+      async function workerLoop() {
+        while (queue.length && !pf.aborted) {
+          const ticker = queue.shift();
+          pf.progressText = `⟳ Scanning ${completed + 1}/${total}: ${ticker}...`;
+          renderPortfolioPanel();
+          try {
+            const market = await callAgent('/api/agent/market', { ticker, anchorDate, periodMonths, benchmark, forceRefresh });
+            const p = { ticker: market.ticker, companyName: market.companyName, anchorDate, periodMonths, forceRefresh };
+            const [dir, qual, fund, retail] = await Promise.all([
+              callAgent('/api/agent/narrative-direction', p),
+              callAgent('/api/agent/narrative-quality', p),
+              callAgent('/api/agent/fundamentals', p),
+              callAgent('/api/agent/retail-sentiment', p),
+            ]);
+            pf.records[ticker] = { market, dir, qual, fund, retail };
+          } catch (err) {
+            pf.records[ticker] = { error: err.message };
+          }
+          completed++;
+          pf.progressPct = Math.round((completed / total) * 100);
+          renderPortfolioPanel();
+        }
+      }
+
+      await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => workerLoop()));
+      pf.running = false;
+      pf.progressText = pf.aborted
+        ? `■ Stopped after ${completed}/${total} stocks.`
+        : `✓ Completed scan of ${completed}/${total} stocks (Anchor ${anchorDate}, ±${periodMonths}M).`;
+      renderPortfolioPanel();
+    }
+
+    function inspectPortfolioStock(ticker) {
+      const rec = state.portfolio.records[ticker];
+      if (!rec || rec.error || !rec.market) return;
+      state.market = rec.market;
+      state.dir = rec.dir;
+      state.qual = rec.qual;
+      state.fund = rec.fund;
+      state.retail = rec.retail;
+      document.getElementById('tickerInput').value = rec.market.ticker || ticker;
+      setAgentPill('pill-market', rec.market.degraded ? 'degraded' : 'ready', 'Market & Index');
+      setAgentPill('pill-dir', rec.dir?.degraded ? 'degraded' : 'ready', 'Agent 1 · Direction');
+      setAgentPill('pill-qual', rec.qual?.degraded ? 'degraded' : 'ready', 'Agent 2 · Quality');
+      setAgentPill('pill-fund', rec.fund?.degraded ? 'degraded' : 'ready', 'Agent 3 · Fundamentals');
+      setAgentPill('pill-retail', rec.retail?.degraded ? 'degraded' : 'ready', 'Agent 4 · Retail');
+      recomputeInflections();
+      renderMarketKPI();
+      renderDirPanel();
+      renderQualPanel();
+      renderFundPanel();
+      renderRetailPanel();
+      renderCharts();
+      renderDivergencePanel();
+      renderBacktestPanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function computePortfolioRows() {
+      const pf = state.portfolio;
+      const sc = state.scorecard;
+      const isSim = sc.horizon === 'sim';
+      const h = isSim ? 60 : Number(sc.horizon || 60);
+      const retKey = h === 30 ? 'fwd30dPct' : h === 90 ? 'fwd90dPct' : 'fwd60dPct';
+      const benchKey = h === 30 ? 'bench30dPct' : h === 90 ? 'bench90dPct' : 'bench60dPct';
+      const alphaKey = h === 30 ? 'alpha30dPct' : h === 90 ? 'alpha90dPct' : 'alpha60dPct';
+      const outKey = h === 30 ? 'outcome30d' : h === 90 ? 'outcome90d' : 'outcome60d';
+
+      const rows = [];
+      for (const ticker of pf.tickers) {
+        const rec = pf.records[ticker];
+        if (!rec) continue;
+        if (rec.error) {
+          rows.push({ ticker, error: rec.error });
+          continue;
+        }
+        const inf = evaluateInflectionsClient({
+          stockSeries: rec.market?.stockSeries || [],
+          benchmarkSeries: rec.market?.benchmarkSeries || [],
+          dirSeries: rec.dir?.series || [],
+          qualSeries: rec.qual?.series || [],
+          fundSeries: rec.fund?.series || [],
+          retailSeries: rec.retail?.series || [],
+        });
+        const topList = inf?.topSignals || [];
+        const botList = inf?.bottomSignals || [];
+        const buyHold = rec.market?.summary?.stockReturnPct ?? 0;
+        const benchRet = rec.market?.summary?.benchmarkReturnPct ?? 0;
+
+        if (isSim) {
+          const sim = simulateSignalTradesClient({
+            stockSeries: rec.market?.stockSeries || [],
+            benchmarkSeries: rec.market?.benchmarkSeries || [],
+            topSignals: topList,
+            bottomSignals: botList,
+            side: sc.side,
+          });
+          rows.push({
+            ticker,
+            companyName: rec.market?.companyName || ticker,
+            buyHold,
+            benchRet,
+            latestTopRisk: inf?.summary?.latestTopRisk ?? 0,
+            latestBottomSetup: inf?.summary?.latestBottomSetup ?? 0,
+            topCount: topList.length,
+            botCount: botList.length,
+            tradesCount: sim.trades.length,
+            wins: sim.wins,
+            evalCount: sim.trades.length,
+            perfPct: sim.trades.length ? sim.totalReturnPct : null,
+            edgePct: sim.trades.length ? sim.edgeVsIndexPct : null,
+            edgeVsBh: sim.trades.length ? sim.edgeVsBuyHoldPct : null,
+          });
+        } else {
+          const sigs = sc.side === 'buy' ? botList : sc.side === 'sell' ? topList : [...topList, ...botList];
+          const evalSigs = sigs.filter((s) => s[outKey] === 'Hit' || s[outKey] === 'Miss');
+          const wins = evalSigs.filter((s) => s[outKey] === 'Hit').length;
+          const avg = (a) => (a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)) : null);
+          const rets = sigs.filter((s) => s[retKey] !== null).map((s) => (s.type === 'TOP_RISK' ? -s[retKey] : s[retKey]));
+          const edges = sigs.filter((s) => s[alphaKey] !== null).map((s) => (s.type === 'TOP_RISK' ? -s[alphaKey] : s[alphaKey]));
+          const bRets = sigs.filter((s) => s[benchKey] !== null && s[benchKey] !== undefined).map((s) => s[benchKey]);
+          rows.push({
+            ticker,
+            companyName: rec.market?.companyName || ticker,
+            buyHold,
+            benchRet: avg(bRets) ?? benchRet,
+            latestTopRisk: inf?.summary?.latestTopRisk ?? 0,
+            latestBottomSetup: inf?.summary?.latestBottomSetup ?? 0,
+            topCount: topList.length,
+            botCount: botList.length,
+            tradesCount: sigs.length,
+            wins,
+            evalCount: evalSigs.length,
+            perfPct: avg(rets),
+            edgePct: avg(edges),
+            edgeVsBh: null,
+          });
+        }
+      }
+
+      // Sort rows
+      const key = pf.sortBy;
+      rows.sort((a, b) => {
+        if (a.error && !b.error) return 1;
+        if (!a.error && b.error) return -1;
+        if (key === 'ticker') return a.ticker.localeCompare(b.ticker);
+        if (key === 'bottomSetup') return (b.latestBottomSetup ?? -1) - (a.latestBottomSetup ?? -1);
+        if (key === 'perf') return (b.perfPct ?? -999) - (a.perfPct ?? -999);
+        return (b.latestTopRisk ?? -1) - (a.latestTopRisk ?? -1);
+      });
+      return rows;
+    }
+
+    function exportPortfolioCsv(rows) {
+      const headers = ['Ticker', 'Company', 'BuyHoldPct', 'LatestTopRisk', 'LatestBottomSetup', 'SellPins', 'BuyPins', 'Evaluated', 'Wins', 'StrategyOrSignalPct', 'EdgeVsIndexPct'];
+      const lines = [headers.join(',')];
+      for (const r of rows) {
+        if (r.error) continue;
+        lines.push([
+          r.ticker,
+          `"${String(r.companyName || '').replace(/"/g, '""')}"`,
+          r.buyHold ?? '',
+          r.latestTopRisk ?? '',
+          r.latestBottomSetup ?? '',
+          r.topCount ?? 0,
+          r.botCount ?? 0,
+          r.evalCount ?? 0,
+          r.wins ?? 0,
+          r.perfPct ?? '',
+          r.edgePct ?? '',
+        ].join(','));
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `portfolio_radar_${state.portfolio.title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderPortfolioPanel() {
+      const container = document.getElementById('panelPfContent');
+      if (!container) return;
+      const pf = state.portfolio;
+      const sc = state.scorecard;
+      const isSim = sc.horizon === 'sim';
+      const h = isSim ? 60 : Number(sc.horizon || 60);
+      const rows = computePortfolioRows();
+      const validRows = rows.filter((r) => !r.error);
+      const avg = (a) => (a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)) : null);
+
+      const totalEval = validRows.reduce((s, r) => s + (r.evalCount || 0), 0);
+      const totalWins = validRows.reduce((s, r) => s + (r.wins || 0), 0);
+      const pfWinRate = totalEval ? `${Math.round((totalWins / totalEval) * 100)}% (${totalWins}/${totalEval})` : '—';
+      const avgPerf = avg(validRows.map((r) => r.perfPct).filter((v) => v !== null));
+      const avgBh = avg(validRows.map((r) => r.buyHold).filter((v) => v !== null));
+      const avgEdge = avg(validRows.map((r) => r.edgePct).filter((v) => v !== null));
+      const avgBench = avg(validRows.map((r) => r.benchRet).filter((v) => v !== null));
+
+      const savedList = loadSavedPortfolios();
+      const savedHtml = savedList.length ? `
+        <div class="pf-chips" style="margin-top:8px;">
+          <span class="preset-label">Saved:</span>
+          ${savedList.map((s, idx) => `
+            <span class="pf-chip">
+              <button type="button" data-pf-load="${idx}" style="font-weight:700;color:var(--ink)">${esc(s.title)} (${s.tickers.length})</button>
+              <button type="button" data-pf-del="${idx}" title="Delete saved watchlist">✕</button>
+            </span>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const chipsHtml = pf.tickers.map((tk) => `
+        <span class="pf-chip">
+          ${esc(tk)}
+          <button type="button" data-pf-rm="${esc(tk)}" title="Remove ${esc(tk)}">✕</button>
+        </span>
+      `).join('');
+
+      const tableRowsHtml = rows.map((r) => {
+        if (r.error) {
+          return `<tr><td><strong>${esc(r.ticker)}</strong></td><td colspan="7" style="color:var(--c-neg-ink)">✕ ${esc(r.error)}</td></tr>`;
+        }
+        const topBadge = r.latestTopRisk >= state.tuning.topThreshold
+          ? `<span class="badge badge-neg">▼ ${r.latestTopRisk}</span>`
+          : `<span class="tabular">${r.latestTopRisk}</span>`;
+        const botBadge = r.latestBottomSetup >= state.tuning.bottomThreshold
+          ? `<span class="badge badge-pos">▲ ${r.latestBottomSetup}</span>`
+          : `<span class="tabular">${r.latestBottomSetup}</span>`;
+        return `
+          <tr>
+            <td><strong>${esc(r.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted)">${esc(r.companyName).slice(0, 22)}</span></td>
+            <td class="num">${fmtSigned(r.buyHold, '%')}</td>
+            <td class="num">${topBadge}</td>
+            <td class="num">${botBadge}</td>
+            <td class="num">${r.topCount} ▼ / ${r.botCount} ▲</td>
+            <td class="num active-col">${r.perfPct !== null ? fmtSigned(r.perfPct, '%') : '—'}</td>
+            <td class="num">${r.edgePct !== null ? fmtSigned(r.edgePct, '%') : '—'}</td>
+            <td><button type="button" class="btn-subtle" data-pf-inspect="${esc(r.ticker)}">Inspect</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="pf-builder">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="font-size:14px;">Portfolio &amp; Universe Builder</strong>
+              <span style="font-size:12px;color:var(--ink-secondary);margin-left:8px;">Enter a prompt (e.g. "all AI semi stocks", "top 10 US defense stocks") or comma-separated tickers/names</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="pfSaveBtn" class="btn-subtle">Save Watchlist</button>
+              ${validRows.length ? `<button type="button" id="pfCsvBtn" class="btn-subtle">⬇ Export CSV</button>` : ''}
+            </div>
+          </div>
+
+          <div class="pf-input-row">
+            <input id="pfPromptInput" type="text" placeholder='Try: "all AI semi stocks", "nasdaq100", or "NVDA, AMD, cloudflare, TSM"' />
+            <button type="button" id="pfBuildBtn" class="btn-subtle" style="height:38px;padding:0 14px;">✨ Build Universe</button>
+            ${pf.running
+              ? `<button type="button" id="pfStopBtn" class="btn-primary" style="background:#991b1b;border-color:#991b1b;">■ Stop Scan</button>`
+              : `<button type="button" id="pfRunBtn" class="btn-primary">▶ Run Portfolio Scan (${pf.tickers.length})</button>`}
+          </div>
+
+          <div class="pf-chips" style="margin-top:10px;">
+            <span class="preset-label">Presets:</span>
+            <button type="button" class="btn-subtle" data-pf-preset="ai-semis">AI Semis (15)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="mag-7">Mag 7 (7)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="cloud-cyber">Cloud &amp; Cyber (12)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="ndx-20">NASDAQ-100 Top 20</button>
+            <button type="button" class="btn-subtle" data-pf-preset="ndx-100">Full NASDAQ-100 (100)</button>
+          </div>
+
+          ${savedHtml}
+
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;">
+              <strong>${esc(pf.title)}</strong> (${pf.tickers.length} stocks)${pf.description ? ` — ${esc(pf.description)}` : ''}
+            </div>
+            <div class="pf-chips">
+              ${chipsHtml}
+              <input id="pfAddOne" type="text" placeholder="+ Add ticker" style="height:26px;width:105px;padding:0 8px;border:1px solid var(--border-strong);border-radius:999px;font-size:12px;" />
+            </div>
+          </div>
+
+          <div class="pf-progress-wrap ${pf.running || pf.progressText ? 'active' : ''}">
+            <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:4px;">${esc(pf.progressText)}</div>
+            ${pf.running ? `<div class="pf-progress-track"><div class="pf-progress-fill" style="width:${pf.progressPct}%"></div></div>` : ''}
+          </div>
+        </div>
+
+        <div class="scorecard-bar">
+          <div>
+            <strong style="font-size:13px;">Portfolio Scorecard (Equal-Weight · Reactive to Add-Ins &amp; Sliders)</strong>
+            <div style="font-size:12px;color:var(--ink-secondary)">Toggle ★ Retail, ▼ Parabolic, ▲ Oversold, or Mode to recalculate all scanned stocks instantly.</div>
+          </div>
+          <div class="scorecard-controls">
+            <div class="sc-group">
+              <span class="sc-label">Signals:</span>
+              <div class="sc-switch">
+                <button type="button" data-pf-side="both" class="${sc.side === 'both' ? 'active' : ''}">Buy + Sell</button>
+                <button type="button" data-pf-side="buy" class="${sc.side === 'buy' ? 'active' : ''}">Only Buy</button>
+                <button type="button" data-pf-side="sell" class="${sc.side === 'sell' ? 'active' : ''}">Only Sell</button>
+              </div>
+            </div>
+            <div class="sc-group">
+              <span class="sc-label">Mode:</span>
+              <div class="sc-switch">
+                <button type="button" data-pf-hor="30" class="${sc.horizon === 30 ? 'active' : ''}">30D</button>
+                <button type="button" data-pf-hor="60" class="${sc.horizon === 60 ? 'active' : ''}">60D</button>
+                <button type="button" data-pf-hor="90" class="${sc.horizon === 90 ? 'active' : ''}">90D</button>
+                <button type="button" data-pf-hor="sim" class="${isSim ? 'active' : ''}">Trade Sim</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bt-kpi-row tabular">
+          <div class="bt-kpi">
+            <div class="bt-kpi-label">Stocks Scanned</div>
+            <div class="bt-kpi-val">${validRows.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">/ ${pf.tickers.length}</span></div>
+          </div>
+          <div class="bt-kpi">
+            <div class="bt-kpi-label">${isSim ? 'Portfolio Trade Win Rate' : `+${h}D Portfolio Hit Rate`}</div>
+            <div class="bt-kpi-val">${esc(pfWinRate)}</div>
+          </div>
+          <div class="bt-kpi">
+            <div class="bt-kpi-label">${isSim ? 'Avg Strategy Return' : `Avg +${h}D Signal Return`}</div>
+            <div class="bt-kpi-val">${avgPerf !== null ? fmtSigned(avgPerf, '%') : '—'}</div>
+            <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${avgBh !== null ? `Equal-wt Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute'}</div>
+          </div>
+          <div class="bt-kpi">
+            <div class="bt-kpi-label">Portfolio Edge vs. Index</div>
+            <div class="bt-kpi-val">${avgEdge !== null ? fmtSigned(avgEdge, '%') : '—'}</div>
+            <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${avgBench !== null ? `Avg Benchmark: ${fmtSigned(avgBench, '%')} (+ is good)` : '+ means beat index'}</div>
+          </div>
+        </div>
+
+        ${rows.length ? `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <span class="sc-label">Sort Radar By:</span>
+            <button type="button" class="btn-subtle" data-pf-sort="topRisk" style="${pf.sortBy === 'topRisk' ? 'border-color:#0f172a;color:#0f172a;' : ''}">▼ Top Risk</button>
+            <button type="button" class="btn-subtle" data-pf-sort="bottomSetup" style="${pf.sortBy === 'bottomSetup' ? 'border-color:#0f172a;color:#0f172a;' : ''}">▲ Bottom Setup</button>
+            <button type="button" class="btn-subtle" data-pf-sort="perf" style="${pf.sortBy === 'perf' ? 'border-color:#0f172a;color:#0f172a;' : ''}">Performance</button>
+            <button type="button" class="btn-subtle" data-pf-sort="ticker" style="${pf.sortBy === 'ticker' ? 'border-color:#0f172a;color:#0f172a;' : ''}">Ticker</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stock</th>
+                  <th class="num">Buy &amp; Hold</th>
+                  <th class="num">Latest ▼ Top Risk</th>
+                  <th class="num">Latest ▲ Bottom</th>
+                  <th class="num">Pins (▼/▲)</th>
+                  <th class="num active-col">${isSim ? 'Trade Sim %' : `+${h}D Signal %`}</th>
+                  <th class="num">Edge vs. Index</th>
+                  <th>Chart</th>
+                </tr>
+              </thead>
+              <tbody>${tableRowsHtml}</tbody>
+            </table>
+          </div>
+        ` : `<div class="summary-callout">Click <strong>▶ Run Portfolio Scan</strong> above to score all ${pf.tickers.length} stocks across all 5 agents for your selected period and anchor date.</div>`}
+      `;
+
+      // Wire Portfolio Radar events
+      const buildBtn = document.getElementById('pfBuildBtn');
+      const promptEl = document.getElementById('pfPromptInput');
+      if (buildBtn && promptEl) {
+        buildBtn.addEventListener('click', () => buildPortfolioUniverse(promptEl.value));
+        promptEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') buildPortfolioUniverse(promptEl.value);
+        });
+      }
+      const runBtn = document.getElementById('pfRunBtn');
+      if (runBtn) runBtn.addEventListener('click', runPortfolioScan);
+      const stopBtn = document.getElementById('pfStopBtn');
+      if (stopBtn) stopBtn.addEventListener('click', () => { state.portfolio.aborted = true; });
+      const csvBtn = document.getElementById('pfCsvBtn');
+      if (csvBtn) csvBtn.addEventListener('click', () => exportPortfolioCsv(rows));
+      const saveBtn = document.getElementById('pfSaveBtn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          const name = window.prompt('Save this watchlist as:', pf.title);
+          if (!name || !pf.tickers.length) return;
+          const list = loadSavedPortfolios().filter((x) => x.title !== name.trim());
+          list.unshift({ title: name.trim(), tickers: [...pf.tickers] });
+          savePortfoliosList(list.slice(0, 12));
+          renderPortfolioPanel();
+        });
+      }
+
+      container.querySelectorAll('[data-pf-preset]').forEach((b) => {
+        b.addEventListener('click', () => buildPortfolioUniverse(b.dataset.pfPreset));
+      });
+      container.querySelectorAll('[data-pf-rm]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const tk = b.dataset.pfRm;
+          pf.tickers = pf.tickers.filter((x) => x !== tk);
+          delete pf.records[tk];
+          renderPortfolioPanel();
+        });
+      });
+      const addOne = document.getElementById('pfAddOne');
+      if (addOne) {
+        addOne.addEventListener('keydown', async (e) => {
+          if (e.key !== 'Enter') return;
+          const raw = addOne.value.trim();
+          if (!raw) return;
+          const resolved = await resolveInputSymbol(raw);
+          const sym = resolved?.symbol || raw.toUpperCase();
+          if (sym && !pf.tickers.includes(sym)) pf.tickers.push(sym);
+          renderPortfolioPanel();
+        });
+      }
+      container.querySelectorAll('[data-pf-load]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const saved = loadSavedPortfolios()[Number(b.dataset.pfLoad)];
+          if (!saved) return;
+          pf.title = saved.title;
+          pf.description = 'Saved watchlist';
+          pf.tickers = [...saved.tickers];
+          pf.records = {};
+          renderPortfolioPanel();
+        });
+      });
+      container.querySelectorAll('[data-pf-del]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const list = loadSavedPortfolios();
+          list.splice(Number(b.dataset.pfDel), 1);
+          savePortfoliosList(list);
+          renderPortfolioPanel();
+        });
+      });
+      container.querySelectorAll('[data-pf-side]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.scorecard.side = b.dataset.pfSide;
+          renderBacktestPanel();
+          renderPortfolioPanel();
+        });
+      });
+      container.querySelectorAll('[data-pf-hor]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const v = b.dataset.pfHor;
+          state.scorecard.horizon = v === 'sim' ? 'sim' : Number(v);
+          renderCharts();
+          renderBacktestPanel();
+          renderPortfolioPanel();
+        });
+      });
+      container.querySelectorAll('[data-pf-sort]').forEach((b) => {
+        b.addEventListener('click', () => {
+          pf.sortBy = b.dataset.pfSort;
+          renderPortfolioPanel();
+        });
+      });
+      container.querySelectorAll('[data-pf-inspect]').forEach((b) => {
+        b.addEventListener('click', () => inspectPortfolioStock(b.dataset.pfInspect));
+      });
     }
 
     async function runBacktestSuite() {
@@ -3418,8 +4049,9 @@
     document.getElementById('parabGateHeaderBtn').addEventListener('click', () => toggleAddin('requireParabolicGate'));
     document.getElementById('oversoldGateHeaderBtn').addEventListener('click', () => toggleAddin('requireOversoldGate'));
 
-    // Render Backtest Lab cases immediately so user can click any historical case on load
+    // Render Backtest Lab & Portfolio Radar immediately on load
     renderBacktestPanel();
+    renderPortfolioPanel();
 
     // Auto-run if ticker query param passed
     if (urlParams.get('ticker')) {
