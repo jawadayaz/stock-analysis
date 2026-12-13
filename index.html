@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v08.02)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v08.03)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1339,7 +1339,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v08.02</span>
+        <span class="version-badge" id="versionBadge">v08.03</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1590,13 +1590,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v08.02</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v08.03</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v08.02";
+    const APP_VERSION = "v08.03";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -3896,7 +3896,7 @@
 
           <div class="pf-input-row">
             <input id="pfPromptInput" type="text" placeholder='Try: "all AI semi stocks", "nasdaq100", or "NVDA, AMD, cloudflare, TSM"' />
-            <button type="button" id="pfBuildBtn" class="btn-subtle" style="height:38px;padding:0 14px;">✨ Build Universe</button>
+            <button type="button" id="pfBuildBtn" class="btn-subtle" style="height:38px;padding:0 14px;">✨ Build List</button>
             ${pf.running
               ? `<button type="button" id="pfStopBtn" class="btn-primary" style="background:#991b1b;border-color:#991b1b;">■ Stop Scan</button>`
               : `<button type="button" id="pfRunBtn" class="btn-primary">▶ Run Portfolio Scan (${pf.tickers.length})</button>`}
