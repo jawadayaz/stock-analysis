@@ -1184,8 +1184,18 @@
     .workspace-tabs {
       display: flex;
       gap: 4px;
-      overflow-x: auto;
+      flex-wrap: wrap;
       max-width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .workspace-tabs {
+        gap: 2px;
+      }
+      .ws-btn {
+        padding: 8px 10px;
+        font-size: 12.5px;
+      }
     }
 
     .ws-btn {
@@ -4092,7 +4102,12 @@
       if (autoRun) runAllAgents();
     }
 
+    let sugTimer = null;
+    let sugReqId = 0;
+
     function closeSuggestions() {
+      clearTimeout(sugTimer);
+      sugReqId++;
       const menu = document.getElementById('tickerSuggestions');
       if (menu) {
         menu.classList.remove('open');
@@ -4327,8 +4342,6 @@
     });
 
     // Live company-name / ticker autocomplete
-    let sugTimer = null;
-    let sugReqId = 0;
     document.getElementById('tickerInput').addEventListener('input', (e) => {
       const q = e.target.value.trim();
       clearTimeout(sugTimer);
