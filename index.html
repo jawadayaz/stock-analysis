@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v08.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v08.01)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1338,7 +1338,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v08.00</span>
+        <span class="version-badge" id="versionBadge">v08.01</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1589,13 +1589,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v08.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v08.01</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v08.00";
+    const APP_VERSION = "v08.01";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1635,6 +1635,9 @@
         description: 'Core AI compute, foundry, networking, memory, and wafer-fab equipment leaders',
         tickers: ['NVDA', 'AMD', 'AVGO', 'TSM', 'ASML', 'ARM', 'MRVL', 'MU', 'QCOM', 'KLAC', 'LRCX', 'AMAT', 'ON', 'INTC', 'SMCI'],
         records: {},       // ticker -> { market, dir, qual, fund, retail, error? }
+        snapshotIndex: {}, // snapshotKey -> { title, savedAt, count, anchorDate, periodMonths }
+        snapshotCache: {}, // snapshotKey -> { title, tickers, records, scan, savedAt }
+        tickerCache: {},   // ticker -> { record, scan }
         running: false,
         aborted: false,
         progressText: '',
@@ -3339,10 +3342,101 @@
         setSyncStatus('error', `Sync failed: ${err.message}`);
       }
     }
+    function snapshotKey(title) {
+      return String(title || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+    }
+    function cachePortfolioSnapshot(title, tickers, records, scan, savedAt) {
+      const pf = state.portfolio;
+      const key = snapshotKey(title);
+      if (key && records && Object.keys(records).length) {
+        pf.snapshotCache[key] = { title, tickers: [...(tickers || [])], records: { ...records }, scan: scan || null, savedAt: savedAt || new Date().toISOString() };
+        pf.snapshotIndex[key] = {
+          title,
+          savedAt: savedAt || new Date().toISOString(),
+          count: Object.keys(records).length,
+          anchorDate: scan?.anchorDate || null,
+          periodMonths: scan?.periodMonths || null,
+        };
+      }
+      Object.entries(records || {}).forEach(([sym, rec]) => {
+        if (rec && !rec.error && rec.market) {
+          pf.tickerCache[sym] = { record: rec, scan: scan || null };
+        }
+      });
+    }
+    async function loadSavedWatchlist(saved) {
+      if (!saved) return;
+      const pf = state.portfolio;
+      const key = snapshotKey(saved.title);
+      const alreadySame = snapshotKey(pf.title) === key && Object.keys(pf.records).length > 0;
+      pf.title = saved.title;
+      pf.description = 'Saved watchlist';
+      pf.tickers = [...saved.tickers];
+
+      if (alreadySame) {
+        pf.progressText = `✓ "${saved.title}" is already loaded (${Object.keys(pf.records).length} stocks). Click ▶ Run Portfolio Scan only if you want to refresh.`;
+        renderPortfolioPanel();
+        renderBacktestPanel();
+        return;
+      }
+
+      // 1. Instant local memory cache hit
+      const localSnap = pf.snapshotCache[key];
+      if (localSnap && localSnap.records && Object.keys(localSnap.records).length) {
+        pf.records = { ...localSnap.records };
+        pf.lastScan = localSnap.scan || null;
+        pf.progressPct = 100;
+        const when = localSnap.savedAt ? new Date(localSnap.savedAt).toLocaleString() : 'earlier';
+        const sc = localSnap.scan ? ` (Anchor ${localSnap.scan.anchorDate}, ±${localSnap.scan.periodMonths}M)` : '';
+        pf.progressText = `↺ Restored saved scan for "${saved.title}" — saved ${when}${sc}. Zero tokens used.`;
+        renderPortfolioPanel();
+        renderBacktestPanel();
+        return;
+      }
+
+      // 2. Fetch per-watchlist snapshot from Cloudflare KV (zero Gemini tokens)
+      pf.progressText = `⟳ Checking server for saved scan of "${saved.title}"...`;
+      renderPortfolioPanel();
+      try {
+        const res = await syncFetch(`/api/sync/snapshot?title=${encodeURIComponent(saved.title)}`);
+        const snap = res?.snapshot;
+        if (snap && snap.records && Object.keys(snap.records).length) {
+          pf.records = { ...snap.records };
+          pf.lastScan = snap.scan || null;
+          pf.progressPct = 100;
+          cachePortfolioSnapshot(saved.title, saved.tickers, snap.records, snap.scan, snap.savedAt);
+          const when = snap.savedAt ? new Date(snap.savedAt).toLocaleString() : 'earlier';
+          const sc = snap.scan ? ` (Anchor ${snap.scan.anchorDate}, ±${snap.scan.periodMonths}M)` : '';
+          pf.progressText = `↺ Restored saved scan for "${saved.title}" from server — saved ${when}${sc}. Zero tokens used.`;
+          renderPortfolioPanel();
+          renderBacktestPanel();
+          return;
+        }
+      } catch {}
+
+      // 3. Fallback: reuse any overlapping tickers already scanned in this session
+      const reused = {};
+      let reusedCount = 0;
+      saved.tickers.forEach((tk) => {
+        if (pf.tickerCache[tk]?.record) {
+          reused[tk] = pf.tickerCache[tk].record;
+          reusedCount++;
+        }
+      });
+      pf.records = reused;
+      const missingCount = saved.tickers.length - reusedCount;
+      pf.progressPct = reusedCount ? Math.round((reusedCount / saved.tickers.length) * 100) : 0;
+      pf.progressText = reusedCount
+        ? `Loaded "${saved.title}" (${saved.tickers.length} stocks): ${reusedCount} restored from session cache, ${missingCount} ready to scan — click ▶ Run Portfolio Scan.`
+        : `Loaded "${saved.title}" (${saved.tickers.length} stocks) — no saved scan yet. Click ▶ Run Portfolio Scan to analyze.`;
+      renderPortfolioPanel();
+      renderBacktestPanel();
+    }
     async function pushSnapshot() {
       const pf = state.portfolio;
       const okRecords = Object.values(pf.records).filter((r) => r && !r.error);
       if (!okRecords.length) return;
+      cachePortfolioSnapshot(pf.title, pf.tickers, pf.records, pf.lastScan || null);
       setSyncStatus('connecting', 'Saving scan to server…');
       try {
         await syncFetch('/api/sync/snapshot', {
@@ -3355,6 +3449,7 @@
           }),
         });
         setSyncStatus('ok', 'Scan saved to server');
+        renderPortfolioPanel();
       } catch (err) {
         setSyncStatus('error', `Scan not saved: ${err.message}`);
       }
@@ -3382,6 +3477,9 @@
         if (needsPush) await pushPortfolios(merged);
 
         const pf = state.portfolio;
+        if (data.snapshotIndex && typeof data.snapshotIndex === 'object') {
+          pf.snapshotIndex = { ...pf.snapshotIndex, ...data.snapshotIndex };
+        }
         const snap = data.snapshot;
         if (snap && snap.records && !pf.running && !Object.keys(pf.records).length) {
           pf.title = snap.title || pf.title;
@@ -3390,6 +3488,7 @@
           pf.records = snap.records;
           pf.lastScan = snap.scan || null;
           pf.progressPct = 100;
+          cachePortfolioSnapshot(pf.title, pf.tickers, pf.records, pf.lastScan, snap.savedAt);
           const when = snap.savedAt ? new Date(snap.savedAt).toLocaleString() : 'earlier';
           const sc = snap.scan ? ` (Anchor ${snap.scan.anchorDate}, ±${snap.scan.periodMonths}M)` : '';
           pf.progressText = `↺ Restored last scan from server — saved ${when}${sc}. Run a new scan to refresh.`;
@@ -3479,15 +3578,34 @@
 
       pf.running = true;
       pf.aborted = false;
-      pf.records = {};
+      const sameWindow = pf.lastScan
+        && pf.lastScan.anchorDate === anchorDate
+        && pf.lastScan.periodMonths === periodMonths
+        && pf.lastScan.benchmark === benchmark;
+      const keptRecords = {};
+      if (!forceRefresh && sameWindow) {
+        pf.tickers.forEach((tk) => {
+          if (pf.records[tk] && !pf.records[tk].error) keptRecords[tk] = pf.records[tk];
+          else if (pf.tickerCache[tk]?.record && pf.tickerCache[tk]?.scan?.anchorDate === anchorDate && pf.tickerCache[tk]?.scan?.periodMonths === periodMonths) {
+            keptRecords[tk] = pf.tickerCache[tk].record;
+          }
+        });
+      }
+      const missingTickers = pf.tickers.filter((tk) => !keptRecords[tk]);
+      const queue = missingTickers.length > 0 && missingTickers.length < pf.tickers.length
+        ? [...missingTickers]
+        : [...pf.tickers];
+      pf.records = queue.length === pf.tickers.length ? {} : keptRecords;
       pf.lastScan = { anchorDate, periodMonths, benchmark };
-      pf.progressPct = 0;
-      pf.progressText = `Starting scan of ${pf.tickers.length} stocks (Anchor ${anchorDate}, ±${periodMonths}M)...`;
+      const reusedCount = pf.tickers.length - queue.length;
+      pf.progressPct = reusedCount ? Math.round((reusedCount / pf.tickers.length) * 100) : 0;
+      pf.progressText = reusedCount
+        ? `Reusing ${reusedCount} cached stocks; scanning ${queue.length} remaining (Anchor ${anchorDate}, ±${periodMonths}M)...`
+        : `Starting scan of ${pf.tickers.length} stocks (Anchor ${anchorDate}, ±${periodMonths}M)...`;
       renderPortfolioPanel();
 
-      const queue = [...pf.tickers];
-      let completed = 0;
-      const total = queue.length;
+      let completed = reusedCount;
+      const total = pf.tickers.length;
       const concurrency = 4;
 
       async function workerLoop() {
@@ -3714,15 +3832,20 @@
       const avgBench = avg(validRows.map((r) => r.benchRet).filter((v) => v !== null));
 
       const savedList = loadSavedPortfolios();
+      const activeKey = snapshotKey(pf.title);
       const savedHtml = savedList.length ? `
         <div class="pf-chips" style="margin-top:8px;">
           <span class="preset-label">Saved:</span>
-          ${savedList.map((s, idx) => `
-            <span class="pf-chip">
-              <button type="button" data-pf-load="${idx}" style="font-weight:700;color:var(--ink)">${esc(s.title)} (${s.tickers.length})</button>
+          ${savedList.map((s, idx) => {
+            const k = snapshotKey(s.title);
+            const isActive = k && k === activeKey;
+            const hasSavedScan = Boolean(pf.snapshotCache[k] || pf.snapshotIndex[k]);
+            return `
+            <span class="pf-chip" style="${isActive ? 'border-color:#0f172a;background:#f1f5f9;' : ''}">
+              <button type="button" data-pf-load="${idx}" style="font-weight:700;color:var(--ink)" title="${hasSavedScan ? 'Click to restore saved scan (zero tokens)' : 'Click to load watchlist'}">${hasSavedScan ? '✓ ' : ''}${esc(s.title)} (${s.tickers.length})</button>
               <button type="button" data-pf-del="${idx}" title="Delete saved watchlist">✕</button>
-            </span>
-          `).join('')}
+            </span>`;
+          }).join('')}
         </div>
       ` : '';
 
@@ -3950,12 +4073,7 @@
       container.querySelectorAll('[data-pf-load]').forEach((b) => {
         b.addEventListener('click', () => {
           const saved = loadSavedPortfolios()[Number(b.dataset.pfLoad)];
-          if (!saved) return;
-          pf.title = saved.title;
-          pf.description = 'Saved watchlist';
-          pf.tickers = [...saved.tickers];
-          pf.records = {};
-          renderPortfolioPanel();
+          if (saved) loadSavedWatchlist(saved);
         });
       });
       container.querySelectorAll('[data-pf-del]').forEach((b) => {
