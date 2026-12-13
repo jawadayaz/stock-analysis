@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v08.01)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v08.02)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -374,7 +374,8 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-left: auto;
+      width: 100%;
+      margin-left: 0;
     }
 
     .preset-label {
@@ -1338,7 +1339,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v08.01</span>
+        <span class="version-badge" id="versionBadge">v08.02</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1520,11 +1521,11 @@
 
       <div class="addins-bar" aria-label="Optional Signal Add-Ins">
         <span class="addins-label">Signal Add-Ins:</span>
-        <button type="button" id="retailBoostHeaderBtn" class="btn-toggle active" title="Add +15 pts when Agent 4 detects extreme Retail FOMO or Capitulation">
-          ✓ ★ Retail Booster (+15): ON
+        <button type="button" id="retailBoostHeaderBtn" class="btn-toggle" title="Add +15 pts when Agent 4 detects extreme Retail FOMO or Capitulation">
+          ○ ★ Retail Booster (+15): OFF
         </button>
-        <button type="button" id="parabGateHeaderBtn" class="btn-toggle" title="Require Parabolic Price Extension as a mandatory gate on ▼ Top Risk pins">
-          ○ ▼ Parabolic Top Gate: OFF
+        <button type="button" id="parabGateHeaderBtn" class="btn-toggle active-top" title="Require Parabolic Price Extension as a mandatory gate on ▼ Top Risk pins">
+          ✓ ▼ Parabolic Top Gate: ON
         </button>
         <button type="button" id="oversoldGateHeaderBtn" class="btn-toggle" title="Require Oversold Drawdown as a mandatory gate on ▲ Bottom Setup pins">
           ○ ▲ Oversold Bottom Gate: OFF
@@ -1589,13 +1590,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v08.01</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v08.02</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v08.01";
+    const APP_VERSION = "v08.02";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1619,10 +1620,10 @@
       tuning: {
         topThreshold: 60,
         bottomThreshold: 60,
-        requireParabolicGate: false,
+        requireParabolicGate: true,
         requireOversoldGate: false,
         requireCredibleTurnGate: false,
-        useRetail: true,
+        useRetail: false,
       },
       scorecard: {
         side: 'both',      // 'both' | 'buy' | 'sell'
@@ -3241,7 +3242,7 @@
       const resetBtn = document.getElementById('resetTuneBtn');
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
-          state.tuning = { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: false, requireOversoldGate: false, requireCredibleTurnGate: false, useRetail: true };
+          state.tuning = { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: true, requireOversoldGate: false, requireCredibleTurnGate: false, useRetail: false };
           syncAddinButtons();
           recomputeInflections();
           renderCharts();
