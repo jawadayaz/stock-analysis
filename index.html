@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v07.01)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v08.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1171,6 +1171,66 @@
       transition: width 0.2s ease;
     }
 
+    .workspace-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 0 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .workspace-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .ws-btn {
+      padding: 10px 16px;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ws-btn:hover {
+      color: var(--ink);
+    }
+
+    .ws-btn.active {
+      color: var(--ink);
+      border-bottom-color: #0f172a;
+    }
+
+    .ws-view {
+      display: none;
+      padding-top: 14px;
+    }
+
+    .ws-view.active {
+      display: block;
+    }
+
+    .drilldown-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
     .footer {
       margin-top: 28px;
       padding-top: 14px;
@@ -1268,7 +1328,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v07.01</span>
+        <span class="version-badge" id="versionBadge">v08.00</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1279,10 +1339,10 @@
       </div>
     </header>
 
-    <!-- Controls Bar -->
+    <!-- Shared Controls Bar (Quick Stock Lookup + Shared Period/Date/Benchmark) -->
     <section class="controls-bar" aria-label="Analysis Parameters">
       <div class="field">
-        <label for="tickerInput">Stock Ticker or Company</label>
+        <label for="tickerInput">Quick Stock Lookup</label>
         <div class="ticker-wrap">
           <input id="tickerInput" type="text" value="NVDA" maxlength="60" autocomplete="off" placeholder="NVDA or Cloudflare" />
           <div id="tickerSuggestions" class="suggestions-menu" role="listbox" aria-label="Matching stocks"></div>
@@ -1308,7 +1368,7 @@
           <option value="^GSPC">S&amp;P 500 (^GSPC)</option>
         </select>
       </div>
-      <button id="runBtn" class="btn-primary" type="button">▶ Run 4-Agent Analysis</button>
+      <button id="runBtn" class="btn-primary" type="button">▶ Inspect Stock</button>
       <label class="refresh-toggle" title="Bypass 6-hour edge cache and re-run all agents live">
         <input id="forceRefresh" type="checkbox" />
         <span>Force live sweep</span>
@@ -1327,11 +1387,35 @@
       </div>
     </section>
 
-    <!-- Window & Company Context Banner -->
-    <div class="window-banner" id="windowBanner">
-      <div id="windowSummaryText">Select a stock and anchor date, then run the 4 independent analytical agents (+ Market &amp; Index).</div>
-      <div id="windowClampWrap"></div>
-    </div>
+    <!-- Primary Workspace Navigation (Portfolio-First -> Stock Deep-Dive + Shared Backtest) -->
+    <nav class="workspace-nav" aria-label="Primary Workspace">
+      <div class="workspace-tabs" id="workspaceTabs" role="tablist">
+        <button type="button" class="ws-btn active" data-ws-view="portfolio" role="tab">Portfolio Radar</button>
+        <button type="button" class="ws-btn" data-ws-view="stock" id="wsStockBtn" role="tab">Stock Deep-Dive</button>
+        <button type="button" class="ws-btn" data-ws-view="backtest" role="tab">Backtest &amp; Signals</button>
+      </div>
+      <div id="wsContextHint" style="font-size:12px;color:var(--ink-secondary);padding-bottom:8px;">
+        Start in Portfolio Radar, click any stock to inspect its 5-agent chart, or run Backtest on either.
+      </div>
+    </nav>
+
+    <!-- VIEW 1: PORTFOLIO RADAR (DEFAULT LANDING VIEW) -->
+    <main class="ws-view active" id="view-portfolio">
+      <div class="panel-surface" id="panelPfContent"></div>
+    </main>
+
+    <!-- VIEW 2: STOCK DEEP-DIVE (DRILL-DOWN OR QUICK LOOKUP) -->
+    <section class="ws-view" id="view-stock">
+      <div class="drilldown-bar">
+        <button type="button" class="btn-subtle" id="backToPortfolioBtn">← Back to Portfolio Radar</button>
+        <button type="button" class="btn-subtle" id="openStockBacktestBtn">Open Backtest &amp; Trade Sim →</button>
+      </div>
+
+      <!-- Window & Company Context Banner -->
+      <div class="window-banner" id="windowBanner">
+        <div id="windowSummaryText">Select a stock and anchor date, or click Inspect on any stock in Portfolio Radar.</div>
+        <div id="windowClampWrap"></div>
+      </div>
 
     <!-- Hero KPI Strip -->
     <section class="kpi-strip" aria-label="Signal Summary">
@@ -1448,66 +1532,60 @@
       </div>
     </section>
 
-    <!-- Inspector Tabs -->
-    <nav class="tabs-nav" role="tablist" aria-label="Agent Evidence Inspector">
-      <button class="tab-btn active" role="tab" data-tab="dir">Agent 1: Narrative Direction</button>
-      <button class="tab-btn" role="tab" data-tab="qual">Agent 2: Narrative Quality</button>
-      <button class="tab-btn" role="tab" data-tab="fund">Agent 3: Fundamentals Composite</button>
-      <button class="tab-btn" role="tab" data-tab="retail">Agent 4: Retail Sentiment</button>
-      <button class="tab-btn" role="tab" data-tab="div">Divergence &amp; Synthesis</button>
-      <button class="tab-btn" role="tab" data-tab="bt">Backtest &amp; Signals</button>
-      <button class="tab-btn" role="tab" data-tab="pf">Portfolio Radar</button>
-    </nav>
+      <!-- Stock-Level Evidence Inspector Tabs -->
+      <nav class="tabs-nav" role="tablist" aria-label="Agent Evidence Inspector">
+        <button class="tab-btn active" role="tab" data-tab="dir">Agent 1: Narrative Direction</button>
+        <button class="tab-btn" role="tab" data-tab="qual">Agent 2: Narrative Quality</button>
+        <button class="tab-btn" role="tab" data-tab="fund">Agent 3: Fundamentals Composite</button>
+        <button class="tab-btn" role="tab" data-tab="retail">Agent 4: Retail Sentiment</button>
+        <button class="tab-btn" role="tab" data-tab="div">Divergence &amp; Synthesis</button>
+      </nav>
 
-    <section class="tab-panel active" id="tab-dir">
-      <div class="panel-surface" id="panelDirContent">
-        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 1's selective credible media and podcast sweep.</p>
-      </div>
+      <section class="tab-panel active" id="tab-dir">
+        <div class="panel-surface" id="panelDirContent">
+          <p style="color:var(--ink-secondary);margin:0;">Run a quick stock lookup or click Inspect on any stock in Portfolio Radar to inspect Agent 1's selective credible media and podcast sweep.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-qual">
+        <div class="panel-surface" id="panelQualContent">
+          <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 2's broad media sweep, repackaging ratio, and signal-to-noise audit.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-fund">
+        <div class="panel-surface" id="panelFundContent">
+          <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 3's 4-pillar fundamentals breakdown, quarterly financials, and analyst synthesis.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-retail">
+        <div class="panel-surface" id="panelRetailContent">
+          <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 4's Reddit, StockTwits, and retail crowd positioning sweep.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-div">
+        <div class="panel-surface" id="panelDivContent">
+          <p style="color:var(--ink-secondary);margin:0;">Run an analysis to compute cross-agent divergences between narrative direction, media quality, fundamentals, and price.</p>
+        </div>
+      </section>
     </section>
 
-    <section class="tab-panel" id="tab-qual">
-      <div class="panel-surface" id="panelQualContent">
-        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 2's broad media sweep, repackaging ratio, and signal-to-noise audit.</p>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-fund">
-      <div class="panel-surface" id="panelFundContent">
-        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 3's 4-pillar fundamentals breakdown, quarterly financials, and analyst synthesis.</p>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-retail">
-      <div class="panel-surface" id="panelRetailContent">
-        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to inspect Agent 4's Reddit, StockTwits, and retail crowd positioning sweep.</p>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-div">
-      <div class="panel-surface" id="panelDivContent">
-        <p style="color:var(--ink-secondary);margin:0;">Run an analysis to compute cross-agent divergences between narrative direction, media quality, fundamentals, and price.</p>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-bt">
-      <div class="panel-surface" id="panelBtContent">
-        <p style="color:var(--ink-secondary);margin:0;">Run an analysis or launch a historical backtest case below to inspect Top Risk &amp; Bottom Setup signals and forward outcomes.</p>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-pf">
-      <div class="panel-surface" id="panelPfContent"></div>
+    <!-- VIEW 3: SHARED BACKTEST & SIGNALS (PORTFOLIO OR SINGLE STOCK) -->
+    <section class="ws-view" id="view-backtest">
+      <div class="panel-surface" id="panelBtContent"></div>
     </section>
 
     <footer class="footer">
-      <div>Stock Analysis Multi-Agent Framework · 5 Independent Agents + Inflection, Trade Sim &amp; Portfolio Radar</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v07.01</strong></div>
+      <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v08.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v07.01";
+    const APP_VERSION = "v08.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
@@ -1539,7 +1617,9 @@
       scorecard: {
         side: 'both',      // 'both' | 'buy' | 'sell'
         horizon: 60,       // 30 | 60 | 90 | 'sim'
+        scope: 'portfolio', // 'portfolio' | 'stock'
       },
+      activeView: 'portfolio', // 'portfolio' | 'stock' | 'backtest'
       portfolio: {
         title: 'AI Semiconductors',
         description: 'Core AI compute, foundry, networking, memory, and wafer-fab equipment leaders',
@@ -2811,80 +2891,29 @@
       }
 
       const t = state.tuning;
-      document.getElementById('panelBtContent').innerHTML = `
-        <div class="scorecard-bar">
-          <div>
-            <strong style="font-size:13px;">Period Performance Scorecard</strong>
-            <div class="tabular" style="font-size:12px;color:var(--ink-secondary)">${esc(periodContext)}</div>
-          </div>
-          <div class="scorecard-controls">
-            <div class="sc-group">
-              <span class="sc-label">Signals:</span>
-              <div class="sc-switch" role="group" aria-label="Signal side filter">
-                <button type="button" data-sc-side="both" class="${sc.side === 'both' ? 'active' : ''}">Buy + Sell</button>
-                <button type="button" data-sc-side="buy" class="${sc.side === 'buy' ? 'active' : ''}">Only Buy</button>
-                <button type="button" data-sc-side="sell" class="${sc.side === 'sell' ? 'active' : ''}">Only Sell</button>
-              </div>
-            </div>
-            <div class="sc-group">
-              <span class="sc-label">Mode:</span>
-              <div class="sc-switch" role="group" aria-label="Forward performance window">
-                <button type="button" data-sc-horizon="30" class="${sc.horizon === 30 ? 'active' : ''}">30D</button>
-                <button type="button" data-sc-horizon="60" class="${sc.horizon === 60 ? 'active' : ''}">60D</button>
-                <button type="button" data-sc-horizon="90" class="${sc.horizon === 90 ? 'active' : ''}">90D</button>
-                <button type="button" data-sc-horizon="sim" class="${isSim ? 'active' : ''}">Trade Sim</button>
-              </div>
-            </div>
-          </div>
-        </div>
+      const pfRows = computePortfolioRows();
+      const pfValid = pfRows.filter((r) => !r.error);
+      const pfScannedCount = pfValid.length;
+      const scope = sc.scope === 'stock' && !state.market && pfScannedCount > 0
+        ? 'portfolio'
+        : sc.scope === 'portfolio' && pfScannedCount === 0 && state.market
+          ? 'stock'
+          : sc.scope;
+      sc.scope = scope;
 
-        ${isSim && sim ? `
-          <div class="bt-kpi-row tabular">
-            <div class="bt-kpi">
-              <div class="bt-kpi-label">Round-Trip Trades (${sc.side === 'buy' ? 'Long Only' : sc.side === 'sell' ? 'Short Only' : 'Long / Short'})</div>
-              <div class="bt-kpi-val">${sim.trades.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">${sim.avgHoldDays ? `(avg ${sim.avgHoldDays}d)` : ''}</span></div>
-            </div>
-            <div class="bt-kpi">
-              <div class="bt-kpi-label">Trade Win Rate</div>
-              <div class="bt-kpi-val">${sim.winRatePct !== null ? `${sim.winRatePct}% (${sim.wins}/${sim.trades.length})` : '—'}</div>
-              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.avgTradePct !== null ? `Avg trade: ${fmtSigned(sim.avgTradePct, '%')}` : 'No closed/MTM trades'}</div>
-            </div>
-            <div class="bt-kpi">
-              <div class="bt-kpi-label">Strategy Return (Compounded)</div>
-              <div class="bt-kpi-val">${fmtSigned(sim.totalReturnPct, '%')}</div>
-              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.edgeVsBuyHoldPct >= 0 ? '✓' : '✕'} Buy &amp; Hold: ${fmtSigned(sim.buyHoldReturnPct, '%')} (${fmtSigned(sim.edgeVsBuyHoldPct, '%')} edge)</div>
-            </div>
-            <div class="bt-kpi">
-              <div class="bt-kpi-label">Strategy Edge vs. ${esc(benchName)}</div>
-              <div class="bt-kpi-val">${fmtSigned(sim.edgeVsIndexPct, '%')}</div>
-              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.edgeVsIndexPct >= 0 ? '✓' : '✕'} ${esc(benchName)} ${fmtSigned(sim.benchmarkReturnPct, '%')} over window</div>
-            </div>
-          </div>
-        ` : `
-          <div class="bt-kpi-row tabular">
-            <div class="bt-kpi">
-              <div class="bt-kpi-label">Signals (${sc.side === 'buy' ? '▲ Buy' : sc.side === 'sell' ? '▼ Sell' : '▲ Buy + ▼ Sell'})</div>
-              <div class="bt-kpi-val">${filteredSigs.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">(${evaluated.length} eval)</span></div>
-            </div>
-            <div class="bt-kpi">
-              <div class="bt-kpi-label">+${h}D Hit Rate</div>
-              <div class="bt-kpi-val">${esc(hitRateStr)}</div>
-            </div>
-            <div class="bt-kpi">
-              <div class="bt-kpi-label">${esc(retCardLabel)}</div>
-              <div class="bt-kpi-val">${esc(retCardVal)}</div>
-            </div>
-            <div class="bt-kpi">
-              <div class="bt-kpi-label">+${h}D Signal Edge vs. Index</div>
-              <div class="bt-kpi-val">${avgEdge !== null ? fmtSigned(avgEdge, '%') : '—'}</div>
-              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${esc(edgeSubtitle)}</div>
-            </div>
-          </div>
-        `}
+      const avgNum = (arr) => (arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : null);
+      const pfTotalEval = pfValid.reduce((s, r) => s + (r.evalCount || 0), 0);
+      const pfTotalWins = pfValid.reduce((s, r) => s + (r.wins || 0), 0);
+      const pfWinRateStr = pfTotalEval ? `${Math.round((pfTotalWins / pfTotalEval) * 100)}% (${pfTotalWins}/${pfTotalEval})` : '—';
+      const pfAvgPerf = avgNum(pfValid.map((r) => r.perfPct).filter((v) => v !== null));
+      const pfAvgBh = avgNum(pfValid.map((r) => r.buyHold).filter((v) => v !== null));
+      const pfAvgEdge = avgNum(pfValid.map((r) => r.edgePct).filter((v) => v !== null));
+      const pfAvgBench = avgNum(pfValid.map((r) => r.benchRet).filter((v) => v !== null));
 
+      const calibrationHtml = `
         <div class="tune-box">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <strong style="font-size:13px;">Live Signal Calibration (Instant Replay — Zero API Calls)</strong>
+            <strong style="font-size:13px;">Shared Signal Calibration (Applies to Both Portfolio &amp; Single Stock — Zero API Calls)</strong>
             <button type="button" id="resetTuneBtn" class="btn-subtle">Reset Defaults (60/60)</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -2898,7 +2927,7 @@
               ${t.requireOversoldGate ? '✓ ▲ Oversold Bottom Gate: ON' : '○ ▲ Oversold Bottom Gate: OFF'}
             </button>
           </div>
-          ${inf ? `
+          ${scope === 'stock' && inf ? `
             <div class="tabular" style="font-size:11px;color:var(--ink-secondary);margin-top:8px;">
               Impact on <strong>${esc(state.market?.ticker || 'stock')}</strong>:
               Retail FOMO/Capitulation triggered on <strong>${inf.summary.retailBoostedBuckets ?? 0}/${inf.summary.totalBuckets ?? 0}</strong> buckets ·
@@ -2920,62 +2949,197 @@
             <label><input type="checkbox" id="chkTurnGate" ${t.requireCredibleTurnGate ? 'checked' : ''} /> Require Credible Media Turn (Bottoms)</label>
           </div>
         </div>
+      `;
 
-        ${isSim && sim ? (sim.trades.length ? `
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Side</th>
-                  <th>Entry Date</th>
-                  <th class="num">Entry Price</th>
-                  <th>Exit Date</th>
-                  <th>Exit Trigger</th>
-                  <th class="num">Exit Price</th>
-                  <th class="num">Hold</th>
-                  <th class="num active-col">Trade P&amp;L</th>
-                  <th class="num">${esc(benchName)}</th>
-                  <th class="num">Edge vs. Index</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${sim.trades.map((tr) => `
+      const pfBtTable = pfRows.length ? `
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Stock</th>
+                <th class="num">Buy &amp; Hold</th>
+                <th class="num">Pins (▼/▲)</th>
+                <th class="num">Eval / Wins</th>
+                <th class="num active-col">${isSim ? 'Trade Sim %' : `+${h}D Signal %`}</th>
+                <th class="num">Edge vs. Index</th>
+                <th>Chart</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pfRows.map((r) => r.error
+                ? `<tr><td><strong>${esc(r.ticker)}</strong></td><td colspan="6" style="color:var(--c-neg-ink)">✕ ${esc(r.error)}</td></tr>`
+                : `<tr>
+                    <td><strong>${esc(r.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted)">${esc(r.companyName).slice(0, 22)}</span></td>
+                    <td class="num">${fmtSigned(r.buyHold, '%')}</td>
+                    <td class="num">${r.topCount} ▼ / ${r.botCount} ▲</td>
+                    <td class="num">${r.wins}/${r.evalCount}</td>
+                    <td class="num active-col">${r.perfPct !== null ? fmtSigned(r.perfPct, '%') : '—'}</td>
+                    <td class="num">${r.edgePct !== null ? fmtSigned(r.edgePct, '%') : '—'}</td>
+                    <td><button type="button" class="btn-subtle" data-bt-inspect="${esc(r.ticker)}">Inspect</button></td>
+                  </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : `<div class="summary-callout">No scanned portfolio stocks yet. Go to <strong>Portfolio Radar</strong> and click <strong>▶ Run Portfolio Scan</strong>, or switch Scope to <strong>Single Stock</strong>.</div>`;
+
+      document.getElementById('panelBtContent').innerHTML = `
+        <div class="scorecard-bar">
+          <div>
+            <strong style="font-size:13px;">${scope === 'portfolio' ? `Portfolio Backtest &amp; Scorecard — ${esc(state.portfolio.title)}` : 'Single-Stock Performance Scorecard'}</strong>
+            <div class="tabular" style="font-size:12px;color:var(--ink-secondary)">${esc(scope === 'portfolio' ? `${pfScannedCount} of ${state.portfolio.tickers.length} stocks scanned` : periodContext)}</div>
+          </div>
+          <div class="scorecard-controls">
+            <div class="sc-group">
+              <span class="sc-label">Scope:</span>
+              <div class="sc-switch" role="group" aria-label="Backtest scope">
+                <button type="button" data-sc-scope="portfolio" class="${scope === 'portfolio' ? 'active' : ''}">Portfolio (${pfScannedCount})</button>
+                <button type="button" data-sc-scope="stock" class="${scope === 'stock' ? 'active' : ''}">Single Stock${state.market?.ticker ? ` (${esc(state.market.ticker)})` : ''}</button>
+              </div>
+            </div>
+            <div class="sc-group">
+              <span class="sc-label">Signals:</span>
+              <div class="sc-switch" role="group" aria-label="Signal side filter">
+                <button type="button" data-sc-side="both" class="${sc.side === 'both' ? 'active' : ''}">Buy + Sell</button>
+                <button type="button" data-sc-side="buy" class="${sc.side === 'buy' ? 'active' : ''}">Only Buy</button>
+                <button type="button" data-sc-side="sell" class="${sc.side === 'sell' ? 'active' : ''}">Only Sell</button>
+              </div>
+            </div>
+            <div class="sc-group">
+              <span class="sc-label">Mode:</span>
+              <div class="sc-switch" role="group" aria-label="Forward performance window">
+                <button type="button" data-sc-horizon="30" class="${sc.horizon === 30 ? 'active' : ''}">30D</button>
+                <button type="button" data-sc-horizon="60" class="${sc.horizon === 60 ? 'active' : ''}">60D</button>
+                <button type="button" data-sc-horizon="90" class="${sc.horizon === 90 ? 'active' : ''}">90D</button>
+                <button type="button" data-sc-horizon="sim" class="${isSim ? 'active' : ''}">Trade Sim</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${scope === 'portfolio' ? `
+          <div class="bt-kpi-row tabular">
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">Portfolio Stocks</div>
+              <div class="bt-kpi-val">${pfScannedCount} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">/ ${state.portfolio.tickers.length}</span></div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">${isSim ? 'Portfolio Trade Win Rate' : `+${h}D Portfolio Hit Rate`}</div>
+              <div class="bt-kpi-val">${esc(pfWinRateStr)}</div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">${isSim ? 'Avg Strategy Return' : `Avg +${h}D Signal Return`}</div>
+              <div class="bt-kpi-val">${pfAvgPerf !== null ? fmtSigned(pfAvgPerf, '%') : '—'}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${pfAvgBh !== null ? `Equal-wt Buy & Hold: ${fmtSigned(pfAvgBh, '%')}` : 'Scan portfolio to compute'}</div>
+            </div>
+            <div class="bt-kpi">
+              <div class="bt-kpi-label">Portfolio Edge vs. Index</div>
+              <div class="bt-kpi-val">${pfAvgEdge !== null ? fmtSigned(pfAvgEdge, '%') : '—'}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${pfAvgBench !== null ? `Avg Benchmark: ${fmtSigned(pfAvgBench, '%')} (+ is good)` : '+ means beat index'}</div>
+            </div>
+          </div>
+          ${calibrationHtml}
+          ${pfBtTable}
+        ` : `
+          ${isSim && sim ? `
+            <div class="bt-kpi-row tabular">
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">Round-Trip Trades (${sc.side === 'buy' ? 'Long Only' : sc.side === 'sell' ? 'Short Only' : 'Long / Short'})</div>
+                <div class="bt-kpi-val">${sim.trades.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">${sim.avgHoldDays ? `(avg ${sim.avgHoldDays}d)` : ''}</span></div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">Trade Win Rate</div>
+                <div class="bt-kpi-val">${sim.winRatePct !== null ? `${sim.winRatePct}% (${sim.wins}/${sim.trades.length})` : '—'}</div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.avgTradePct !== null ? `Avg trade: ${fmtSigned(sim.avgTradePct, '%')}` : 'No closed/MTM trades'}</div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">Strategy Return (Compounded)</div>
+                <div class="bt-kpi-val">${fmtSigned(sim.totalReturnPct, '%')}</div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.edgeVsBuyHoldPct >= 0 ? '✓' : '✕'} Buy &amp; Hold: ${fmtSigned(sim.buyHoldReturnPct, '%')} (${fmtSigned(sim.edgeVsBuyHoldPct, '%')} edge)</div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">Strategy Edge vs. ${esc(benchName)}</div>
+                <div class="bt-kpi-val">${fmtSigned(sim.edgeVsIndexPct, '%')}</div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${sim.edgeVsIndexPct >= 0 ? '✓' : '✕'} ${esc(benchName)} ${fmtSigned(sim.benchmarkReturnPct, '%')} over window</div>
+              </div>
+            </div>
+          ` : `
+            <div class="bt-kpi-row tabular">
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">Signals (${sc.side === 'buy' ? '▲ Buy' : sc.side === 'sell' ? '▼ Sell' : '▲ Buy + ▼ Sell'})</div>
+                <div class="bt-kpi-val">${filteredSigs.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">(${evaluated.length} eval)</span></div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">+${h}D Hit Rate</div>
+                <div class="bt-kpi-val">${esc(hitRateStr)}</div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">${esc(retCardLabel)}</div>
+                <div class="bt-kpi-val">${esc(retCardVal)}</div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">+${h}D Signal Edge vs. Index</div>
+                <div class="bt-kpi-val">${avgEdge !== null ? fmtSigned(avgEdge, '%') : '—'}</div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${esc(edgeSubtitle)}</div>
+              </div>
+            </div>
+          `}
+          ${calibrationHtml}
+          ${isSim && sim ? (sim.trades.length ? `
+            <div class="table-scroll">
+              <table>
+                <thead>
                   <tr>
-                    <td><span class="badge ${tr.direction === 'Long' ? 'badge-pos' : 'badge-neg'}">${tr.direction === 'Long' ? '▲ Long' : '▼ Short'}</span></td>
-                    <td class="tabular"><strong>${esc(tr.entryDate)}</strong></td>
-                    <td class="num">$${esc(tr.entryPrice)}</td>
-                    <td class="tabular"><strong>${esc(tr.exitDate)}</strong></td>
-                    <td>${esc(tr.exitReason)}</td>
-                    <td class="num">$${esc(tr.exitPrice)}</td>
-                    <td class="num">${tr.holdDays}d</td>
-                    <td class="num active-col">${tr.returnPct >= 0 ? '✓ ' : '✕ '}${fmtSigned(tr.returnPct, '%')}</td>
-                    <td class="num">${tr.benchPct !== null ? fmtSigned(tr.benchPct, '%') : '—'}</td>
-                    <td class="num">${tr.edgeVsIndexPct !== null ? fmtSigned(tr.edgeVsIndexPct, '%') : '—'}</td>
+                    <th>Side</th>
+                    <th>Entry Date</th>
+                    <th class="num">Entry Price</th>
+                    <th>Exit Date</th>
+                    <th>Exit Trigger</th>
+                    <th class="num">Exit Price</th>
+                    <th class="num">Hold</th>
+                    <th class="num active-col">Trade P&amp;L</th>
+                    <th class="num">${esc(benchName)}</th>
+                    <th class="num">Edge vs. Index</th>
                   </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        ` : `<div class="summary-callout">No signal-to-signal trades triggered in this window with current thresholds and add-in gates.</div>`) : (sigRows ? `
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Signal Date</th>
-                  <th>Signal</th>
-                  <th>Fired Criteria</th>
-                  <th class="num">Price</th>
-                  <th class="num ${h === 30 ? 'active-col' : ''}">+30D</th>
-                  <th class="num ${h === 60 ? 'active-col' : ''}">+60D</th>
-                  <th class="num ${h === 90 ? 'active-col' : ''}">+90D</th>
-                  <th class="num active-col">${h}D Alpha</th>
-                  <th>${h}D Outcome</th>
-                </tr>
-              </thead>
-              <tbody>${sigRows}</tbody>
-            </table>
-          </div>
-        ` : `<div class="summary-callout">No matching signals (${sc.side === 'buy' ? 'Only Buy' : sc.side === 'sell' ? 'Only Sell' : 'Buy + Sell'}) fired in this window with current thresholds.</div>`)}
+                </thead>
+                <tbody>
+                  ${sim.trades.map((tr) => `
+                    <tr>
+                      <td><span class="badge ${tr.direction === 'Long' ? 'badge-pos' : 'badge-neg'}">${tr.direction === 'Long' ? '▲ Long' : '▼ Short'}</span></td>
+                      <td class="tabular"><strong>${esc(tr.entryDate)}</strong></td>
+                      <td class="num">$${esc(tr.entryPrice)}</td>
+                      <td class="tabular"><strong>${esc(tr.exitDate)}</strong></td>
+                      <td>${esc(tr.exitReason)}</td>
+                      <td class="num">$${esc(tr.exitPrice)}</td>
+                      <td class="num">${tr.holdDays}d</td>
+                      <td class="num active-col">${tr.returnPct >= 0 ? '✓ ' : '✕ '}${fmtSigned(tr.returnPct, '%')}</td>
+                      <td class="num">${tr.benchPct !== null ? fmtSigned(tr.benchPct, '%') : '—'}</td>
+                      <td class="num">${tr.edgeVsIndexPct !== null ? fmtSigned(tr.edgeVsIndexPct, '%') : '—'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="summary-callout">No signal-to-signal trades triggered in this window with current thresholds and add-in gates.</div>`) : (sigRows ? `
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Signal Date</th>
+                    <th>Signal</th>
+                    <th>Fired Criteria</th>
+                    <th class="num">Price</th>
+                    <th class="num ${h === 30 ? 'active-col' : ''}">+30D</th>
+                    <th class="num ${h === 60 ? 'active-col' : ''}">+60D</th>
+                    <th class="num ${h === 90 ? 'active-col' : ''}">+90D</th>
+                    <th class="num active-col">${h}D Alpha</th>
+                    <th>${h}D Outcome</th>
+                  </tr>
+                </thead>
+                <tbody>${sigRows}</tbody>
+              </table>
+            </div>
+          ` : `<div class="summary-callout">No matching signals (${sc.side === 'buy' ? 'Only Buy' : sc.side === 'sell' ? 'Only Sell' : 'Buy + Sell'}) fired in this window with current thresholds.</div>`)}
+        `}
 
         <div class="bt-header-row">
           <div>
@@ -2991,10 +3155,22 @@
         ${suiteHtml}
       `;
 
+      document.querySelectorAll('[data-sc-scope]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.scorecard.scope = btn.dataset.scScope;
+          renderBacktestPanel();
+        });
+      });
+
+      document.querySelectorAll('[data-bt-inspect]').forEach((btn) => {
+        btn.addEventListener('click', () => inspectPortfolioStock(btn.dataset.btInspect));
+      });
+
       document.querySelectorAll('[data-sc-side]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.scorecard.side = btn.dataset.scSide;
           renderBacktestPanel();
+          renderPortfolioPanel();
         });
       });
 
@@ -3004,6 +3180,7 @@
           state.scorecard.horizon = val === 'sim' ? 'sim' : Number(val);
           renderCharts();
           renderBacktestPanel();
+          renderPortfolioPanel();
         });
       });
 
@@ -3336,6 +3513,26 @@
       pushSnapshot();
     }
 
+    function setActiveView(view) {
+      state.activeView = view;
+      document.querySelectorAll('[data-ws-view]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.wsView === view);
+      });
+      document.querySelectorAll('.ws-view').forEach((v) => {
+        v.classList.toggle('active', v.id === `view-${view}`);
+      });
+      const stockBtn = document.getElementById('wsStockBtn');
+      if (stockBtn) {
+        stockBtn.textContent = state.market?.ticker ? `Stock Deep-Dive · ${state.market.ticker}` : 'Stock Deep-Dive';
+      }
+      if (view === 'stock' && state.market) {
+        setTimeout(() => renderCharts(), 30);
+      }
+      if (view === 'backtest') {
+        renderBacktestPanel();
+      }
+    }
+
     function inspectPortfolioStock(ticker) {
       const rec = state.portfolio.records[ticker];
       if (!rec || rec.error || !rec.market) return;
@@ -3344,6 +3541,7 @@
       state.qual = rec.qual;
       state.fund = rec.fund;
       state.retail = rec.retail;
+      state.scorecard.scope = 'stock';
       document.getElementById('tickerInput').value = rec.market.ticker || ticker;
       setAgentPill('pill-market', rec.market.degraded ? 'degraded' : 'ready', 'Market & Index');
       setAgentPill('pill-dir', rec.dir?.degraded ? 'degraded' : 'ready', 'Agent 1 · Direction');
@@ -3356,6 +3554,7 @@
       renderQualPanel();
       renderFundPanel();
       renderRetailPanel();
+      setActiveView('stock');
       renderCharts();
       renderDivergencePanel();
       renderBacktestPanel();
@@ -3597,6 +3796,20 @@
           </div>
         </div>
 
+        <div class="addins-bar" style="border-top:none;padding-top:0;margin-bottom:10px;" aria-label="Portfolio Signal Add-Ins">
+          <span class="addins-label">Signal Add-Ins:</span>
+          <button type="button" data-pf-addin="useRetail" class="btn-toggle ${state.tuning.useRetail ? 'active' : ''}">
+            ${state.tuning.useRetail ? '✓ ★ Retail Booster (+15): ON' : '○ ★ Retail Booster (+15): OFF'}
+          </button>
+          <button type="button" data-pf-addin="requireParabolicGate" class="btn-toggle ${state.tuning.requireParabolicGate ? 'active-top' : ''}">
+            ${state.tuning.requireParabolicGate ? '✓ ▼ Parabolic Top Gate: ON' : '○ ▼ Parabolic Top Gate: OFF'}
+          </button>
+          <button type="button" data-pf-addin="requireOversoldGate" class="btn-toggle ${state.tuning.requireOversoldGate ? 'active-bot' : ''}">
+            ${state.tuning.requireOversoldGate ? '✓ ▲ Oversold Bottom Gate: ON' : '○ ▲ Oversold Bottom Gate: OFF'}
+          </button>
+          <button type="button" id="pfOpenBacktestBtn" class="btn-subtle" style="margin-left:auto;">Tune Thresholds &amp; Backtest →</button>
+        </div>
+
         <div class="scorecard-bar">
           <div>
             <strong style="font-size:13px;">Portfolio Scorecard (Equal-Weight · Reactive to Add-Ins &amp; Sliders)</strong>
@@ -3768,6 +3981,16 @@
       container.querySelectorAll('[data-pf-inspect]').forEach((b) => {
         b.addEventListener('click', () => inspectPortfolioStock(b.dataset.pfInspect));
       });
+      container.querySelectorAll('[data-pf-addin]').forEach((b) => {
+        b.addEventListener('click', () => toggleAddin(b.dataset.pfAddin));
+      });
+      const pfBtBtn = document.getElementById('pfOpenBacktestBtn');
+      if (pfBtBtn) {
+        pfBtBtn.addEventListener('click', () => {
+          state.scorecard.scope = 'portfolio';
+          setActiveView('backtest');
+        });
+      }
     }
 
     async function runBacktestSuite() {
@@ -3911,6 +4134,8 @@
 
       if (!rawInput) return;
 
+      setActiveView('stock');
+      state.scorecard.scope = 'stock';
       const btn = document.getElementById('runBtn');
       btn.disabled = true;
       btn.textContent = '⟳ Resolving & Running...';
@@ -4023,7 +4248,11 @@
 
       await Promise.allSettled([p1, p2, p3, p4]);
       btn.disabled = false;
-      btn.textContent = '▶ Run 4-Agent Analysis';
+      btn.textContent = '▶ Inspect Stock';
+      const stockBtn = document.getElementById('wsStockBtn');
+      if (stockBtn && state.market?.ticker) {
+        stockBtn.textContent = `Stock Deep-Dive · ${state.market.ticker}`;
+      }
     }
 
     // Event Wiring — default period 6M, default anchor date = 6 months before today
@@ -4034,8 +4263,18 @@
 
     document.querySelectorAll('#periodSwitch button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        setPeriod(Number(btn.dataset.period), true, true);
+        setPeriod(Number(btn.dataset.period), state.activeView === 'stock', true);
       });
+    });
+
+    document.querySelectorAll('[data-ws-view]').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveView(btn.dataset.wsView));
+    });
+
+    document.getElementById('backToPortfolioBtn').addEventListener('click', () => setActiveView('portfolio'));
+    document.getElementById('openStockBacktestBtn').addEventListener('click', () => {
+      state.scorecard.scope = 'stock';
+      setActiveView('backtest');
     });
 
     document.getElementById('anchorDateInput').addEventListener('change', () => {
