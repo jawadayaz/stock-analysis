@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v08.03)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v09.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1339,7 +1339,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v08.03</span>
+        <span class="version-badge" id="versionBadge">v09.00</span>
       </div>
       <div class="agent-strip" id="agentStrip">
         <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1590,16 +1590,17 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v08.03</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v09.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v08.03";
+    const APP_VERSION = "v09.00";
 
     const urlParams = new URLSearchParams(window.location.search);
-    const ACTIVE_WORKER_URL = urlParams.get('worker') || WORKER_URL;
+    const ACTIVE_WORKER_URL = urlParams.get('worker')
+      || (window.location.hostname.endsWith('.workers.dev') ? window.location.origin : WORKER_URL);
 
     const BACKTEST_CASES = [
       { id: 'smci-top', label: 'SMCI 2024 Blow-Off Top', ticker: 'SMCI', anchorDate: '2024-03-15', periodMonths: 6, expected: 'Top Risk' },
@@ -1783,12 +1784,13 @@
       const regime = computePriceRegimeClient(stockSeries);
       const dates = (dirSeries.length ? dirSeries : qualSeries.length ? qualSeries : fundSeries).map((p) => p.date);
       const retailActive = Boolean(tCfg.useRetail && Array.isArray(retailSeries) && retailSeries.length > 0);
-      const vols = qualSeries.map((q) => (typeof q.volumeIndex === 'number' ? q.volumeIndex : 50));
+      const hasCoverage = (q) => Boolean(q) && q.confidence !== 'none' && q.sampleSize !== 0;
+      const vols = qualSeries.filter(hasCoverage).map((q) => (typeof q.volumeIndex === 'number' ? q.volumeIndex : 50));
       const meanVol = vols.reduce((a, b) => a + b, 0) / Math.max(1, vols.length);
       const stdVol = Math.sqrt(vols.reduce((a, b) => a + (b - meanVol) ** 2, 0) / Math.max(1, vols.length)) || 1;
-      const buzzes = retailSeries.map((r) => (typeof r.buzzIndex === 'number' ? r.buzzIndex : 50));
+      const buzzes = retailSeries.filter(hasCoverage).map((r) => (typeof r.buzzIndex === 'number' ? r.buzzIndex : 50));
       const meanBuzz = buzzes.reduce((a, b) => a + b, 0) / Math.max(1, buzzes.length);
-      const stdBuzz = Math.sqrt(buzzes.reduce((a, b) => a + (b - meanBuzz) ** 2, 0) / Math.max(1, buzzes.length)) || 1;
+      const stdBuzz = Math.max(8, Math.sqrt(buzzes.reduce((a, b) => a + (b - meanBuzz) ** 2, 0) / Math.max(1, buzzes.length)));
 
       const bucketTimeline = [];
       const rawTops = [];
@@ -1800,15 +1802,23 @@
       for (let i = 0; i < dates.length; i++) {
         const date = dates[i];
         const pricePt = nearestPoint(regime, date) || { close: 0, pctReturn: 0, extFromMa50Pct: 0, return20dPct: 0, slopeAccel: 0, drawdownPct: 0 };
-        const dirPt = nearestPoint(dirSeries, date) || { score: 0 };
-        const qualPt = nearestPoint(qualSeries, date) || { score: 50, volumeIndex: 50, repackagingPct: 40 };
+        const dirMatch = nearestPoint(dirSeries, date);
+        const dirOk = hasCoverage(dirMatch);
+        const dirPt = dirOk ? dirMatch : { score: 0 };
+        const qualMatch = nearestPoint(qualSeries, date);
+        const qualOk = hasCoverage(qualMatch);
+        const qualPt = qualOk ? qualMatch : { score: 50, volumeIndex: 50, volumeZ: 0, repackagingPct: 40 };
         const fundPt = nearestPoint(fundSeries, date) || { score: 0 };
-        const retPt = retailActive ? (nearestPoint(retailSeries, date) || { score: 0, buzzIndex: 50 }) : null;
+        const retMatch = retailActive ? nearestPoint(retailSeries, date) : null;
+        const retOk = retailActive && hasCoverage(retMatch);
+        const retPt = retOk ? retMatch : null;
 
         const prevDate = dates[Math.max(0, i - 1)];
-        const deltaDir = Math.round(dirPt.score - (nearestPoint(dirSeries, prevDate)?.score ?? dirPt.score));
+        const prevDirMatch = nearestPoint(dirSeries, prevDate);
+        const dirDeltaOk = dirOk && hasCoverage(prevDirMatch);
+        const deltaDir = dirDeltaOk ? Math.round(dirPt.score - prevDirMatch.score) : 0;
         const deltaFund = Math.round(fundPt.score - (nearestPoint(fundSeries, prevDate)?.score ?? fundPt.score));
-        const narrativeFundSpread = Math.round(dirPt.score - fundPt.score);
+        const narrativeFundSpread = dirOk ? Math.round(dirPt.score - fundPt.score) : 0;
 
         const volIdx = typeof qualPt.volumeIndex === 'number' ? qualPt.volumeIndex : 50;
         const volZ = typeof qualPt.volumeZ === 'number' ? qualPt.volumeZ : Number(((volIdx - meanVol) / stdVol).toFixed(2));
@@ -1819,31 +1829,31 @@
         const parabolicFired = pricePt.extFromMa50Pct >= 10 || pricePt.return20dPct >= 15 || pricePt.slopeAccel >= 10;
         const topChecks = [
           { label: `Parabolic (${fmtSigned(pricePt.extFromMa50Pct, '%')} vs 50DMA, 20D ${fmtSigned(pricePt.return20dPct, '%')})`, points: 25, fired: parabolicFired },
-          { label: `Media saturation (Vol ${volIdx}/100, z=${volZ})`, points: 20, fired: volIdx >= 75 || volZ >= 1.0 },
-          { label: `Quality breakdown (${qualPt.score}/100, ${repackPct}% repackaged)`, points: 20, fired: qualPt.score <= 48 || repackPct >= 50 },
-          { label: deltaDir <= -6 ? `Credible rollover (ΔDir ${deltaDir})` : `Bullish froth (Dir ${dirPt.score})`, points: 15, fired: (deltaDir <= -6 && pricePt.extFromMa50Pct > 3) || (dirPt.score >= 70 && qualPt.score <= 52) },
-          { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || narrativeFundSpread >= 20 },
+          { label: `Media saturation (Vol ${volIdx}/100, z=${volZ})`, points: 20, fired: qualOk && (volIdx >= 75 || volZ >= 1.0) },
+          { label: `Quality breakdown (${qualPt.score}/100, ${repackPct}% repackaged)`, points: 20, fired: qualOk && (qualPt.score <= 48 || repackPct >= 50) },
+          { label: deltaDir <= -6 ? `Credible rollover (ΔDir ${deltaDir})` : `Bullish froth (Dir ${dirPt.score})`, points: 15, fired: (dirDeltaOk && deltaDir <= -6 && pricePt.extFromMa50Pct > 3) || (dirOk && qualOk && dirPt.score >= 70 && qualPt.score <= 52) },
+          { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || (dirOk && narrativeFundSpread >= 20) },
         ];
         if (retailActive) {
-          const rfFired = retPt.score >= 65 && (buzzIdx >= 70 || buzzZ >= 0.9);
+          const rfFired = retOk && retPt.score >= 65 && (buzzIdx >= 70 || buzzZ >= 0.9);
           if (rfFired) retailBoostedBuckets++;
-          topChecks.push({ label: `Retail FOMO booster (+15: Retail +${retPt.score}, Buzz ${buzzIdx}/100)`, points: 15, fired: rfFired });
+          topChecks.push({ label: `Retail FOMO booster (+15: Retail +${retPt?.score ?? 0}, Buzz ${buzzIdx}/100)`, points: 15, fired: rfFired });
         }
         const topRisk = Math.min(100, topChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0));
 
         const oversoldFired = pricePt.extFromMa50Pct <= -7 || pricePt.drawdownPct <= -15;
-        const credibleTurnFired = deltaDir >= 6 && dirPt.score <= 20;
+        const credibleTurnFired = dirDeltaOk && deltaDir >= 6 && dirPt.score <= 20;
         const bottomChecks = [
           { label: `Oversold (${pricePt.extFromMa50Pct}% vs 50DMA, DD ${pricePt.drawdownPct}%)`, points: 25, fired: oversoldFired },
-          { label: volIdx <= 32 ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: 20, fired: (qualPt.score <= 48 && dirPt.score <= -10) || volIdx <= 32 },
+          { label: volIdx <= 32 ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: 20, fired: qualOk && ((dirOk && qualPt.score <= 48 && dirPt.score <= -10) || volIdx <= 32) },
           { label: `Credible contrarian turn (ΔDir +${deltaDir})`, points: 20, fired: credibleTurnFired },
           { label: `Fundamentals stabilizing (Fund ${fundPt.score}, ΔFund ${fmtSigned(deltaFund)})`, points: 20, fired: deltaFund >= 0 && fundPt.score >= 10 },
-          { label: `Fundamentals > Narrative (${narrativeFundSpread})`, points: 15, fired: narrativeFundSpread <= -20 },
+          { label: `Fundamentals > Narrative (${narrativeFundSpread})`, points: 15, fired: dirOk && narrativeFundSpread <= -20 },
         ];
         if (retailActive) {
-          const rcFired = retPt.score <= -45 || (retPt.score <= -25 && buzzIdx <= 32);
+          const rcFired = retOk && (retPt.score <= -45 || (retPt.score <= -25 && buzzIdx <= 32));
           if (rcFired) retailBoostedBuckets++;
-          bottomChecks.push({ label: `Retail capitulation booster (+15: Retail ${retPt.score}, Buzz ${buzzIdx}/100)`, points: 15, fired: rcFired });
+          bottomChecks.push({ label: `Retail capitulation booster (+15: Retail ${retPt?.score ?? 0}, Buzz ${buzzIdx}/100)`, points: 15, fired: rcFired });
         }
         const bottomSetup = Math.min(100, bottomChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0));
         const totalFactors = topChecks.length;
@@ -2921,6 +2931,7 @@
       const pfWinRateStr = pfTotalEval ? `${Math.round((pfTotalWins / pfTotalEval) * 100)}% (${pfTotalWins}/${pfTotalEval})` : '—';
       const pfAvgPerf = avgNum(pfValid.map((r) => r.perfPct).filter((v) => v !== null));
       const pfAvgBh = avgNum(pfValid.map((r) => r.buyHold).filter((v) => v !== null));
+      const pfAvgHorizonBh = avgNum(pfValid.map((r) => r.horizonBuyHold).filter((v) => v !== null && v !== undefined));
       const pfAvgEdge = avgNum(pfValid.map((r) => r.edgePct).filter((v) => v !== null));
       const pfAvgBench = avgNum(pfValid.map((r) => r.benchRet).filter((v) => v !== null));
 
@@ -3043,7 +3054,9 @@
             <div class="bt-kpi">
               <div class="bt-kpi-label">${isSim ? 'Avg Strategy Return' : `Avg +${h}D Signal Return`}</div>
               <div class="bt-kpi-val">${pfAvgPerf !== null ? fmtSigned(pfAvgPerf, '%') : '—'}</div>
-              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${pfAvgBh !== null ? `Equal-wt Buy & Hold: ${fmtSigned(pfAvgBh, '%')}` : 'Scan portfolio to compute'}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${isSim
+                ? (pfAvgBh !== null ? `Equal-wt Full-Period Buy & Hold: ${fmtSigned(pfAvgBh, '%')}` : 'Scan portfolio to compute')
+                : (pfAvgHorizonBh !== null ? `Equal-wt +${h}D Buy & Hold: ${fmtSigned(pfAvgHorizonBh, '%')}` : (pfAvgBh !== null ? `Full-Period Buy & Hold: ${fmtSigned(pfAvgBh, '%')}` : 'Scan portfolio to compute'))}</div>
             </div>
             <div class="bt-kpi">
               <div class="bt-kpi-label">Portfolio Edge vs. Index</div>
@@ -3751,12 +3764,14 @@
           const wins = evalSigs.filter((s) => s[outKey] === 'Hit').length;
           const avg = (a) => (a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)) : null);
           const rets = sigs.filter((s) => s[retKey] !== null).map((s) => (s.type === 'TOP_RISK' ? -s[retKey] : s[retKey]));
+          const rawStockRets = sigs.filter((s) => s[retKey] !== null).map((s) => s[retKey]);
           const edges = sigs.filter((s) => s[alphaKey] !== null).map((s) => (s.type === 'TOP_RISK' ? -s[alphaKey] : s[alphaKey]));
           const bRets = sigs.filter((s) => s[benchKey] !== null && s[benchKey] !== undefined).map((s) => s[benchKey]);
           rows.push({
             ticker,
             companyName: rec.market?.companyName || ticker,
             buyHold,
+            horizonBuyHold: avg(rawStockRets),
             benchRet: avg(bRets) ?? benchRet,
             latestTopRisk: inf?.summary?.latestTopRisk ?? 0,
             latestBottomSetup: inf?.summary?.latestBottomSetup ?? 0,
@@ -3829,6 +3844,7 @@
       const pfWinRate = totalEval ? `${Math.round((totalWins / totalEval) * 100)}% (${totalWins}/${totalEval})` : '—';
       const avgPerf = avg(validRows.map((r) => r.perfPct).filter((v) => v !== null));
       const avgBh = avg(validRows.map((r) => r.buyHold).filter((v) => v !== null));
+      const avgHorizonBh = avg(validRows.map((r) => r.horizonBuyHold).filter((v) => v !== null && v !== undefined));
       const avgEdge = avg(validRows.map((r) => r.edgePct).filter((v) => v !== null));
       const avgBench = avg(validRows.map((r) => r.benchRet).filter((v) => v !== null));
 
@@ -3850,12 +3866,14 @@
         </div>
       ` : '';
 
-      const chipsHtml = pf.tickers.map((tk) => `
+      const chipsHtml = pf.tickers.map((tk) => {
+        const hasRec = Boolean(pf.records[tk] && !pf.records[tk].error);
+        return `
         <span class="pf-chip">
-          ${esc(tk)}
+          <button type="button" data-pf-chip-open="${esc(tk)}" style="font-weight:700;color:var(--ink)" title="${hasRec ? 'Open Stock Deep-Dive (cached — zero tokens)' : 'Open &amp; analyze in Stock Deep-Dive'}">${esc(tk)}</button>
           <button type="button" data-pf-rm="${esc(tk)}" title="Remove ${esc(tk)}">✕</button>
-        </span>
-      `).join('');
+        </span>`;
+      }).join('');
 
       const tableRowsHtml = rows.map((r) => {
         if (r.error) {
@@ -3868,8 +3886,8 @@
           ? `<span class="badge badge-pos">▲ ${r.latestBottomSetup}</span>`
           : `<span class="tabular">${r.latestBottomSetup}</span>`;
         return `
-          <tr>
-            <td><strong>${esc(r.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted)">${esc(r.companyName).slice(0, 22)}</span></td>
+          <tr data-pf-row="${esc(r.ticker)}" style="cursor:pointer;" title="Click to open ${esc(r.ticker)} in Stock Deep-Dive">
+            <td><strong style="color:var(--c-dir);text-decoration:underline;text-underline-offset:2px;">${esc(r.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted)">${esc(r.companyName).slice(0, 22)}</span></td>
             <td class="num">${fmtSigned(r.buyHold, '%')}</td>
             <td class="num">${topBadge}</td>
             <td class="num">${botBadge}</td>
@@ -3982,7 +4000,9 @@
           <div class="bt-kpi">
             <div class="bt-kpi-label">${isSim ? 'Avg Strategy Return' : `Avg +${h}D Signal Return`}</div>
             <div class="bt-kpi-val">${avgPerf !== null ? fmtSigned(avgPerf, '%') : '—'}</div>
-            <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${avgBh !== null ? `Equal-wt Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute'}</div>
+            <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${isSim
+              ? (avgBh !== null ? `Equal-wt Full-Period Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute')
+              : (avgHorizonBh !== null ? `Equal-wt +${h}D Buy & Hold: ${fmtSigned(avgHorizonBh, '%')}` : (avgBh !== null ? `Full-Period Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute'))}</div>
           </div>
           <div class="bt-kpi">
             <div class="bt-kpi-label">Portfolio Edge vs. Index</div>
@@ -4105,6 +4125,23 @@
         b.addEventListener('click', () => {
           pf.sortBy = b.dataset.pfSort;
           renderPortfolioPanel();
+        });
+      });
+      container.querySelectorAll('[data-pf-chip-open]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const tk = b.dataset.pfChipOpen;
+          if (pf.records[tk] && !pf.records[tk].error) {
+            inspectPortfolioStock(tk);
+          } else {
+            document.getElementById('tickerInput').value = tk;
+            runAllAgents();
+          }
+        });
+      });
+      container.querySelectorAll('[data-pf-row]').forEach((tr) => {
+        tr.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          inspectPortfolioStock(tr.dataset.pfRow);
         });
       });
       container.querySelectorAll('[data-pf-inspect]').forEach((b) => {
