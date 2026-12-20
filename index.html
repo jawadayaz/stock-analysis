@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.01)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1447,6 +1447,36 @@
     .fcard-req input { margin: 0; cursor: pointer; }
     @media (max-width: 900px) { .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) { .recipe-grid { grid-template-columns: 1fr; } }
+
+    /* Multi-Year GARP Backtest 4-col KPI Grid */
+    .garp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .garp-kpi { border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; background: var(--bg); }
+    .garp-kpi .k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-secondary); }
+    .garp-kpi .v { font-size: 20px; font-weight: 800; margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+    .garp-kpi .sub { font-size: 11.5px; color: var(--ink-secondary); }
+    @media (max-width: 900px) { .garp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .garp-kpis { grid-template-columns: 1fr; } }
+
+    /* Strategy Copilot Floating Drawer */
+    .copilot-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid #0f766e; background: #f0fdfa; color: #0f766e; font-size: 12px; font-weight: 700; cursor: pointer; outline: none; }
+    .copilot-btn:hover { background: #ccfbf1; }
+    .copilot-drawer { position: fixed; right: 16px; bottom: 16px; width: 410px; max-width: calc(100vw - 24px); height: 560px; max-height: calc(100vh - 84px); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22); z-index: 120; display: none; flex-direction: column; overflow: hidden; }
+    .copilot-drawer.open { display: flex; }
+    .copilot-head { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: #0f172a; color: #f8fafc; }
+    .copilot-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; }
+    .cp-msg { max-width: 92%; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .cp-msg.user { align-self: flex-end; background: #0f766e; color: #fff; border-bottom-right-radius: 3px; }
+    .cp-msg.assistant { align-self: flex-start; background: #fff; color: var(--ink); border: 1px solid var(--border); border-bottom-left-radius: 3px; }
+    .cp-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .cp-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+    .cp-starters { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #fff; border-top: 1px solid var(--border); }
+    .cp-chip { font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border-strong); background: #f8fafc; color: var(--ink-secondary); cursor: pointer; }
+    .cp-chip:hover { border-color: #0f766e; color: #0f766e; background: #f0fdfa; }
+    .cp-foot { display: flex; gap: 6px; padding: 10px 12px; background: #fff; border-top: 1px solid var(--border); }
+    .cp-foot input { flex: 1; height: 34px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 12.5px; }
+    .cp-cmp-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 7px; font-variant-numeric: tabular-nums; }
+    .cp-cmp-tbl th, .cp-cmp-tbl td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+    .cp-cmp-tbl th:first-child, .cp-cmp-tbl td:first-child { text-align: left; }
   </style>
 </head>
 <body>
@@ -1458,9 +1488,10 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.00</span>
+        <span class="version-badge" id="versionBadge">v12.01</span>
       </div>
-      <div style="position:relative;display:inline-flex;align-items:center;">
+      <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
+        <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
         <button type="button" class="agent-pill" id="agentStripToggle" data-agent-status="idle" aria-expanded="false" style="cursor:pointer;outline:none;" title="Click to expand or collapse individual agent statuses">○ Agents ▾</button>
         <div class="agent-strip" id="agentStrip" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(15,23,42,0.12);width:max-content;max-width:min(92vw,760px);justify-content:flex-end;">
           <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
@@ -1732,13 +1763,38 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.01</strong></div>
     </footer>
   </div>
 
+  <!-- Strategy Copilot Floating Drawer -->
+  <aside id="copilotDrawer" class="copilot-drawer" aria-label="Strategy Copilot">
+    <div class="copilot-head">
+      <div>
+        <strong style="font-size:13.5px;">💬 Strategy Copilot</strong>
+        <div style="font-size:11px;color:#94a3b8;">Tune parameters · Screen GARP-15 · Compare 1Y–5Y backtests</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" id="copilotClearBtn" style="background:transparent;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;">Clear</button>
+        <button type="button" id="copilotCloseBtn" style="background:transparent;border:none;color:#f8fafc;font-size:16px;cursor:pointer;padding:0 4px;" aria-label="Close Copilot">✕</button>
+      </div>
+    </div>
+    <div id="copilotBody" class="copilot-body"></div>
+    <div class="cp-starters" id="copilotStarters">
+      <button type="button" class="cp-chip" data-cp-prompt="Screen GARP-15, exclude anything more than +10% above 50DMA, and load into portfolio">Screen coiled GARP-15</button>
+      <button type="button" class="cp-chip" data-cp-prompt="Compare 60-day cash redeployment ON vs OFF over 3Y on my active portfolio">Compare 60D Redeploy (3Y)</button>
+      <button type="button" class="cp-chip" data-cp-prompt="Compare GARP Exit Guard ON vs OFF over 3Y on my active portfolio">Compare GARP Exit Guard (3Y)</button>
+      <button type="button" class="cp-chip" data-cp-prompt="Which GARP-15 stocks have PEG under 0.5 and are within 5% of 50DMA?">Best coiled (PEG &lt; 0.5)?</button>
+    </div>
+    <form id="copilotForm" class="cp-foot">
+      <input id="copilotInput" type="text" placeholder="Ask or tune (e.g. 'Run 5Y backtest with Top 65')..." autocomplete="off" />
+      <button type="submit" id="copilotSendBtn" class="btn-primary" style="height:34px;padding:0 12px;font-size:12px;">Send</button>
+    </form>
+  </aside>
+
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.00";
+    const APP_VERSION = "v12.01";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -1833,9 +1889,16 @@
       suiteResults: [],
       suiteRunning: false,
       abTuner: null,
-      garpScreener: { loading: false, progress: '', updatedAt: null, eligibleCount: 0, totalCount: 100, top15: [], open: false, error: '' },
+      garpScreener: { loading: false, progress: '', updatedAt: null, eligibleCount: 0, totalCount: 100, top15: [], allRanked: [], open: false, error: '' },
       garpBacktest: { loading: false, horizonYears: 3, redeployCash60d: true, garpExitGuard: true, result: null, error: '' },
       garpBtChart: null,
+      copilot: {
+        open: false,
+        busy: false,
+        messages: [
+          { role: 'assistant', text: 'Hi! Ask me to screen GARP-15 with custom filters, tune Top/Bottom thresholds, run 1Y–5Y backtests, or compare 60-day redeployment & GARP Exit Guard ON vs OFF.', badges: [] },
+        ],
+      },
       periodMonths: 6,
       layout: 'unified',
       signalScale: 'absolute', // 'absolute' | 'rebased'
@@ -4891,6 +4954,7 @@
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         if (Array.isArray(data.top15) && data.top15.length && !data.needsChunkedScan) {
           gs.top15 = data.top15;
+          gs.allRanked = Array.isArray(data.allRanked) && data.allRanked.length ? data.allRanked : data.top15;
           gs.eligibleCount = data.eligibleCount || data.top15.length;
           gs.totalCount = data.totalCount || 100;
           gs.updatedAt = data.updatedAt || new Date().toISOString();
@@ -4907,6 +4971,7 @@
           }
           allScored.sort((a, b) => b.score - a.score || a.peg - b.peg);
           gs.top15 = allScored.slice(0, 15);
+          gs.allRanked = allScored.slice(0, 40);
           gs.eligibleCount = allScored.length;
           gs.totalCount = data.totalTickers || 100;
           gs.updatedAt = new Date().toISOString();
@@ -5056,23 +5121,23 @@
           ${gb.error ? `<div style="padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12px;margin-bottom:10px;">⚠ ${esc(gb.error)}</div>` : ''}
 
           ${r ? `
-            <div class="sc-kpis" style="margin-bottom:12px;">
-              <div class="sc-kpi">
+            <div class="garp-kpis">
+              <div class="garp-kpi">
                 <div class="k">3-Layer Portfolio (${r.horizonYears}Y)</div>
                 <div class="v ${r.strategyReturnPct >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.strategyReturnPct, '%')}</div>
                 <div class="sub">vs B&amp;H ${fmtSigned(r.buyHoldReturnPct, '%')} (${fmtSigned(r.edgeVsBuyHoldPct, '%')} edge)</div>
               </div>
-              <div class="sc-kpi">
+              <div class="garp-kpi">
                 <div class="k">Portfolio Max Drawdown</div>
                 <div class="v">${r.maxDrawdownPct.toFixed(1)}%</div>
                 <div class="sub">B&amp;H Max DD: ${r.buyHoldMaxDrawdownPct.toFixed(1)}%</div>
               </div>
-              <div class="sc-kpi">
+              <div class="garp-kpi">
                 <div class="k">Sharpe · Avg Invested</div>
                 <div class="v">${r.sharpe.toFixed(2)}</div>
                 <div class="sub">B&amp;H Sharpe ${r.buyHoldSharpe.toFixed(2)} · ${r.avgInvestedPct}% invested (${r.redeployCount} redeploys)</div>
               </div>
-              <div class="sc-kpi">
+              <div class="garp-kpi">
                 <div class="k">vs. XLK Tech ETF</div>
                 <div class="v ${r.edgeVsBenchmarkPct >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.edgeVsBenchmarkPct, '%')}</div>
                 <div class="sub">XLK ${r.horizonYears}Y: ${fmtSigned(r.benchmarkReturnPct, '%')} (${r.startDate} → ${r.endDate})</div>
@@ -7009,6 +7074,221 @@
       syncPeriodConstraints(true);
       runAllAgents();
     }
+
+    // ── Strategy Copilot Drawer & Action Runner ──
+    function renderCopilotMessages() {
+      const body = document.getElementById('copilotBody');
+      if (!body) return;
+      body.innerHTML = state.copilot.messages.map((m) => {
+        const badgesHtml = Array.isArray(m.badges) && m.badges.length
+          ? `<div class="cp-badges">${m.badges.map((b) => `<span class="cp-badge">${esc(b)}</span>`).join('')}</div>`
+          : '';
+        const cmpHtml = m.compareTable ? m.compareTable : '';
+        return `<div class="cp-msg ${m.role === 'user' ? 'user' : 'assistant'}">${esc(m.text)}${badgesHtml}${cmpHtml}</div>`;
+      }).join('');
+      if (state.copilot.busy) {
+        body.innerHTML += `<div class="cp-msg assistant" style="color:var(--ink-secondary);">⏳ Thinking &amp; running tools...</div>`;
+      }
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function setCopilotOpen(open) {
+      state.copilot.open = Boolean(open);
+      const drawer = document.getElementById('copilotDrawer');
+      if (drawer) drawer.classList.toggle('open', state.copilot.open);
+      if (state.copilot.open) {
+        renderCopilotMessages();
+        setTimeout(() => document.getElementById('copilotInput')?.focus(), 50);
+      }
+    }
+
+    async function executeCopilotActions(actions = []) {
+      const badges = [];
+      let compareTable = '';
+      for (const act of actions) {
+        if (act.type === 'screen_garp15') {
+          if (!state.garpScreener.allRanked.length || act.refresh) {
+            await runGarp15Screener(Boolean(act.refresh));
+          }
+          const pool = state.garpScreener.allRanked.length ? state.garpScreener.allRanked : state.garpScreener.top15;
+          const filtered = pool.filter((r) => {
+            if (typeof act.maxExt50Pct === 'number' && r.ext50Pct > act.maxExt50Pct) return false;
+            if (typeof act.maxPeg === 'number' && r.peg > act.maxPeg) return false;
+            if (typeof act.minEpsYoY === 'number' && r.epsYoY < act.minEpsYoY) return false;
+            return true;
+          }).slice(0, act.limit || 15);
+          if (filtered.length) {
+            state.garpScreener.top15 = filtered;
+            state.garpScreener.open = true;
+            if (act.loadIntoPortfolio !== false) {
+              state.portfolio.title = 'GARP-15 Filtered';
+              state.portfolio.description = 'Filtered via Strategy Copilot';
+              state.portfolio.tickers = filtered.map((x) => x.ticker);
+              state.portfolio.records = {};
+            }
+            setActiveView('portfolio');
+            renderPortfolioPanel();
+            const fTags = [];
+            if (typeof act.maxExt50Pct === 'number') fTags.push(`50D ≤ +${act.maxExt50Pct}%`);
+            if (typeof act.maxPeg === 'number') fTags.push(`PEG ≤ ${act.maxPeg}`);
+            if (typeof act.minEpsYoY === 'number') fTags.push(`EPS ≥ +${act.minEpsYoY}%`);
+            badges.push(`✓ Screened ${filtered.length} stocks${fTags.length ? ` (${fTags.join(', ')})` : ''}`);
+          }
+        } else if (act.type === 'load_tickers' && Array.isArray(act.tickers) && act.tickers.length) {
+          state.portfolio.title = act.title || `Copilot Portfolio (${act.tickers.length})`;
+          state.portfolio.description = 'Loaded by Strategy Copilot';
+          state.portfolio.tickers = act.tickers.slice(0, 15);
+          state.portfolio.records = {};
+          setActiveView('portfolio');
+          renderPortfolioPanel();
+          badges.push(`✓ Loaded ${act.tickers.length} tickers`);
+        } else if (act.type === 'set_backtest_config') {
+          if (typeof act.horizonYears === 'number') state.garpBacktest.horizonYears = act.horizonYears;
+          if (typeof act.redeployCash60d === 'boolean') state.garpBacktest.redeployCash60d = act.redeployCash60d;
+          if (typeof act.garpExitGuard === 'boolean') state.garpBacktest.garpExitGuard = act.garpExitGuard;
+          if (typeof act.topThreshold === 'number') state.tuning.topThreshold = act.topThreshold;
+          if (typeof act.bottomThreshold === 'number') state.tuning.bottomThreshold = act.bottomThreshold;
+          recomputeInflections();
+          renderBacktestPanel();
+          renderPortfolioPanel();
+          saveUiState();
+          badges.push('✓ Updated strategy settings');
+        } else if (act.type === 'run_backtest') {
+          if (typeof act.horizonYears === 'number') state.garpBacktest.horizonYears = act.horizonYears;
+          if (typeof act.redeployCash60d === 'boolean') state.garpBacktest.redeployCash60d = act.redeployCash60d;
+          if (typeof act.garpExitGuard === 'boolean') state.garpBacktest.garpExitGuard = act.garpExitGuard;
+          if (Array.isArray(act.tickers) && act.tickers.length) {
+            state.portfolio.tickers = act.tickers.slice(0, 15);
+          }
+          state.scorecard.scope = 'portfolio';
+          setActiveView('backtest');
+          await runGarpPortfolioBacktest();
+          const r = state.garpBacktest.result;
+          if (r) badges.push(`✓ ${r.horizonYears}Y Backtest: ${fmtSigned(r.strategyReturnPct, '%')} (DD ${r.maxDrawdownPct.toFixed(1)}%, Shp ${r.sharpe.toFixed(2)})`);
+        } else if (act.type === 'compare_backtest') {
+          const yrs = act.horizonYears || state.garpBacktest.horizonYears || 3;
+          const tickers = (state.portfolio?.tickers || []).slice(0, 15);
+          if (tickers.length) {
+            const isRedep = act.compareMode !== 'garp_exit';
+            const bodyOn = {
+              tickers, horizonYears: yrs,
+              redeployCash60d: isRedep ? true : state.garpBacktest.redeployCash60d,
+              garpExitGuard: isRedep ? state.garpBacktest.garpExitGuard : true,
+              topThreshold: state.tuning?.topThreshold || 60,
+            };
+            const bodyOff = {
+              tickers, horizonYears: yrs,
+              redeployCash60d: isRedep ? false : state.garpBacktest.redeployCash60d,
+              garpExitGuard: isRedep ? state.garpBacktest.garpExitGuard : false,
+              topThreshold: state.tuning?.topThreshold || 60,
+            };
+            const [resOn, resOff] = await Promise.all([
+              fetch(`${ACTIVE_WORKER_URL}/api/backtest/garp-portfolio`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyOn) }).then((r) => r.json()),
+              fetch(`${ACTIVE_WORKER_URL}/api/backtest/garp-portfolio`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyOff) }).then((r) => r.json()),
+            ]);
+            if (resOn && resOff && typeof resOn.strategyReturnPct === 'number') {
+              const label = isRedep ? '60D Redeploy' : 'GARP Exit Guard';
+              state.garpBacktest.horizonYears = yrs;
+              state.garpBacktest.result = resOn;
+              state.scorecard.scope = 'portfolio';
+              setActiveView('backtest');
+              renderBacktestPanel();
+              compareTable = `
+                <table class="cp-cmp-tbl">
+                  <thead><tr><th>${yrs}Y Mode</th><th>Return</th><th>Max DD</th><th>Sharpe</th><th>Inv%</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>${label}: ON</strong></td><td><strong>${fmtSigned(resOn.strategyReturnPct, '%')}</strong></td><td>${resOn.maxDrawdownPct.toFixed(1)}%</td><td>${resOn.sharpe.toFixed(2)}</td><td>${resOn.avgInvestedPct}%</td></tr>
+                    <tr><td>${label}: OFF</td><td>${fmtSigned(resOff.strategyReturnPct, '%')}</td><td>${resOff.maxDrawdownPct.toFixed(1)}%</td><td>${resOff.sharpe.toFixed(2)}</td><td>${resOff.avgInvestedPct}%</td></tr>
+                    <tr><td>Buy &amp; Hold</td><td>${fmtSigned(resOn.buyHoldReturnPct, '%')}</td><td>${resOn.buyHoldMaxDrawdownPct.toFixed(1)}%</td><td>${resOn.buyHoldSharpe.toFixed(2)}</td><td>100%</td></tr>
+                    <tr><td>XLK ETF</td><td>${fmtSigned(resOn.benchmarkReturnPct, '%')}</td><td>—</td><td>—</td><td>100%</td></tr>
+                  </tbody>
+                </table>`;
+              badges.push(`✓ Compared ${label} ON vs OFF (${yrs}Y)`);
+            }
+          }
+        } else if (act.type === 'inspect_stock' && act.ticker) {
+          document.getElementById('tickerInput').value = act.ticker;
+          setActiveView('stock');
+          runAllAgents();
+          badges.push(`✓ Inspecting ${act.ticker}`);
+        }
+      }
+      return { badges, compareTable };
+    }
+
+    async function sendCopilotMessage(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text || state.copilot.busy) return;
+      state.copilot.messages.push({ role: 'user', text });
+      state.copilot.busy = true;
+      renderCopilotMessages();
+
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/copilot`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            history: state.copilot.messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
+            context: {
+              activeView: state.activeView,
+              portfolioTitle: state.portfolio?.title,
+              tickers: (state.portfolio?.tickers || []).slice(0, 15),
+              topThreshold: state.tuning?.topThreshold,
+              bottomThreshold: state.tuning?.bottomThreshold,
+              garpTop: (state.garpScreener?.top15 || []).slice(0, 15),
+              backtest: state.garpBacktest?.result ? {
+                horizonYears: state.garpBacktest.result.horizonYears,
+                strategyReturnPct: state.garpBacktest.result.strategyReturnPct,
+                maxDrawdownPct: state.garpBacktest.result.maxDrawdownPct,
+                sharpe: state.garpBacktest.result.sharpe,
+                avgInvestedPct: state.garpBacktest.result.avgInvestedPct,
+                buyHoldReturnPct: state.garpBacktest.result.buyHoldReturnPct,
+                benchmarkReturnPct: state.garpBacktest.result.benchmarkReturnPct,
+                redeployCash60d: state.garpBacktest.redeployCash60d,
+                garpExitGuard: state.garpBacktest.garpExitGuard,
+              } : null,
+            },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const { badges, compareTable } = await executeCopilotActions(data.actions || []);
+        state.copilot.messages.push({
+          role: 'assistant',
+          text: data.reply || 'Done.',
+          badges,
+          compareTable,
+        });
+      } catch (err) {
+        state.copilot.messages.push({
+          role: 'assistant',
+          text: `Error: ${err?.message || 'Copilot failed'}`,
+          badges: [],
+        });
+      } finally {
+        state.copilot.busy = false;
+        renderCopilotMessages();
+      }
+    }
+
+    document.getElementById('copilotToggleBtn')?.addEventListener('click', () => setCopilotOpen(!state.copilot.open));
+    document.getElementById('copilotCloseBtn')?.addEventListener('click', () => setCopilotOpen(false));
+    document.getElementById('copilotClearBtn')?.addEventListener('click', () => {
+      state.copilot.messages = [{ role: 'assistant', text: 'Chat cleared. Ask me to screen GARP-15, tune settings, or compare 1Y–5Y backtests.', badges: [] }];
+      renderCopilotMessages();
+    });
+    document.querySelectorAll('[data-cp-prompt]').forEach((btn) => {
+      btn.addEventListener('click', () => sendCopilotMessage(btn.dataset.cpPrompt));
+    });
+    document.getElementById('copilotForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('copilotInput');
+      if (!inp) return;
+      const val = inp.value;
+      inp.value = '';
+      sendCopilotMessage(val);
+    });
   </script>
 </body>
 </html>
