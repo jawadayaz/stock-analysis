@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.06)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.07)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1488,7 +1488,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.06</span>
+        <span class="version-badge" id="versionBadge">v12.07</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1763,7 +1763,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.06</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.07</strong></div>
     </footer>
   </div>
 
@@ -1794,7 +1794,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.06";
+    const APP_VERSION = "v12.07";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -1891,7 +1891,7 @@
       abTuner: null,
       garpScreener: { loading: false, mode: 'garp15', title: 'GARP-15 Pure Tech', sortBy: 'garp', hideExtended: false, progress: '', updatedAt: null, eligibleCount: 0, totalCount: 100, top15: [], allRanked: [], open: false, error: '' },
       garpParams: { minEpsYoY: 10, maxPeg: 3.5, maxPe: null, maxExt50Pct: null, maxPsPct: null, above200Only: false },
-      garpBacktest: { loading: false, horizonYears: 3, redeployCash60d: true, garpExitGuard: true, benchmark: 'XLK', result: null, error: '' },
+      garpBacktest: { loading: false, horizonYears: 3, redeployCash60d: true, garpExitGuard: true, taxRegime: 'none', benchmark: 'XLK', result: null, error: '' },
       backtestSubView: 'multiyear', // 'multiyear' | 'signals'
       garpBtChart: null,
       copilot: {
@@ -4297,6 +4297,14 @@
             renderBacktestPanel();
           });
         });
+        document.querySelectorAll('[data-garp-tax]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const tr = b.dataset.garpTax;
+            state.garpBacktest.taxRegime = ['none', 'us', 'india'].includes(tr) ? tr : 'none';
+            if (state.garpBacktest.result) runGarpPortfolioBacktest();
+            else renderBacktestPanel();
+          });
+        });
         const redepToggle = document.getElementById('garpRedepToggle');
         if (redepToggle) {
           redepToggle.addEventListener('click', () => {
@@ -5166,6 +5174,7 @@
             garpExitGuard: gb.garpExitGuard,
             garpMinEpsYoY: gp.minEpsYoY ?? 10,
             garpMaxPeg: gp.maxPeg ?? 3.5,
+            taxRegime: gb.taxRegime || 'none',
             benchmark: gb.benchmark || 'XLK',
             topThreshold: state.tuning?.topThreshold || 60,
           }),
@@ -5283,6 +5292,14 @@
                 <button type="button" data-garp-bench="SPY" class="${bench === 'SPY' ? 'active' : ''}">SPY</button>
               </div>
             </div>
+            <div class="sc-group">
+              <span class="sc-label">Tax:</span>
+              <div class="sc-switch" title="After-tax FIFO lot simulation vs. Buy &amp; Hold &amp; ETF LTCG">
+                <button type="button" data-garp-tax="none" class="${(gb.taxRegime || 'none') === 'none' ? 'active' : ''}">Pre-Tax</button>
+                <button type="button" data-garp-tax="us" class="${gb.taxRegime === 'us' ? 'active' : ''}" title="US Federal: 37% STCG (<12M) / 23.8% LTCG (>=12M)">US (37/23.8%)</button>
+                <button type="button" data-garp-tax="india" class="${gb.taxRegime === 'india' ? 'active' : ''}" title="India Resident holding US Stocks: 30% STCG (<24M) / 12.5% LTCG (>=24M)">India (30/12.5%)</button>
+              </div>
+            </div>
             <button type="button" id="garpRedepToggle" class="btn-subtle ${gb.redeployCash60d ? 'active' : ''}" style="${gb.redeployCash60d ? 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;' : ''}">
               ${gb.redeployCash60d ? '✓' : '○'} Redeploy Cash (60D): ${gb.redeployCash60d ? 'ON' : 'OFF'}
             </button>
@@ -5297,6 +5314,12 @@
           ${gb.error ? `<div style="padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12px;margin-bottom:10px;">⚠ ${esc(gb.error)}</div>` : ''}
 
           ${r ? `
+            ${r.taxSummary && r.taxSummary.regime !== 'none' ? `
+              <div style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:12px;color:#92400e;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <span><strong>🧾 After-Tax Net Cash-in-Hand (${esc(r.taxSummary.label)}):</strong> Total tax paid on $100k = <strong>$${(r.taxSummary.totalTaxPaid || 0).toLocaleString()}</strong> ($${(r.taxSummary.stTaxPaid || 0).toLocaleString()} ST · $${(r.taxSummary.ltTaxPaid || 0).toLocaleString()} LT)</span>
+                <span class="tabular">Pre-Tax: 3-Layer ${fmtSigned(r.taxSummary.preTaxStrategyReturnPct, '%')} · B&amp;H ${fmtSigned(r.taxSummary.preTaxBuyHoldReturnPct, '%')} · ${esc(r.benchmark || 'XLK')} ${fmtSigned(r.taxSummary.preTaxBenchmarkReturnPct, '%')} (incl. ~0.09%/yr ETF fee)</span>
+              </div>
+            ` : ''}
             <div class="garp-kpis">
               <div class="garp-kpi">
                 <div class="k">3-Layer Portfolio (${r.horizonYears}Y)</div>
@@ -7518,6 +7541,7 @@
           if (typeof act.horizonYears === 'number') state.garpBacktest.horizonYears = act.horizonYears;
           if (typeof act.redeployCash60d === 'boolean') state.garpBacktest.redeployCash60d = act.redeployCash60d;
           if (typeof act.garpExitGuard === 'boolean') state.garpBacktest.garpExitGuard = act.garpExitGuard;
+          if (['none', 'us', 'india'].includes(act.taxRegime)) state.garpBacktest.taxRegime = act.taxRegime;
           if (typeof act.topThreshold === 'number') state.tuning.topThreshold = act.topThreshold;
           if (typeof act.bottomThreshold === 'number') state.tuning.bottomThreshold = act.bottomThreshold;
           recomputeInflections();
@@ -7529,6 +7553,7 @@
           if (typeof act.horizonYears === 'number') state.garpBacktest.horizonYears = act.horizonYears;
           if (typeof act.redeployCash60d === 'boolean') state.garpBacktest.redeployCash60d = act.redeployCash60d;
           if (typeof act.garpExitGuard === 'boolean') state.garpBacktest.garpExitGuard = act.garpExitGuard;
+          if (['none', 'us', 'india'].includes(act.taxRegime)) state.garpBacktest.taxRegime = act.taxRegime;
           if (act.benchmark === 'SPY' || act.benchmark === 'XLK') state.garpBacktest.benchmark = act.benchmark;
           if (Array.isArray(act.tickers) && act.tickers.length) {
             state.portfolio.tickers = act.tickers.slice(0, 25);
