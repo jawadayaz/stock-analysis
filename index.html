@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.01)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.02)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1488,7 +1488,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.01</span>
+        <span class="version-badge" id="versionBadge">v12.02</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1763,7 +1763,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.01</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.02</strong></div>
     </footer>
   </div>
 
@@ -1794,7 +1794,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.01";
+    const APP_VERSION = "v12.02";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -4983,6 +4983,16 @@
             body: JSON.stringify({ eligibleCount: allScored.length, top15: gs.top15, allRanked: allScored.slice(0, 40) }),
           }).catch(() => {});
         }
+        // Automatically load Top 15 into the active portfolio list below so the summary & chips always update immediately
+        if (gs.top15.length) {
+          applyPortfolioSelection({
+            title: 'GARP-15 Pure Tech',
+            description: 'Top 15 Pure Tech Performance:Valuation setups (Trend + PEG + P/S Pct + EPS YoY)',
+            tickers: gs.top15.map((x) => x.ticker),
+            presetId: 'garp-15',
+            sourceLabel: 'Live GARP-15 Screener',
+          });
+        }
       } catch (err) {
         gs.error = err?.message || 'Screener failed';
         gs.progress = '';
@@ -5627,7 +5637,7 @@
           pf.snapshotIndex = { ...pf.snapshotIndex, ...data.snapshotIndex };
         }
         const snap = data.snapshot;
-        if (snap && snap.records && !pf.running && !Object.keys(pf.records).length) {
+        if (snap && snap.records && !pf.running && !pf.userTouched && !Object.keys(pf.records).length) {
           pf.title = snap.title || pf.title;
           pf.description = snap.description || pf.description;
           pf.tickers = Array.isArray(snap.tickers) && snap.tickers.length ? snap.tickers : pf.tickers;
@@ -5721,9 +5731,80 @@
       });
     }
 
+    const LOCAL_UNIVERSE_PRESETS = {
+      'ai-semis': {
+        title: 'AI Semiconductors',
+        description: 'Core AI compute, foundry, networking, memory, and wafer-fab equipment leaders',
+        tickers: ['NVDA', 'AMD', 'AVGO', 'TSM', 'ASML', 'ARM', 'MRVL', 'MU', 'QCOM', 'KLAC', 'LRCX', 'AMAT', 'ON', 'INTC', 'SMCI'],
+      },
+      'mag-7': {
+        title: 'Magnificent 7',
+        description: 'Mega-cap US technology & AI platform leaders',
+        tickers: ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'META', 'GOOGL', 'TSLA'],
+      },
+      'cloud-cyber': {
+        title: 'Cloud & Cybersecurity',
+        description: 'Enterprise cloud infrastructure, observability, data, and security leaders',
+        tickers: ['NET', 'CRWD', 'PANW', 'ZS', 'DDOG', 'SNOW', 'MDB', 'FTNT', 'NOW', 'CRM', 'ORCL', 'PLTR'],
+      },
+      'ndx-20': {
+        title: 'NASDAQ-100 Top 20',
+        description: 'Top 20 NASDAQ-100 constituents by weight & liquidity',
+        tickers: ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'AVGO', 'META', 'TSLA', 'GOOGL', 'COST', 'NFLX', 'AMD', 'PLTR', 'TMUS', 'CSCO', 'LIN', 'PEP', 'ISRG', 'INTU', 'TXN', 'QCOM'],
+      },
+      'ndx-100': {
+        title: 'NASDAQ-100 (Full 100)',
+        description: 'All 100 NASDAQ-100 index constituents',
+        tickers: ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'AVGO', 'META', 'TSLA', 'GOOGL', 'COST', 'NFLX', 'AMD', 'PLTR', 'TMUS', 'CSCO', 'LIN', 'PEP', 'ISRG', 'INTU', 'TXN', 'QCOM', 'AMGN', 'BKNG', 'ADBE', 'AMAT', 'APP', 'HON', 'PANW', 'CRWD', 'LRCX', 'MU', 'KLAC', 'GILD', 'ADP', 'MELI', 'ASML', 'SNPS', 'CDNS', 'SBUX', 'VRTX', 'REGN', 'ADI', 'CEG', 'MDLZ', 'CTAS', 'PYPL', 'INTC', 'MRVL', 'ABNB', 'ORLY', 'FTNT', 'DASH', 'CSX', 'MAR', 'PCAR', 'NXPI', 'ROP', 'WDAY', 'ADSK', 'AEP', 'MNST', 'PAYX', 'CPRT', 'CHTR', 'FANG', 'ROST', 'KDP', 'DDOG', 'EXC', 'FAST', 'ODFL', 'MSTR', 'ARM', 'BKR', 'EA', 'XEL', 'TEAM', 'VRSK', 'CTSH', 'CCEP', 'GEHC', 'TTD', 'KHC', 'ZS', 'IDXX', 'CSGP', 'DXCM', 'LULU', 'CDW', 'ON', 'ANSS', 'GFS', 'MDB', 'BIIB', 'WBD', 'ILMN', 'MRNA', 'SMCI', 'PDD', 'AXON', 'TTWO'],
+      },
+      'tech-100': {
+        title: 'Top 100 Pure Tech',
+        description: 'Top 100 US-listed Pure Tech, Semis, Cloud, Software, Internet & Fintech stocks by market cap',
+        tickers: ['AAPL', 'GOOGL', 'NVDA', 'MSFT', 'AMZN', 'AVGO', 'TSM', 'META', 'TSLA', 'MU', 'AMD', 'CSCO', 'ASML', 'PLTR', 'PANW', 'ORCL', 'INTC', 'ANET', 'IBM', 'TXN', 'CRWD', 'AMAT', 'NFLX', 'LRCX', 'DELL', 'SAP', 'SHOP', 'KLAC', 'APH', 'ARM', 'QCOM', 'ADI', 'APP', 'MRVL', 'STX', 'NET', 'WDC', 'FTNT', 'CRM', 'ACN', 'UBER', 'SPOT', 'ABNB', 'SNOW', 'GLW', 'MSI', 'SNPS', 'CDNS', 'NOW', 'ADBE', 'MPWR', 'DASH', 'MELI', 'DDOG', 'INTU', 'NXPI', 'HPE', 'LITE', 'NU', 'TEL', 'HOOD', 'COHR', 'KEYS', 'ZS', 'PYPL', 'ADSK', 'ROP', 'SE', 'VEEV', 'CIEN', 'WDAY', 'OKTA', 'TER', 'NTAP', 'MCHP', 'TEAM', 'VRSN', 'ON', 'TWLO', 'CTSH', 'LSCC', 'HPQ', 'IOT', 'ZM', 'FFIV', 'MSTR', 'COIN', 'ENTG', 'AFRM', 'GFS', 'MDB', 'PTC', 'GEN', 'SWKS', 'SMCI', 'SOFI', 'TYL', 'AKAM', 'ZBRA', 'DOCU'],
+      },
+    };
+
+    let pfBuildSeq = 0;
+
+    function applyPortfolioSelection({ title, description = '', tickers = [], presetId = null, sourceLabel = 'Preset' }) {
+      const pf = state.portfolio;
+      pf.userTouched = true;
+      pf.activePreset = presetId;
+      pf.title = title;
+      pf.description = description;
+      pf.tickers = [...tickers];
+      // Preserve any already-cached records for tickers in the new list, drop stale tickers from previous list
+      const nextRecords = {};
+      for (const tk of pf.tickers) {
+        if (pf.records[tk] && !pf.records[tk].error) nextRecords[tk] = pf.records[tk];
+        else if (pf.tickerCache?.[tk]?.record) nextRecords[tk] = pf.tickerCache[tk].record;
+      }
+      pf.records = nextRecords;
+      if (state.garpBacktest) state.garpBacktest.result = null;
+      pf.progressText = `✓ Loaded ${pf.tickers.length} stocks (${sourceLabel})`;
+      renderPortfolioPanel();
+      renderBacktestPanel();
+    }
+
     async function buildPortfolioUniverse(promptText) {
       const q = String(promptText || '').trim();
       if (!q) return;
+      const mySeq = ++pfBuildSeq;
+      state.portfolio.userTouched = true;
+
+      // Instant 0ms synchronous switch for built-in presets (no network lag or race conditions)
+      const localPreset = LOCAL_UNIVERSE_PRESETS[q.toLowerCase()];
+      if (localPreset) {
+        applyPortfolioSelection({
+          title: localPreset.title,
+          description: localPreset.description,
+          tickers: localPreset.tickers,
+          presetId: q.toLowerCase(),
+          sourceLabel: 'Preset',
+        });
+        return;
+      }
+
       state.portfolio.progressText = `⟳ Resolving universe "${q}"...`;
       renderPortfolioPanel();
       try {
@@ -5733,15 +5814,20 @@
           body: JSON.stringify({ prompt: q, maxCount: 25 }),
         });
         const data = await res.json();
+        if (mySeq !== pfBuildSeq) return; // Ignore stale out-of-order response
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        state.portfolio.title = data.title || q;
-        state.portfolio.description = data.description || '';
-        state.portfolio.tickers = (data.tickers || []).map((t) => (typeof t === 'string' ? t : t.symbol));
-        state.portfolio.progressText = `✓ Loaded ${state.portfolio.tickers.length} stocks (${data.source === 'preset' ? 'Preset' : data.source === 'manual' ? 'Manual list' : 'AI prompt'})`;
+        applyPortfolioSelection({
+          title: data.title || q,
+          description: data.description || '',
+          tickers: (data.tickers || []).map((t) => (typeof t === 'string' ? t : t.symbol)),
+          presetId: null,
+          sourceLabel: data.source === 'preset' ? 'Preset' : data.source === 'manual' ? 'Manual list' : 'AI prompt',
+        });
       } catch (err) {
+        if (mySeq !== pfBuildSeq) return;
         state.portfolio.progressText = `✕ Universe build failed: ${err.message}`;
+        renderPortfolioPanel();
       }
-      renderPortfolioPanel();
     }
 
     async function runPortfolioScan() {
@@ -6166,13 +6252,13 @@
 
           <div class="pf-chips" style="margin-top:10px;">
             <span class="preset-label">Presets:</span>
-            <button type="button" id="pfScreenGarpBtn" class="btn-subtle" style="border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;">⚡ Screen GARP-15 (Pure Tech)</button>
-            <button type="button" class="btn-subtle" data-pf-preset="tech-100">Top 100 Pure Tech</button>
-            <button type="button" class="btn-subtle" data-pf-preset="ai-semis">AI Semis (15)</button>
-            <button type="button" class="btn-subtle" data-pf-preset="mag-7">Mag 7 (7)</button>
-            <button type="button" class="btn-subtle" data-pf-preset="cloud-cyber">Cloud &amp; Cyber (12)</button>
-            <button type="button" class="btn-subtle" data-pf-preset="ndx-20">NASDAQ-100 Top 20</button>
-            <button type="button" class="btn-subtle" data-pf-preset="ndx-100">Full NASDAQ-100 (100)</button>
+            <button type="button" id="pfScreenGarpBtn" class="btn-subtle" style="${pf.activePreset === 'garp-15' ? 'border-color:#0f766e;color:#fff;background:#0f766e;font-weight:700;' : 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;'}">⚡ Screen GARP-15 (Pure Tech)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="tech-100" style="${pf.activePreset === 'tech-100' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Top 100 Pure Tech</button>
+            <button type="button" class="btn-subtle" data-pf-preset="ai-semis" style="${pf.activePreset === 'ai-semis' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">AI Semis (15)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="mag-7" style="${pf.activePreset === 'mag-7' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Mag 7 (7)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="cloud-cyber" style="${pf.activePreset === 'cloud-cyber' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Cloud &amp; Cyber (12)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="ndx-20" style="${pf.activePreset === 'ndx-20' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">NASDAQ-100 Top 20</button>
+            <button type="button" class="btn-subtle" data-pf-preset="ndx-100" style="${pf.activePreset === 'ndx-100' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Full NASDAQ-100 (100)</button>
           </div>
 
           ${savedHtml}
