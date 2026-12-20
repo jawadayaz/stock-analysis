@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.05)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.06)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1488,7 +1488,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.05</span>
+        <span class="version-badge" id="versionBadge">v12.06</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1763,7 +1763,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.05</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.06</strong></div>
     </footer>
   </div>
 
@@ -1794,7 +1794,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.05";
+    const APP_VERSION = "v12.06";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -6462,6 +6462,12 @@
 
         ${state.garpScreener.open ? (() => {
           const gs = state.garpScreener;
+          const gp = state.garpParams || {};
+          const garpTags = [`EPS ≥ +${gp.minEpsYoY ?? 10}%`, `PEG ≤ ${gp.maxPeg ?? 3.5}`];
+          if (gp.maxPe != null) garpTags.push(`P/E ≤ ${gp.maxPe}`);
+          if (gp.maxExt50Pct != null) garpTags.push(`50D ≤ +${gp.maxExt50Pct}%`);
+          if (gp.maxPsPct != null) garpTags.push(`P/S ≤ ${gp.maxPsPct}%`);
+          if (gp.above200Only) garpTags.push('> 200DMA');
           const dispRows = getDisplayedScreenerRows();
           const sortOpts = [
             ['garp', 'GARP Score'],
@@ -6496,6 +6502,7 @@
                 <span style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);">Sort:</span>
                 ${sortOpts.map(([k, lbl]) => `<button type="button" class="btn-subtle" data-scr-sort="${k}" style="height:26px;padding:0 9px;font-size:11.5px;${gs.sortBy === k ? 'background:#0f172a;color:#fff;border-color:#0f172a;font-weight:700;' : ''}">${lbl}</button>`).join('')}
                 <button type="button" id="scrHideExtBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;${gs.hideExtended ? 'border-color:#0f766e;background:#ccfbf1;color:#0f766e;font-weight:700;' : ''}">${gs.hideExtended ? '✓' : '○'} Hide Extended (&gt; +12% 50D)</button>
+                <button type="button" id="scrTuneGarpBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;border-style:dashed;" title="Click to tune GARP rules via Copilot prompt">💬 GARP Rules: ${esc(garpTags.join(' · '))}</button>
               </div>
             ` : ''}
             ${gs.error ? `<div style="color:#991b1b;font-size:12px;margin-bottom:8px;">⚠ ${esc(gs.error)}</div>` : ''}
@@ -6692,6 +6699,8 @@
           renderPortfolioPanel();
         });
       }
+      const scrTuneGarpBtn = document.getElementById('scrTuneGarpBtn');
+      if (scrTuneGarpBtn) scrTuneGarpBtn.addEventListener('click', () => setCopilotOpen(true));
       const garpRefreshBtn = document.getElementById('garpRefreshBtn');
       if (garpRefreshBtn) garpRefreshBtn.addEventListener('click', () => state.garpScreener.mode === 'portfolio' ? runActivePortfolioScreener() : runGarp15Screener(true));
       const garpCloseBtn = document.getElementById('garpCloseBtn');
