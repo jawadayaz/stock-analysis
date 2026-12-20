@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.09)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.10)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1488,7 +1488,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.09</span>
+        <span class="version-badge" id="versionBadge">v12.10</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1763,7 +1763,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.09</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.10</strong></div>
     </footer>
   </div>
 
@@ -1794,7 +1794,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.09";
+    const APP_VERSION = "v12.10";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -5345,10 +5345,10 @@
                 <div class="v">${r.maxDrawdownPct.toFixed(1)}%</div>
                 <div class="sub">B&amp;H Max DD: ${r.buyHoldMaxDrawdownPct.toFixed(1)}%</div>
               </div>
-              <div class="garp-kpi">
-                <div class="k">Sharpe · Avg Invested</div>
-                <div class="v">${r.sharpe.toFixed(2)}</div>
-                <div class="sub">B&amp;H Sharpe ${r.buyHoldSharpe.toFixed(2)} · ${r.avgInvestedPct}% invested (${r.redeployCount} redeploys)</div>
+              <div class="garp-kpi" title="Sharpe = excess return per unit of volatility; Calmar = annualized return (CAGR) ÷ |Max Drawdown| (higher is better for both)">
+                <div class="k">Sharpe · Calmar</div>
+                <div class="v">${r.sharpe.toFixed(2)} <span style="font-size:15px;color:var(--ink-secondary);font-weight:700;">· ${Number(r.calmar ?? 0).toFixed(2)}</span></div>
+                <div class="sub">B&amp;H Shp ${r.buyHoldSharpe.toFixed(2)} · Cal ${Number(r.buyHoldCalmar ?? 0).toFixed(2)} · ${r.avgInvestedPct}% inv (${r.redeployCount} redp)</div>
               </div>
               <div class="garp-kpi">
                 <div class="k">vs. ${esc(r.benchmark || 'XLK')} ETF</div>
