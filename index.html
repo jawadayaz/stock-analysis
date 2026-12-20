@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.03)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.04)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1488,7 +1488,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.03</span>
+        <span class="version-badge" id="versionBadge">v12.04</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1763,7 +1763,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.03</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.04</strong></div>
     </footer>
   </div>
 
@@ -1794,7 +1794,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.03";
+    const APP_VERSION = "v12.04";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -5861,6 +5861,10 @@
       }
       pf.records = nextRecords;
       if (state.garpBacktest) state.garpBacktest.result = null;
+      // Close stale screener panel when switching to a different preset/watchlist so the view below always matches the selected preset
+      if (state.garpScreener && presetId !== 'garp-15' && sourceLabel !== 'Screener' && sourceLabel !== 'Copilot Screen') {
+        state.garpScreener.open = false;
+      }
       pf.progressText = `✓ Loaded ${pf.tickers.length} stocks (${sourceLabel})`;
       renderPortfolioPanel();
       renderBacktestPanel();
