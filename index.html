@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.04)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.05)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1488,7 +1488,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.04</span>
+        <span class="version-badge" id="versionBadge">v12.05</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1763,7 +1763,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.04</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.05</strong></div>
     </footer>
   </div>
 
@@ -1794,7 +1794,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.04";
+    const APP_VERSION = "v12.05";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -1861,7 +1861,7 @@
         useRetail: false,
         factors: defaultFactors(),
         recipeSide: 'bottom', // 'bottom' | 'top'
-        recipeOpen: true,
+        recipeOpen: false,
       },
       scorecard: {
         side: 'both',      // 'both' | 'buy' | 'sell'
@@ -1890,7 +1890,9 @@
       suiteRunning: false,
       abTuner: null,
       garpScreener: { loading: false, mode: 'garp15', title: 'GARP-15 Pure Tech', sortBy: 'garp', hideExtended: false, progress: '', updatedAt: null, eligibleCount: 0, totalCount: 100, top15: [], allRanked: [], open: false, error: '' },
+      garpParams: { minEpsYoY: 10, maxPeg: 3.5, maxPe: null, maxExt50Pct: null, maxPsPct: null, above200Only: false },
       garpBacktest: { loading: false, horizonYears: 3, redeployCash60d: true, garpExitGuard: true, benchmark: 'XLK', result: null, error: '' },
+      backtestSubView: 'multiyear', // 'multiyear' | 'signals'
       garpBtChart: null,
       copilot: {
         open: false,
@@ -2490,8 +2492,10 @@
 
     function isGarpCriteriaOkClient(valSnap) {
       if (!valSnap || valSnap.epsGrowthYoY == null) return true;
-      const epsOk = valSnap.epsGrowthYoY >= 10;
-      const pegOk = valSnap.livePeg == null || (valSnap.livePeg > 0 && valSnap.livePeg <= 3.5);
+      const minEps = state.garpParams?.minEpsYoY ?? 10;
+      const maxPeg = state.garpParams?.maxPeg ?? 3.5;
+      const epsOk = valSnap.epsGrowthYoY >= minEps;
+      const pegOk = valSnap.livePeg == null || (valSnap.livePeg > 0 && valSnap.livePeg <= maxPeg);
       return epsOk && pegOk;
     }
 
@@ -3961,7 +3965,7 @@
         if (saved.tuning && typeof saved.tuning === 'object') {
           state.tuning = { ...state.tuning, ...saved.tuning, factors: mergeFactors(saved.tuning.factors) };
           if (!['bottom', 'top'].includes(state.tuning.recipeSide)) state.tuning.recipeSide = 'bottom';
-          if (typeof state.tuning.recipeOpen !== 'boolean') state.tuning.recipeOpen = true;
+          if (typeof state.tuning.recipeOpen !== 'boolean') state.tuning.recipeOpen = false;
           syncLegacyFlagsFromFactors();
         }
         if (['absolute', 'rebased'].includes(saved.signalScale)) state.signalScale = saved.signalScale;
@@ -4258,6 +4262,68 @@
     function renderBacktestPanel() {
       saveUiState();
       syncPeriodRescanSlot();
+      mountSharedControlsBar();
+
+      const subView = state.backtestSubView || 'multiyear';
+      const subNavHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div class="sc-switch" role="tablist" aria-label="Backtest workspace mode">
+            <button type="button" data-bt-subview="multiyear" class="${subView === 'multiyear' ? 'active' : ''}">📈 Portfolio Backtest (1Y–5Y)</button>
+            <button type="button" data-bt-subview="signals" class="${subView === 'signals' ? 'active' : ''}">🔬 5-Agent Signal Lab (3M–12M)</button>
+          </div>
+          <span style="font-size:12px;color:var(--ink-secondary);">
+            Active Portfolio: <strong>${esc(state.portfolio.title)}</strong> (${state.portfolio.tickers.length} stocks)
+          </span>
+        </div>
+      `;
+
+      if (subView === 'multiyear') {
+        document.getElementById('panelBtContent').innerHTML = `${subNavHtml}${buildGarpMultiYearCardHtml()}`;
+        document.querySelectorAll('[data-bt-subview]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.backtestSubView = b.dataset.btSubview || 'multiyear';
+            renderBacktestPanel();
+          });
+        });
+        document.querySelectorAll('[data-garp-yr]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.garpBacktest.horizonYears = Number(b.dataset.garpYr) || 3;
+            renderBacktestPanel();
+          });
+        });
+        document.querySelectorAll('[data-garp-bench]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.garpBacktest.benchmark = b.dataset.garpBench === 'SPY' ? 'SPY' : 'XLK';
+            renderBacktestPanel();
+          });
+        });
+        const redepToggle = document.getElementById('garpRedepToggle');
+        if (redepToggle) {
+          redepToggle.addEventListener('click', () => {
+            state.garpBacktest.redeployCash60d = !state.garpBacktest.redeployCash60d;
+            renderBacktestPanel();
+          });
+        }
+        const garpExitToggle = document.getElementById('garpExitGuardToggle');
+        if (garpExitToggle) {
+          garpExitToggle.addEventListener('click', () => {
+            state.garpBacktest.garpExitGuard = !state.garpBacktest.garpExitGuard;
+            renderBacktestPanel();
+            renderPortfolioPanel();
+          });
+        }
+        const garpBtRunBtn = document.getElementById('runGarpBtBtn');
+        if (garpBtRunBtn) {
+          garpBtRunBtn.addEventListener('click', () => runGarpPortfolioBacktest());
+        }
+        const tuneViaCopilotBtn = document.getElementById('garpTuneCopilotBtn');
+        if (tuneViaCopilotBtn) {
+          tuneViaCopilotBtn.addEventListener('click', () => setCopilotOpen(true));
+        }
+        renderGarpBacktestChart();
+        return;
+      }
+
       const inf = state.inflections;
       const sc = state.scorecard;
       const isSim = sc.horizon === 'sim';
@@ -4505,6 +4571,7 @@
       ` : '';
 
       document.getElementById('panelBtContent').innerHTML = `
+        ${subNavHtml}
         <div class="scorecard-bar">
           <div class="scorecard-top">
             <strong style="font-size:13px;">${scope === 'portfolio' ? `Portfolio Backtest &amp; Scorecard — ${esc(state.portfolio.title)}` : `Single-Stock Scorecard${activeTicker ? ` — ${esc(activeTicker)}` : ''}`}</strong>
@@ -4912,6 +4979,12 @@
       });
 
       // Multi-Year Shared-Capital GARP 3-Layer + 60D Redeploy controls
+      document.querySelectorAll('[data-bt-subview]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.backtestSubView = b.dataset.btSubview || 'multiyear';
+          renderBacktestPanel();
+        });
+      });
       document.querySelectorAll('[data-garp-yr]').forEach((b) => {
         b.addEventListener('click', () => {
           state.garpBacktest.horizonYears = Number(b.dataset.garpYr) || 3;
@@ -5075,8 +5148,10 @@
 
     async function runGarpPortfolioBacktest() {
       const gb = state.garpBacktest;
+      const gp = state.garpParams || {};
       const tickers = (state.portfolio?.tickers || []).slice(0, 25);
       if (!tickers.length || gb.loading) return;
+      state.backtestSubView = 'multiyear';
       gb.loading = true;
       gb.error = '';
       renderBacktestPanel();
@@ -5089,6 +5164,8 @@
             horizonYears: gb.horizonYears,
             redeployCash60d: gb.redeployCash60d,
             garpExitGuard: gb.garpExitGuard,
+            garpMinEpsYoY: gp.minEpsYoY ?? 10,
+            garpMaxPeg: gp.maxPeg ?? 3.5,
             benchmark: gb.benchmark || 'XLK',
             topThreshold: state.tuning?.topThreshold || 60,
           }),
@@ -5172,16 +5249,22 @@
 
     function buildGarpMultiYearCardHtml() {
       const gb = state.garpBacktest;
+      const gp = state.garpParams || {};
       const tickers = (state.portfolio?.tickers || []).slice(0, 25);
       const r = gb.result;
       const bench = gb.benchmark || 'XLK';
       const yrBtns = [1, 2, 3, 4, 5].map((y) => `<button type="button" data-garp-yr="${y}" class="${gb.horizonYears === y ? 'active' : ''}">${y}Y</button>`).join('');
+      const garpTags = [`EPS ≥ +${gp.minEpsYoY ?? 10}%`, `PEG ≤ ${gp.maxPeg ?? 3.5}`];
+      if (gp.maxPe != null) garpTags.push(`P/E ≤ ${gp.maxPe}`);
+      if (gp.maxExt50Pct != null) garpTags.push(`50D ≤ +${gp.maxExt50Pct}%`);
+      if (gp.maxPsPct != null) garpTags.push(`P/S ≤ ${gp.maxPsPct}%`);
+      if (gp.above200Only) garpTags.push('> 200DMA');
       return `
-        <div class="card" style="margin-top:16px;padding:16px;">
+        <div class="card" style="margin-top:0;padding:16px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div>
-              <strong style="font-size:14px;">📈 Multi-Year Portfolio 3-Layer Trim &amp; 60-Day Cash Redeployment</strong>
-              <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Shared-capital $100k simulation across your active portfolio (up to 25 stocks) vs. Buy &amp; Hold and ${bench} — zero LLM tokens.</div>
+              <strong style="font-size:15px;">📈 Multi-Year Portfolio 3-Layer Trim &amp; 60-Day Cash Redeployment</strong>
+              <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Shared-capital $100k simulation across <strong>${esc(state.portfolio.title)}</strong> (${tickers.length} stocks) vs. Buy &amp; Hold and ${bench} — zero LLM tokens.</div>
             </div>
             <button type="button" id="runGarpBtBtn" class="btn-primary" ${gb.loading || !tickers.length ? 'disabled' : ''}>
               ${gb.loading ? '⏳ Running Backtest...' : `▶ Run ${gb.horizonYears}Y Backtest (${tickers.length} stocks)`}
@@ -5203,8 +5286,11 @@
             <button type="button" id="garpRedepToggle" class="btn-subtle ${gb.redeployCash60d ? 'active' : ''}" style="${gb.redeployCash60d ? 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;' : ''}">
               ${gb.redeployCash60d ? '✓' : '○'} Redeploy Cash (60D): ${gb.redeployCash60d ? 'ON' : 'OFF'}
             </button>
-            <button type="button" id="garpExitGuardToggle" class="btn-subtle ${gb.garpExitGuard ? 'active' : ''}" style="${gb.garpExitGuard ? 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;' : ''}" title="Suppress EXIT_CASH if latest earnings still satisfy GARP selection criteria (EPS YoY >= 10% &amp; PEG <= 3.5)">
+            <button type="button" id="garpExitGuardToggle" class="btn-subtle ${gb.garpExitGuard ? 'active' : ''}" style="${gb.garpExitGuard ? 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;' : ''}" title="Suppress EXIT_CASH if latest earnings still satisfy GARP criteria">
               ${gb.garpExitGuard ? '✓' : '○'} GARP Exit Guard: ${gb.garpExitGuard ? 'ON' : 'OFF'}
+            </button>
+            <button type="button" id="garpTuneCopilotBtn" class="btn-subtle" style="font-size:11.5px;border-style:dashed;" title="Click to tune GARP rules via Copilot prompt">
+              💬 GARP Rules: ${esc(garpTags.join(' · '))}
             </button>
           </div>
 
@@ -5476,7 +5562,6 @@
             </div>
           ` : ''}
         </div>
-        ${buildGarpMultiYearCardHtml()}
       `;
     }
 
@@ -5999,6 +6084,12 @@
       const topHost = document.getElementById('topControlsHost');
       const pfSlot = document.getElementById('pfControlsSlot');
       if (!bar || !topHost) return;
+      // Hide the 3M/6M/12M Anchor Date bar when viewing the Multi-Year (1Y-5Y) Portfolio Backtest
+      if (state.activeView === 'backtest' && (state.backtestSubView || 'multiyear') === 'multiyear') {
+        bar.style.display = 'none';
+        return;
+      }
+      bar.style.display = '';
       if (state.activeView === 'portfolio' && pfSlot) {
         bar.style.borderBottom = '1px solid var(--border)';
         bar.style.marginBottom = '10px';
@@ -7326,6 +7417,20 @@
         if (act.type === 'build_idea' && act.prompt) {
           await buildPortfolioUniverse(act.prompt);
           badges.push(`✓ Built "${state.portfolio.title}" (${state.portfolio.tickers.length} stocks)`);
+        } else if (act.type === 'set_garp_params') {
+          if (act.reset) {
+            state.garpParams = { minEpsYoY: 10, maxPeg: 3.5, maxPe: null, maxExt50Pct: null, maxPsPct: null, above200Only: false };
+          } else {
+            if (typeof act.minEpsYoY === 'number') state.garpParams.minEpsYoY = act.minEpsYoY;
+            if (typeof act.maxPeg === 'number') state.garpParams.maxPeg = act.maxPeg;
+            if (act.maxPe !== undefined) state.garpParams.maxPe = act.maxPe;
+            if (act.maxExt50Pct !== undefined) state.garpParams.maxExt50Pct = act.maxExt50Pct;
+            if (act.maxPsPct !== undefined) state.garpParams.maxPsPct = act.maxPsPct;
+            if (typeof act.above200Only === 'boolean') state.garpParams.above200Only = act.above200Only;
+          }
+          renderBacktestPanel();
+          renderPortfolioPanel();
+          badges.push(`✓ GARP Rules: EPS ≥ +${state.garpParams.minEpsYoY}%, PEG ≤ ${state.garpParams.maxPeg}`);
         } else if (act.type === 'screen_active_portfolio') {
           await runActivePortfolioScreener();
           let rows = [...(state.garpScreener.allRanked || [])];
@@ -7356,11 +7461,21 @@
           if (!state.garpScreener.allRanked.length || act.refresh) {
             await runGarp15Screener(Boolean(act.refresh));
           }
+          const gp = state.garpParams || {};
+          const effExt50 = typeof act.maxExt50Pct === 'number' ? act.maxExt50Pct : gp.maxExt50Pct;
+          const effPeg = typeof act.maxPeg === 'number' ? act.maxPeg : gp.maxPeg;
+          const effPe = typeof act.maxPe === 'number' ? act.maxPe : gp.maxPe;
+          const effEps = typeof act.minEpsYoY === 'number' ? act.minEpsYoY : gp.minEpsYoY;
+          const effPs = typeof act.maxPsPct === 'number' ? act.maxPsPct : gp.maxPsPct;
+          const eff200 = typeof act.above200Only === 'boolean' ? act.above200Only : Boolean(gp.above200Only);
           const pool = state.garpScreener.allRanked.length ? state.garpScreener.allRanked : state.garpScreener.top15;
           const filtered = pool.filter((r) => {
-            if (typeof act.maxExt50Pct === 'number' && r.ext50Pct > act.maxExt50Pct) return false;
-            if (typeof act.maxPeg === 'number' && r.peg > act.maxPeg) return false;
-            if (typeof act.minEpsYoY === 'number' && r.epsYoY < act.minEpsYoY) return false;
+            if (eff200 && typeof r.ext200Pct === 'number' && r.ext200Pct <= 0) return false;
+            if (typeof effExt50 === 'number' && r.ext50Pct > effExt50) return false;
+            if (typeof effPeg === 'number' && r.peg > effPeg) return false;
+            if (typeof effPe === 'number' && (r.pe == null || r.pe > effPe)) return false;
+            if (typeof effEps === 'number' && r.epsYoY < effEps) return false;
+            if (typeof effPs === 'number' && (r.psPct == null || r.psPct > effPs)) return false;
             return true;
           }).slice(0, act.limit || 15);
           if (filtered.length) {
@@ -7486,6 +7601,7 @@
               tickers: (state.portfolio?.tickers || []).slice(0, 15),
               topThreshold: state.tuning?.topThreshold,
               bottomThreshold: state.tuning?.bottomThreshold,
+              garpParams: state.garpParams,
               garpTop: (state.garpScreener?.top15 || []).slice(0, 15),
               backtest: state.garpBacktest?.result ? {
                 horizonYears: state.garpBacktest.result.horizonYears,
