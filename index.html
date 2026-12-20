@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v09.00)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -428,6 +428,36 @@
     }
 
     /* Hero KPI Strip */
+    .forecaster-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      padding: 10px 14px;
+      margin: 0 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .fc-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .fc-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .fc-val {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1023,36 +1053,44 @@
 
     .scorecard-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
       margin: 0 0 12px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
     }
 
+    .scorecard-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .scorecard-controls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .sc-group {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .sc-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--ink-muted);
+      white-space: nowrap;
     }
 
     .sc-switch {
@@ -1066,9 +1104,9 @@
     .sc-switch button {
       border: none;
       background: transparent;
-      padding: 5px 10px;
+      padding: 4px 9px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--ink-secondary);
       cursor: pointer;
@@ -1256,7 +1294,37 @@
 
     /* Mobile Responsive (390px Geometry Gate) */
     @media (max-width: 960px) {
-      .kpi-strip {
+      .forecaster-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      padding: 10px 14px;
+      margin: 0 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .fc-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .fc-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .fc-val {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .kpi-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .kpi-cell {
@@ -1276,7 +1344,37 @@
       .page-wrap {
         padding: 14px 12px 36px;
       }
-      .kpi-strip {
+      .forecaster-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      padding: 10px 14px;
+      margin: 0 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .fc-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .fc-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .fc-val {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .kpi-strip {
         grid-template-columns: 1fr;
       }
       .kpi-cell {
@@ -1328,6 +1426,27 @@
         padding: 14px 12px;
       }
     }
+    /* Option B — Signal Recipe Builder (Visual Weight Bar + Compact Factor Cards) */
+    .recipe-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .recipe-bar { display: flex; height: 11px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border-strong); background: #f1f5f9; margin: 10px 0 11px; }
+    .recipe-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 10px; }
+    .fcard { border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; background: var(--bg); display: flex; flex-direction: column; gap: 6px; transition: opacity 0.15s ease; }
+    .fcard.off { opacity: 0.52; }
+    .fcard.retail-card { background: #fdf2f8; border-color: #f9a8d4; }
+    .fcard-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .fcard-title { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .fcard-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .fcard-step { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 6px; background: #fff; overflow: hidden; flex-shrink: 0; }
+    .fcard-step button { border: none; background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 800; width: 22px; height: 22px; cursor: pointer; padding: 0; line-height: 1; }
+    .fcard-step button:hover { background: #e2e8f0; }
+    .fcard-step span { padding: 0 6px; font-size: 11.5px; font-weight: 800; color: var(--ink); min-width: 44px; text-align: center; }
+    .fcard-rule { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--ink-secondary); flex-wrap: wrap; }
+    .fcard-num { width: 46px; height: 22px; padding: 0 4px; border: 1px solid var(--border-strong); border-radius: 5px; font-size: 11.5px; font-weight: 700; text-align: right; color: var(--ink); background: #fff; font-variant-numeric: tabular-nums; }
+    .fcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--ink-muted); }
+    .fcard-req { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--ink-secondary); cursor: pointer; user-select: none; }
+    .fcard-req input { margin: 0; cursor: pointer; }
+    @media (max-width: 900px) { .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .recipe-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -1339,26 +1458,35 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v09.00</span>
+        <span class="version-badge" id="versionBadge">v12.00</span>
       </div>
-      <div class="agent-strip" id="agentStrip">
-        <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
-        <span class="agent-pill" id="pill-dir" data-agent-status="idle">○ Agent 1 · Direction</span>
-        <span class="agent-pill" id="pill-qual" data-agent-status="idle">○ Agent 2 · Quality</span>
-        <span class="agent-pill" id="pill-fund" data-agent-status="idle">○ Agent 3 · Fundamentals</span>
-        <span class="agent-pill" id="pill-retail" data-agent-status="idle">○ Agent 4 · Retail</span>
+      <div style="position:relative;display:inline-flex;align-items:center;">
+        <button type="button" class="agent-pill" id="agentStripToggle" data-agent-status="idle" aria-expanded="false" style="cursor:pointer;outline:none;" title="Click to expand or collapse individual agent statuses">○ Agents ▾</button>
+        <div class="agent-strip" id="agentStrip" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(15,23,42,0.12);width:max-content;max-width:min(92vw,760px);justify-content:flex-end;">
+          <span class="agent-pill" id="pill-market" data-agent-status="idle">○ Market &amp; Index</span>
+          <span class="agent-pill" id="pill-dir" data-agent-status="idle">○ Agent 1 · Direction</span>
+          <span class="agent-pill" id="pill-qual" data-agent-status="idle">○ Agent 2 · Quality</span>
+          <span class="agent-pill" id="pill-fund" data-agent-status="idle">○ Agent 3 · Fundamentals</span>
+          <span class="agent-pill" id="pill-retail" data-agent-status="idle">○ Agent 4 · Retail</span>
+        </div>
       </div>
     </header>
 
-    <!-- Shared Controls Bar (Quick Stock Lookup + Shared Period/Date/Benchmark) -->
-    <section class="controls-bar" aria-label="Analysis Parameters">
-      <div class="field">
-        <label for="tickerInput">Quick Stock Lookup</label>
-        <div class="ticker-wrap">
-          <input id="tickerInput" type="text" value="NVDA" maxlength="60" autocomplete="off" placeholder="NVDA or Cloudflare" />
-          <div id="tickerSuggestions" class="suggestions-menu" role="listbox" aria-label="Matching stocks"></div>
-        </div>
+    <!-- Primary Workspace Navigation (Portfolio-First -> Stock Deep-Dive + Shared Backtest) -->
+    <nav class="workspace-nav" aria-label="Primary Workspace">
+      <div class="workspace-tabs" id="workspaceTabs" role="tablist">
+        <button type="button" class="ws-btn active" data-ws-view="portfolio" role="tab">Portfolio Radar</button>
+        <button type="button" class="ws-btn" data-ws-view="stock" id="wsStockBtn" role="tab">Stock Deep-Dive</button>
+        <button type="button" class="ws-btn" data-ws-view="backtest" role="tab">Backtest &amp; Signals</button>
       </div>
+      <div id="wsContextHint" style="font-size:12px;color:var(--ink-secondary);padding-bottom:8px;">
+        Start in Portfolio Radar, click any stock to inspect its 5-agent chart, or run Backtest on either.
+      </div>
+    </nav>
+
+    <!-- Shared Analysis Window & Benchmark Bar (mounted inline inside Portfolio Calibration card on Portfolio Radar, or here on Stock/Backtest) -->
+    <div id="topControlsHost">
+    <section class="controls-bar" id="sharedControlsBar" aria-label="Shared Analysis Window &amp; Benchmark">
       <div class="field">
         <label>Analysis Period (±)</label>
         <div class="period-switch" id="periodSwitch" role="group" aria-label="Analysis Period">
@@ -1379,47 +1507,50 @@
           <option value="^GSPC">S&amp;P 500 (^GSPC)</option>
         </select>
       </div>
-      <button id="runBtn" class="btn-primary" type="button">▶ Inspect Stock</button>
       <label class="refresh-toggle" title="Bypass 6-hour edge cache and re-run all agents live">
         <input id="forceRefresh" type="checkbox" />
         <span>Force live sweep</span>
       </label>
+      <div id="periodRescanSlot" style="display:flex;align-items:center;"></div>
       <div class="presets-row">
-        <span class="preset-label">Quick:</span>
-        <button class="btn-subtle" type="button" data-preset-ticker="NVDA">NVDA</button>
-        <button class="btn-subtle" type="button" data-preset-ticker="AAPL">AAPL</button>
-        <button class="btn-subtle" type="button" data-preset-ticker="MSFT">MSFT</button>
-        <button class="btn-subtle" type="button" data-preset-ticker="AMD">AMD</button>
-        <button class="btn-subtle" type="button" data-preset-ticker="JPM">JPM</button>
-        <span class="preset-label" style="margin-left:4px;">Date:</span>
+        <span class="preset-label">Anchor Presets (applies to Portfolio &amp; Stock views):</span>
         <button class="btn-subtle" type="button" data-preset-date="latest">Latest Valid</button>
         <button class="btn-subtle" type="button" data-preset-date="1y">1Y Ago</button>
         <button class="btn-subtle" type="button" data-preset-date="2y">2Y Ago</button>
       </div>
     </section>
-
-    <!-- Primary Workspace Navigation (Portfolio-First -> Stock Deep-Dive + Shared Backtest) -->
-    <nav class="workspace-nav" aria-label="Primary Workspace">
-      <div class="workspace-tabs" id="workspaceTabs" role="tablist">
-        <button type="button" class="ws-btn active" data-ws-view="portfolio" role="tab">Portfolio Radar</button>
-        <button type="button" class="ws-btn" data-ws-view="stock" id="wsStockBtn" role="tab">Stock Deep-Dive</button>
-        <button type="button" class="ws-btn" data-ws-view="backtest" role="tab">Backtest &amp; Signals</button>
-      </div>
-      <div id="wsContextHint" style="font-size:12px;color:var(--ink-secondary);padding-bottom:8px;">
-        Start in Portfolio Radar, click any stock to inspect its 5-agent chart, or run Backtest on either.
-      </div>
-    </nav>
+    </div>
 
     <!-- VIEW 1: PORTFOLIO RADAR (DEFAULT LANDING VIEW) -->
     <main class="ws-view active" id="view-portfolio">
       <div class="panel-surface" id="panelPfContent"></div>
     </main>
 
-    <!-- VIEW 2: STOCK DEEP-DIVE (DRILL-DOWN OR QUICK LOOKUP) -->
+    <!-- VIEW 2: STOCK DEEP-DIVE (DRILL-DOWN OR SINGLE-STOCK LOOKUP) -->
     <section class="ws-view" id="view-stock">
       <div class="drilldown-bar">
         <button type="button" class="btn-subtle" id="backToPortfolioBtn">← Back to Portfolio Radar</button>
         <button type="button" class="btn-subtle" id="openStockBacktestBtn">Open Backtest &amp; Trade Sim →</button>
+      </div>
+
+      <!-- Single-Stock Lookup Bar (scoped cleanly inside Stock Deep-Dive) -->
+      <div class="controls-bar" style="padding:12px 14px;margin-bottom:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;" aria-label="Single-Stock Lookup">
+        <div class="field">
+          <label for="tickerInput">Stock Ticker or Company Name</label>
+          <div class="ticker-wrap">
+            <input id="tickerInput" type="text" value="NVDA" maxlength="60" autocomplete="off" placeholder="NVDA or Cloudflare" />
+            <div id="tickerSuggestions" class="suggestions-menu" role="listbox" aria-label="Matching stocks"></div>
+          </div>
+        </div>
+        <button id="runBtn" class="btn-primary" type="button">▶ Inspect Stock</button>
+        <div class="presets-row">
+          <span class="preset-label">Quick Stock:</span>
+          <button class="btn-subtle" type="button" data-preset-ticker="NVDA">NVDA</button>
+          <button class="btn-subtle" type="button" data-preset-ticker="AAPL">AAPL</button>
+          <button class="btn-subtle" type="button" data-preset-ticker="MSFT">MSFT</button>
+          <button class="btn-subtle" type="button" data-preset-ticker="AMD">AMD</button>
+          <button class="btn-subtle" type="button" data-preset-ticker="JPM">JPM</button>
+        </div>
       </div>
 
       <!-- Window & Company Context Banner -->
@@ -1476,6 +1607,8 @@
       </div>
     </section>
 
+    <div id="forecasterStrip" class="forecaster-strip tabular" style="display:none;" aria-label="Live Valuation and Forecaster Context"></div>
+
     <!-- Main Chart Workspace -->
     <section class="chart-section" aria-label="Multi-Agent Overlay Chart">
       <div class="chart-header">
@@ -1483,9 +1616,15 @@
           <h2 class="chart-title" id="chartHeading">Multi-Agent Narrative &amp; Fundamentals Overlay</h2>
           <p class="chart-sub" id="chartSub">Left Axis: Cumulative Price Return (%) · Right Axis: Agent Signal Scores · Vertical Marker: Anchor Date</p>
         </div>
-        <div class="mode-switch" role="group" aria-label="Chart layout mode">
-          <button type="button" id="modeUnified" class="active">Unified Overlay</button>
-          <button type="button" id="modeSplit">Split Panels</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="mode-switch" role="group" aria-label="Agent signal scale">
+            <button type="button" id="scaleAbsolute" class="active" title="Show raw agent score levels (-100..+100, Quality 0..100)">Absolute</button>
+            <button type="button" id="scaleRebased" title="Rebase all agent signals to 0 at period start to compare relative movement vs. price">Δ from Start</button>
+          </div>
+          <div class="mode-switch" role="group" aria-label="Chart layout mode">
+            <button type="button" id="modeUnified" class="active">Unified Overlay</button>
+            <button type="button" id="modeSplit">Split Panels</button>
+          </div>
         </div>
       </div>
 
@@ -1520,7 +1659,10 @@
       </div>
 
       <div class="addins-bar" aria-label="Optional Signal Add-Ins">
-        <span class="addins-label">Signal Add-Ins:</span>
+        <span class="addins-label">Signal Controls:</span>
+        <button type="button" id="mediaSignalsHeaderBtn" class="btn-toggle active" title="Include Agent 1 (Direction) and Agent 2 (Quality/Volume) in Buy/Sell signals (OFF = Price + Fundamentals only)">
+          ✓ 📰 Media Signals (1+2): ON
+        </button>
         <button type="button" id="retailBoostHeaderBtn" class="btn-toggle" title="Add +15 pts when Agent 4 detects extreme Retail FOMO or Capitulation">
           ○ ★ Retail Booster (+15): OFF
         </button>
@@ -1590,13 +1732,13 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v09.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.00</strong></div>
     </footer>
   </div>
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v09.00";
+    const APP_VERSION = "v12.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -1611,6 +1753,41 @@
       { id: 'tsla-bot', label: 'TSLA 2023 Capitulation Bottom', ticker: 'TSLA', anchorDate: '2023-01-06', periodMonths: 6, expected: 'Bottom Setup' },
     ];
 
+    function defaultFactors() {
+      return {
+        top: {
+          parabolic: { weight: 25, required: true, extMa50: 12 },
+          valStretch: { weight: 25, required: false, roc6m: 30, psPct: 60 },
+          pegStretch: { weight: 20, required: false, pegMin: 2.0, pegRoc: 35 },
+          fundWeak: { weight: 15, required: false, deltaFund: -5, epsDecel: -15 },
+          mediaExhaust: { weight: 15, required: false, vol: 75, qual: 42 },
+          retail: { weight: 0, required: false, retail: 65, buzz: 70 },
+        },
+        bottom: {
+          oversold: { weight: 25, required: false, extMa50: -7, drawdown: -15 },
+          apathy: { weight: 20, required: false, vol: 32, qual: 48 },
+          turn: { weight: 20, required: false, deltaDir: 6, dirMax: 20 },
+          fundStrong: { weight: 20, required: false, fund: 15, deltaFund: -3 },
+          spread: { weight: 15, required: false, spread: -20 },
+          retail: { weight: 0, required: false, retail: -45, buzz: 32 },
+        },
+      };
+    }
+
+    function mergeFactors(saved) {
+      const def = defaultFactors();
+      if (!saved || typeof saved !== 'object') return def;
+      for (const side of ['top', 'bottom']) {
+        if (!saved[side] || typeof saved[side] !== 'object') continue;
+        for (const k of Object.keys(def[side])) {
+          if (saved[side][k] && typeof saved[side][k] === 'object') {
+            def[side][k] = { ...def[side][k], ...saved[side][k] };
+          }
+        }
+      }
+      return def;
+    }
+
     const state = {
       market: null,
       dir: null,
@@ -1624,14 +1801,21 @@
         requireParabolicGate: true,
         requireOversoldGate: false,
         requireCredibleTurnGate: false,
+        useMedia: true,
         useRetail: false,
+        factors: defaultFactors(),
+        recipeSide: 'bottom', // 'bottom' | 'top'
+        recipeOpen: true,
       },
       scorecard: {
         side: 'both',      // 'both' | 'buy' | 'sell'
-        horizon: 60,       // 30 | 60 | 90 | 'sim'
+        horizon: 60,       // 30 | 60 | 90 | 'sim' | 'trim'
+        lastCheckHorizon: 60,
+        chartMode: 'price', // 'price' | 'layers'
         scope: 'portfolio', // 'portfolio' | 'stock'
       },
       activeView: 'portfolio', // 'portfolio' | 'stock' | 'backtest'
+      savedTicker: '',
       portfolio: {
         title: 'AI Semiconductors',
         description: 'Core AI compute, foundry, networking, memory, and wafer-fab equipment leaders',
@@ -1648,8 +1832,13 @@
       },
       suiteResults: [],
       suiteRunning: false,
+      abTuner: null,
+      garpScreener: { loading: false, progress: '', updatedAt: null, eligibleCount: 0, totalCount: 100, top15: [], open: false, error: '' },
+      garpBacktest: { loading: false, horizonYears: 3, redeployCash60d: true, garpExitGuard: true, result: null, error: '' },
+      garpBtChart: null,
       periodMonths: 6,
       layout: 'unified',
+      signalScale: 'absolute', // 'absolute' | 'rebased'
       hiddenSeries: new Set(),
       charts: {
         unified: null,
@@ -1686,6 +1875,79 @@
       return `${prefix}${num}${suffix}`;
     }
 
+    function updateAgentSummaryPill() {
+      const btn = document.getElementById('agentStripToggle');
+      if (!btn) return;
+      const ids = ['pill-market', 'pill-dir', 'pill-qual', 'pill-fund', 'pill-retail'];
+      const statuses = ids.map((id) => document.getElementById(id)?.dataset.agentStatus || 'idle');
+      const running = statuses.filter((s) => s === 'running').length;
+      const ready = statuses.filter((s) => s === 'ready').length;
+      const degraded = statuses.filter((s) => s === 'degraded').length;
+      const errors = statuses.filter((s) => s === 'error').length;
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      const arrow = open ? '▴' : '▾';
+      if (running > 0) {
+        btn.dataset.agentStatus = 'running';
+        btn.innerHTML = `<span class="spin">⟳</span> Agents (${ready + degraded}/5) ${arrow}`;
+      } else if (errors > 0) {
+        btn.dataset.agentStatus = 'error';
+        btn.innerHTML = `✕ ${ready}/5 Agents (${errors} err) ${arrow}`;
+      } else if (degraded > 0) {
+        btn.dataset.agentStatus = 'degraded';
+        btn.innerHTML = `⚠ ${ready}/5 Agents (${degraded} partial) ${arrow}`;
+      } else if (ready === 5) {
+        btn.dataset.agentStatus = 'ready';
+        btn.innerHTML = `✓ 5/5 Agents ${arrow}`;
+      } else if (ready > 0) {
+        btn.dataset.agentStatus = 'ready';
+        btn.innerHTML = `✓ ${ready}/5 Agents ${arrow}`;
+      } else {
+        const pfCount = state.portfolio.tickers.filter((tk) => state.portfolio.records?.[tk] && !state.portfolio.records[tk].error).length;
+        if (pfCount > 0) {
+          btn.dataset.agentStatus = 'ready';
+          btn.innerHTML = `✓ ${pfCount} Stocks Synced ${arrow}`;
+        } else {
+          btn.dataset.agentStatus = 'idle';
+          btn.innerHTML = `○ Agents ${arrow}`;
+        }
+      }
+    }
+
+    function syncAgentPillsFromState() {
+      const isSingleCtx = (state.activeView === 'stock' || (state.activeView === 'backtest' && state.scorecard.scope === 'stock')) && Boolean(state.market);
+      if (isSingleCtx) {
+        setAgentPill('pill-market', state.market.degraded ? 'degraded' : 'ready', 'Market & Index');
+        setAgentPill('pill-dir', state.dir?.degraded ? 'degraded' : (state.dir ? 'ready' : 'idle'), 'Agent 1 · Direction');
+        setAgentPill('pill-qual', state.qual?.degraded ? 'degraded' : (state.qual ? 'ready' : 'idle'), 'Agent 2 · Quality');
+        setAgentPill('pill-fund', state.fund?.degraded ? 'degraded' : (state.fund ? 'ready' : 'idle'), 'Agent 3 · Fundamentals');
+        setAgentPill('pill-retail', state.retail?.degraded ? 'degraded' : (state.retail ? 'ready' : 'idle'), 'Agent 4 · Retail');
+        return;
+      }
+      const pfRecs = state.portfolio.tickers.map((tk) => state.portfolio.records?.[tk]).filter((r) => r && !r.error);
+      const n = pfRecs.length;
+      if (n > 0) {
+        const agg = (key, label) => {
+          const present = pfRecs.filter((r) => Boolean(r[key])).length;
+          const ok = pfRecs.filter((r) => r[key] && !r[key].degraded).length;
+          if (!present) return { status: 'idle', text: label };
+          if (ok === n) return { status: 'ready', text: `${label} (${ok}/${n})` };
+          return { status: 'degraded', text: `${label} (${ok}/${n} full)` };
+        };
+        const m = agg('market', 'Market & Index');
+        const d = agg('dir', 'Agent 1 · Direction');
+        const q = agg('qual', 'Agent 2 · Quality');
+        const f = agg('fund', 'Agent 3 · Fundamentals');
+        const rt = agg('retail', 'Agent 4 · Retail');
+        setAgentPill('pill-market', m.status, m.text);
+        setAgentPill('pill-dir', d.status, d.text);
+        setAgentPill('pill-qual', q.status, q.text);
+        setAgentPill('pill-fund', f.status, f.text);
+        setAgentPill('pill-retail', rt.status, rt.text);
+      } else {
+        updateAgentSummaryPill();
+      }
+    }
+
     function setAgentPill(id, status, label) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1698,6 +1960,7 @@
         error: '✕',
       };
       el.innerHTML = `${icons[status] || '○'} ${esc(label)}`;
+      updateAgentSummaryPill();
     }
 
     function sentimentBadgeClass(score) {
@@ -1712,15 +1975,31 @@
       return { cls: 'badge-neg', icon: '⚠' };
     }
 
-    async function callAgent(endpoint, payload) {
-      const res = await fetch(`${ACTIVE_WORKER_URL}${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      return data;
+    async function callAgent(endpoint, payload, retries = 2) {
+      let lastErr;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(`${ACTIVE_WORKER_URL}${endpoint}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if ([429, 502, 503, 504].includes(res.status) && attempt < retries) {
+            await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+            continue;
+          }
+          const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          return data;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < retries) {
+            await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+            continue;
+          }
+        }
+      }
+      throw lastErr || new Error('Agent request failed');
     }
 
     // ── Deterministic Price Regime & Top/Bottom Inflection Engine (mirrors src/utils/inflectionEngine.js) ──
@@ -1778,12 +2057,120 @@
       return picked.sort((a, b) => a.date.localeCompare(b.date));
     }
 
-    function evaluateInflectionsClient({ stockSeries = [], benchmarkSeries = [], dirSeries = [], qualSeries = [], fundSeries = [], retailSeries = [], opts = {} }) {
+    function syncLegacyFlagsFromFactors() {
+      const f = state.tuning.factors || defaultFactors();
+      const mediaPts = (f.top.mediaExhaust?.weight || 0)
+        + (f.bottom.apathy?.weight || 0) + (f.bottom.turn?.weight || 0) + (f.bottom.spread?.weight || 0);
+      state.tuning.useMedia = mediaPts > 0;
+      state.tuning.useRetail = (f.top.retail?.weight || 0) > 0 || (f.bottom.retail?.weight || 0) > 0;
+      state.tuning.requireParabolicGate = Boolean(f.top.parabolic?.required);
+      state.tuning.requireOversoldGate = Boolean(f.bottom.oversold?.required);
+      state.tuning.requireCredibleTurnGate = Boolean(f.bottom.turn?.required);
+      if (typeof syncAddinButtons === 'function') syncAddinButtons();
+    }
+
+    function applyLegacyFlagsToFactors(cfg) {
+      const f = state.tuning.factors || defaultFactors();
+      if (cfg.useMedia === false) {
+        f.top.mediaExhaust.weight = 0;
+        f.bottom.apathy.weight = 0; f.bottom.turn.weight = 0; f.bottom.spread.weight = 0;
+      } else if (cfg.useMedia === true) {
+        const mediaSum = (f.top.mediaExhaust.weight || 0) + (f.bottom.apathy.weight || 0) + (f.bottom.turn.weight || 0) + (f.bottom.spread.weight || 0);
+        if (mediaSum === 0) {
+          const d = defaultFactors();
+          f.top.mediaExhaust.weight = d.top.mediaExhaust.weight;
+          f.bottom.apathy.weight = d.bottom.apathy.weight; f.bottom.turn.weight = d.bottom.turn.weight; f.bottom.spread.weight = d.bottom.spread.weight;
+        }
+      }
+      if (cfg.useRetail === true) {
+        if (!f.top.retail.weight) f.top.retail.weight = 15;
+        if (!f.bottom.retail.weight) f.bottom.retail.weight = 15;
+      } else if (cfg.useRetail === false) {
+        f.top.retail.weight = 0;
+        f.bottom.retail.weight = 0;
+      }
+      if (typeof cfg.requireParabolicGate === 'boolean') f.top.parabolic.required = cfg.requireParabolicGate;
+      if (typeof cfg.requireOversoldGate === 'boolean') f.bottom.oversold.required = cfg.requireOversoldGate;
+      if (typeof cfg.requireCredibleTurnGate === 'boolean') f.bottom.turn.required = cfg.requireCredibleTurnGate;
+      state.tuning.factors = f;
+      syncLegacyFlagsFromFactors();
+    }
+
+    function computeEffectivePegClient(pe, epsGrowthYoY) {
+      if (typeof pe !== 'number' || !Number.isFinite(pe) || pe <= 0 || typeof epsGrowthYoY !== 'number' || !Number.isFinite(epsGrowthYoY)) return null;
+      if (epsGrowthYoY > 5) return Number(Math.min(5.0, pe / epsGrowthYoY).toFixed(2));
+      if (pe > 25) return 5.0;
+      return 2.5;
+    }
+
+    function evaluateBucketValuationClient(valuationSeries, date, closePrice) {
+      if (!Array.isArray(valuationSeries) || !valuationSeries.length || !date) return null;
+      let qRow = null;
+      for (const r of valuationSeries) {
+        if (r.period <= date) qRow = r;
+        else break;
+      }
+      if (!qRow) return null;
+      const d6m = new Date(Date.parse(`${date}T00:00:00Z`) - 180 * 86400000).toISOString().slice(0, 10);
+      let qPrev = null;
+      for (const r of valuationSeries) {
+        if (r.period <= d6m) qPrev = r;
+        else break;
+      }
+      const isN = (v) => typeof v === 'number' && Number.isFinite(v);
+      const livePs = isN(qRow.salesTTM) && qRow.salesTTM > 0 && isN(closePrice) && closePrice > 0
+        ? Number((closePrice / qRow.salesTTM).toFixed(2)) : (isN(qRow.psTTM) ? Number(qRow.psTTM.toFixed(2)) : null);
+      const livePe = isN(qRow.epsTTM) && qRow.epsTTM > 0 && isN(closePrice) && closePrice > 0
+        ? Number((closePrice / qRow.epsTTM).toFixed(2)) : (isN(qRow.peTTM) ? Number(qRow.peTTM.toFixed(2)) : null);
+      const livePsRoc6m = isN(livePs) && isN(qPrev?.psTTM) && qPrev.psTTM > 0
+        ? Number((((livePs - qPrev.psTTM) / qPrev.psTTM) * 100).toFixed(1)) : (isN(qRow.psRoc6m) ? qRow.psRoc6m : null);
+      const livePeRoc6m = isN(livePe) && isN(qPrev?.peTTM) && qPrev.peTTM > 0
+        ? Number((((livePe - qPrev.peTTM) / qPrev.peTTM) * 100).toFixed(1)) : (isN(qRow.peRoc6m) ? qRow.peRoc6m : null);
+      const livePeg = isN(livePe) && isN(qRow.epsGrowthYoY)
+        ? computeEffectivePegClient(livePe, qRow.epsGrowthYoY) : (isN(qRow.peg) ? qRow.peg : null);
+      const prevPeg = isN(qPrev?.peg) ? qPrev.peg : null;
+      const livePegDelta = isN(livePeg) && isN(prevPeg)
+        ? Number((livePeg - prevPeg).toFixed(2)) : (isN(qRow.pegDelta6m) ? qRow.pegDelta6m : null);
+      const livePegRoc6m = isN(livePeg) && isN(prevPeg) && prevPeg > 0.1
+        ? Number((((livePeg - prevPeg) / prevPeg) * 100).toFixed(1)) : (isN(qRow.pegRoc6m) ? qRow.pegRoc6m : null);
+      const winPs = valuationSeries.filter((x) => x.period <= date).slice(-8).map((x) => x.psTTM).filter((v) => isN(v) && v > 0);
+      let livePsPct = isN(qRow.psPct2y) ? qRow.psPct2y : 50;
+      if (winPs.length >= 2 && isN(livePs) && livePs > 0) {
+        const min = Math.min(...winPs), max = Math.max(...winPs);
+        if (max > min) livePsPct = Math.round(Math.min(100, Math.max(0, ((livePs - min) / (max - min)) * 100)));
+      }
+      return {
+        quarterPeriod: qRow.period, livePs, livePe, livePsRoc6m, livePeRoc6m,
+        livePeg, livePegDelta, livePegRoc6m, livePsPct,
+        epsGrowthYoY: isN(qRow.epsGrowthYoY) ? qRow.epsGrowthYoY : null,
+        epsGrowthDelta: isN(qRow.epsGrowthDelta) ? qRow.epsGrowthDelta : null,
+      };
+    }
+
+    function evaluateInflectionsClient({ stockSeries = [], benchmarkSeries = [], dirSeries = [], qualSeries = [], fundSeries = [], retailSeries = [], valuationSeries = [], opts = {} }) {
       if (!stockSeries.length || (!dirSeries.length && !qualSeries.length && !fundSeries.length)) return null;
       const tCfg = { ...state.tuning, ...opts };
+      const f = opts && Object.keys(opts).length && !opts.factors ? mergeFactors(defaultFactors()) : mergeFactors(tCfg.factors);
+      if (opts && Object.keys(opts).length && !opts.factors) {
+        if (opts.useMedia === false) {
+          f.top.mediaExhaust.weight = 0;
+          f.bottom.apathy.weight = 0; f.bottom.turn.weight = 0; f.bottom.spread.weight = 0;
+        }
+        if (opts.useRetail === true) { f.top.retail.weight = 15; f.bottom.retail.weight = 15; }
+        else if (opts.useRetail === false) { f.top.retail.weight = 0; f.bottom.retail.weight = 0; }
+        if (typeof opts.requireParabolicGate === 'boolean') f.top.parabolic.required = opts.requireParabolicGate;
+        if (typeof opts.requireOversoldGate === 'boolean') f.bottom.oversold.required = opts.requireOversoldGate;
+        if (typeof opts.requireCredibleTurnGate === 'boolean') f.bottom.turn.required = opts.requireCredibleTurnGate;
+      }
       const regime = computePriceRegimeClient(stockSeries);
       const dates = (dirSeries.length ? dirSeries : qualSeries.length ? qualSeries : fundSeries).map((p) => p.date);
-      const retailActive = Boolean(tCfg.useRetail && Array.isArray(retailSeries) && retailSeries.length > 0);
+      const hasRetailSeries = Array.isArray(retailSeries) && retailSeries.length > 0;
+      const topRetailOn = hasRetailSeries && (f.top.retail.weight > 0 || f.top.retail.required);
+      const botRetailOn = hasRetailSeries && (f.bottom.retail.weight > 0 || f.bottom.retail.required);
+      const topCoreSum = (f.top.parabolic.weight || 0) + (f.top.valStretch.weight || 0) + (f.top.pegStretch.weight || 0) + (f.top.fundWeak.weight || 0) + (f.top.mediaExhaust.weight || 0);
+      const topCoreMax = Math.max(1, topCoreSum);
+      const botCoreSum = (f.bottom.oversold.weight || 0) + (f.bottom.apathy.weight || 0) + (f.bottom.turn.weight || 0) + (f.bottom.fundStrong.weight || 0) + (f.bottom.spread.weight || 0);
+      const botCoreMax = Math.max(1, botCoreSum);
       const hasCoverage = (q) => Boolean(q) && q.confidence !== 'none' && q.sampleSize !== 0;
       const vols = qualSeries.filter(hasCoverage).map((q) => (typeof q.volumeIndex === 'number' ? q.volumeIndex : 50));
       const meanVol = vols.reduce((a, b) => a + b, 0) / Math.max(1, vols.length);
@@ -1808,17 +2195,21 @@
         const qualMatch = nearestPoint(qualSeries, date);
         const qualOk = hasCoverage(qualMatch);
         const qualPt = qualOk ? qualMatch : { score: 50, volumeIndex: 50, volumeZ: 0, repackagingPct: 40 };
-        const fundPt = nearestPoint(fundSeries, date) || { score: 0 };
-        const retMatch = retailActive ? nearestPoint(retailSeries, date) : null;
-        const retOk = retailActive && hasCoverage(retMatch);
+        const fundMatch = nearestPoint(fundSeries, date);
+        const fundOk = hasCoverage(fundMatch);
+        const fundPt = fundOk ? fundMatch : { score: 0 };
+        const retMatch = (topRetailOn || botRetailOn) ? nearestPoint(retailSeries, date) : null;
+        const retOk = (topRetailOn || botRetailOn) && hasCoverage(retMatch);
         const retPt = retOk ? retMatch : null;
 
         const prevDate = dates[Math.max(0, i - 1)];
         const prevDirMatch = nearestPoint(dirSeries, prevDate);
         const dirDeltaOk = dirOk && hasCoverage(prevDirMatch);
         const deltaDir = dirDeltaOk ? Math.round(dirPt.score - prevDirMatch.score) : 0;
-        const deltaFund = Math.round(fundPt.score - (nearestPoint(fundSeries, prevDate)?.score ?? fundPt.score));
-        const narrativeFundSpread = dirOk ? Math.round(dirPt.score - fundPt.score) : 0;
+        const prevFundMatch = nearestPoint(fundSeries, prevDate);
+        const fundDeltaOk = fundOk && hasCoverage(prevFundMatch);
+        const deltaFund = fundDeltaOk ? Math.round(fundPt.score - prevFundMatch.score) : 0;
+        const narrativeFundSpread = (dirOk && fundOk) ? Math.round(dirPt.score - fundPt.score) : 0;
 
         const volIdx = typeof qualPt.volumeIndex === 'number' ? qualPt.volumeIndex : 50;
         const volZ = typeof qualPt.volumeZ === 'number' ? qualPt.volumeZ : Number(((volIdx - meanVol) / stdVol).toFixed(2));
@@ -1826,54 +2217,89 @@
         const buzzIdx = retPt && typeof retPt.buzzIndex === 'number' ? retPt.buzzIndex : 50;
         const buzzZ = retPt ? (typeof retPt.buzzZ === 'number' ? retPt.buzzZ : Number(((buzzIdx - meanBuzz) / stdBuzz).toFixed(2))) : 0;
 
-        const parabolicFired = pricePt.extFromMa50Pct >= 10 || pricePt.return20dPct >= 15 || pricePt.slopeAccel >= 10;
+        const tf = f.top;
+        const valSnap = evaluateBucketValuationClient(valuationSeries, date, pricePt.close);
+        // Parabolic MUST be above 50DMA (fixes false tops on dead-cat bounces below 50DMA)
+        const parabolicFired = pricePt.extFromMa50Pct >= Number(tf.parabolic.extMa50);
+        const valStretchFired = Boolean(
+          valSnap &&
+          (((valSnap.livePsRoc6m ?? -999) >= Number(tf.valStretch.roc6m) || (valSnap.livePeRoc6m ?? -999) >= Number(tf.valStretch.roc6m)) && (valSnap.livePsPct ?? 50) >= Number(tf.valStretch.psPct))
+        );
+        const pegStretchFired = Boolean(
+          valSnap && valSnap.livePeg !== null && (
+            valSnap.livePeg >= 4.5 ||
+            (valSnap.livePeg >= Number(tf.pegStretch.pegMin) && (valSnap.livePegDelta ?? 0) >= 0.25) ||
+            (valSnap.livePeg >= 1.2 && (valSnap.livePegRoc6m ?? 0) >= Number(tf.pegStretch.pegRoc))
+          )
+        );
+        const fundWeakFired = Boolean(
+          (fundDeltaOk && deltaFund <= Number(tf.fundWeak.deltaFund)) ||
+          ((valSnap?.epsGrowthDelta ?? 0) <= Number(tf.fundWeak.epsDecel)) ||
+          (dirOk && fundOk && narrativeFundSpread >= 20)
+        );
+        const mediaExhaustFired = qualOk && (
+          volIdx >= Number(tf.mediaExhaust.vol) || volZ >= 1.0 || ((qualPt.score <= Number(tf.mediaExhaust.qual) || repackPct >= 60) && volIdx >= 50)
+        );
+        const rfFired = retOk && retPt.score >= Number(tf.retail.retail) && (buzzIdx >= Number(tf.retail.buzz) || buzzZ >= 0.9);
+        if (topRetailOn && rfFired) retailBoostedBuckets++;
+
         const topChecks = [
-          { label: `Parabolic (${fmtSigned(pricePt.extFromMa50Pct, '%')} vs 50DMA, 20D ${fmtSigned(pricePt.return20dPct, '%')})`, points: 25, fired: parabolicFired },
-          { label: `Media saturation (Vol ${volIdx}/100, z=${volZ})`, points: 20, fired: qualOk && (volIdx >= 75 || volZ >= 1.0) },
-          { label: `Quality breakdown (${qualPt.score}/100, ${repackPct}% repackaged)`, points: 20, fired: qualOk && (qualPt.score <= 48 || repackPct >= 50) },
-          { label: deltaDir <= -6 ? `Credible rollover (ΔDir ${deltaDir})` : `Bullish froth (Dir ${dirPt.score})`, points: 15, fired: (dirDeltaOk && deltaDir <= -6 && pricePt.extFromMa50Pct > 3) || (dirOk && qualOk && dirPt.score >= 70 && qualPt.score <= 52) },
-          { label: deltaFund <= 0 ? `Fundamentals flattening (ΔFund ${deltaFund})` : `Narrative > Fundamentals (+${narrativeFundSpread})`, points: 20, fired: (deltaFund <= 0 && (pricePt.extFromMa50Pct >= 8 || pricePt.return20dPct >= 10)) || (dirOk && narrativeFundSpread >= 20) },
+          { label: `Parabolic (${fmtSigned(pricePt.extFromMa50Pct, '%')} vs 50DMA, 20D ${fmtSigned(pricePt.return20dPct, '%')})`, points: Number(tf.parabolic.weight) || 0, required: Boolean(tf.parabolic.required), fired: parabolicFired },
+          { label: `Valuation stretch (P/S ${valSnap?.livePs ?? '—'}x, 6M ${fmtSigned(valSnap?.livePsRoc6m ?? 0, '%')}, ${valSnap?.livePsPct ?? 50}th pct)`, points: Number(tf.valStretch.weight) || 0, required: Boolean(tf.valStretch.required), fired: valStretchFired },
+          { label: valSnap?.livePeg >= 4.5 ? `Broken PEG (${valSnap.livePeg} — high P/E, flat/neg EPS)` : `PEG stretch (${valSnap?.livePeg ?? '—'}, Δ6M ${fmtSigned(valSnap?.livePegDelta ?? 0)})`, points: Number(tf.pegStretch.weight) || 0, required: Boolean(tf.pegStretch.required), fired: pegStretchFired },
+          { label: deltaFund <= Number(tf.fundWeak.deltaFund) ? `Fundamentals decelerating (ΔFund ${deltaFund})` : ((valSnap?.epsGrowthDelta ?? 0) <= Number(tf.fundWeak.epsDecel) ? `EPS growth slowing (${valSnap.epsGrowthDelta}pp)` : `Narrative > Fundamentals (+${narrativeFundSpread})`), points: Number(tf.fundWeak.weight) || 0, required: Boolean(tf.fundWeak.required), fired: fundWeakFired },
+          { label: `Media exhaustion (Vol ${volIdx}/100, Qual ${qualPt.score}/100)`, points: Number(tf.mediaExhaust.weight) || 0, required: Boolean(tf.mediaExhaust.required), fired: mediaExhaustFired },
         ];
-        if (retailActive) {
-          const rfFired = retOk && retPt.score >= 65 && (buzzIdx >= 70 || buzzZ >= 0.9);
-          if (rfFired) retailBoostedBuckets++;
-          topChecks.push({ label: `Retail FOMO booster (+15: Retail +${retPt?.score ?? 0}, Buzz ${buzzIdx}/100)`, points: 15, fired: rfFired });
+        if (topRetailOn) {
+          topChecks.push({ label: `Retail FOMO (+${tf.retail.weight}: Retail +${retPt?.score ?? 0}, Buzz ${buzzIdx}/100)`, points: Number(tf.retail.weight) || 0, required: Boolean(tf.retail.required), fired: rfFired, bonus: true });
         }
-        const topRisk = Math.min(100, topChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0));
+        const topCoreRaw = topChecks.filter((c) => !c.bonus).reduce((s, c) => s + (c.fired ? c.points : 0), 0);
+        const topBoost = topRetailOn && rfFired ? (Number(tf.retail.weight) || 0) : 0;
+        const topRisk = Math.min(100, (topCoreSum > 0 ? Math.round((topCoreRaw / topCoreMax) * 100) : 0) + topBoost);
 
-        const oversoldFired = pricePt.extFromMa50Pct <= -7 || pricePt.drawdownPct <= -15;
-        const credibleTurnFired = dirDeltaOk && deltaDir >= 6 && dirPt.score <= 20;
+        const bf = f.bottom;
+        const oversoldFired = pricePt.extFromMa50Pct <= Number(bf.oversold.extMa50) || pricePt.drawdownPct <= Number(bf.oversold.drawdown);
+        const apathyFired = qualOk && ((dirOk && qualPt.score <= Number(bf.apathy.qual) && dirPt.score <= -10) || volIdx <= Number(bf.apathy.vol));
+        const credibleTurnFired = dirDeltaOk && deltaDir >= Number(bf.turn.deltaDir) && dirPt.score <= Number(bf.turn.dirMax);
+        const fundStrongFired = fundOk && fundPt.score >= Number(bf.fundStrong.fund) && (!fundDeltaOk || deltaFund >= Number(bf.fundStrong.deltaFund));
+        const spreadFired = dirOk && fundOk && narrativeFundSpread <= Number(bf.spread.spread);
+        const rcFired = retOk && (retPt.score <= Number(bf.retail.retail) || (retPt.score <= -25 && buzzIdx <= Number(bf.retail.buzz)));
+        if (botRetailOn && rcFired) retailBoostedBuckets++;
+
         const bottomChecks = [
-          { label: `Oversold (${pricePt.extFromMa50Pct}% vs 50DMA, DD ${pricePt.drawdownPct}%)`, points: 25, fired: oversoldFired },
-          { label: volIdx <= 32 ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: 20, fired: qualOk && ((dirOk && qualPt.score <= 48 && dirPt.score <= -10) || volIdx <= 32) },
-          { label: `Credible contrarian turn (ΔDir +${deltaDir})`, points: 20, fired: credibleTurnFired },
-          { label: `Fundamentals stabilizing (Fund ${fundPt.score}, ΔFund ${fmtSigned(deltaFund)})`, points: 20, fired: deltaFund >= 0 && fundPt.score >= 10 },
-          { label: `Fundamentals > Narrative (${narrativeFundSpread})`, points: 15, fired: dirOk && narrativeFundSpread <= -20 },
+          { label: `Oversold (${pricePt.extFromMa50Pct}% vs 50DMA, DD ${pricePt.drawdownPct}%)`, points: Number(bf.oversold.weight) || 0, required: Boolean(bf.oversold.required), fired: oversoldFired },
+          { label: volIdx <= Number(bf.apathy.vol) ? `Coverage apathy (Vol ${volIdx}/100)` : `Bearish echo chamber (Qual ${qualPt.score}, Dir ${dirPt.score})`, points: Number(bf.apathy.weight) || 0, required: Boolean(bf.apathy.required), fired: apathyFired },
+          { label: `Credible contrarian turn (ΔDir +${deltaDir})`, points: Number(bf.turn.weight) || 0, required: Boolean(bf.turn.required), fired: credibleTurnFired },
+          { label: `Fundamentals strong/rising (Fund ${fundPt.score}, ΔFund ${fmtSigned(deltaFund)})`, points: Number(bf.fundStrong.weight) || 0, required: Boolean(bf.fundStrong.required), fired: fundStrongFired },
+          { label: `Fundamentals > Narrative (${narrativeFundSpread})`, points: Number(bf.spread.weight) || 0, required: Boolean(bf.spread.required), fired: spreadFired },
         ];
-        if (retailActive) {
-          const rcFired = retOk && (retPt.score <= -45 || (retPt.score <= -25 && buzzIdx <= 32));
-          if (rcFired) retailBoostedBuckets++;
-          bottomChecks.push({ label: `Retail capitulation booster (+15: Retail ${retPt?.score ?? 0}, Buzz ${buzzIdx}/100)`, points: 15, fired: rcFired });
+        if (botRetailOn) {
+          bottomChecks.push({ label: `Retail capitulation (+${bf.retail.weight}: Retail ${retPt?.score ?? 0}, Buzz ${buzzIdx}/100)`, points: Number(bf.retail.weight) || 0, required: Boolean(bf.retail.required), fired: rcFired, bonus: true });
         }
-        const bottomSetup = Math.min(100, bottomChecks.reduce((s, c) => s + (c.fired ? c.points : 0), 0));
-        const totalFactors = topChecks.length;
+        const botCoreRaw = bottomChecks.filter((c) => !c.bonus).reduce((s, c) => s + (c.fired ? c.points : 0), 0);
+        const botBoost = botRetailOn && rcFired ? (Number(bf.retail.weight) || 0) : 0;
+        const bottomSetup = Math.min(100, (botCoreSum > 0 ? Math.round((botCoreRaw / botCoreMax) * 100) : 0) + botBoost);
 
-        const topReasons = topChecks.filter((c) => c.fired).map((c) => c.label);
-        const bottomReasons = bottomChecks.filter((c) => c.fired).map((c) => c.label);
+        const activeTopChecks = topChecks.filter((c) => c.points > 0 || c.required);
+        const activeBotChecks = bottomChecks.filter((c) => c.points > 0 || c.required);
+        const topReasons = activeTopChecks.filter((c) => c.fired).map((c) => c.label);
+        const bottomReasons = activeBotChecks.filter((c) => c.fired).map((c) => c.label);
 
         bucketTimeline.push({ date, pctReturn: pricePt.pctReturn, close: pricePt.close, extFromMa50Pct: pricePt.extFromMa50Pct, drawdownPct: pricePt.drawdownPct, volumeIndex: volIdx, volumeZ: volZ, deltaDir, deltaFund, narrativeFundSpread, topRisk, bottomSetup, topReasons, bottomReasons });
 
+        const topReqOk = topChecks.every((c) => !c.required || c.fired);
+        const botReqOk = bottomChecks.every((c) => !c.required || c.fired);
         if (topRisk >= tCfg.topThreshold) {
-          if (!tCfg.requireParabolicGate || parabolicFired) {
-            rawTops.push({ type: 'TOP_RISK', date, score: topRisk, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: topReasons, criteriaCount: `${topReasons.length}/${totalFactors}` });
+          if (topReqOk) {
+            rawTops.push({ type: 'TOP_RISK', date, score: topRisk, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: topReasons, criteriaCount: `${topReasons.length}/${activeTopChecks.length}` });
           } else {
             parabolicSuppressed++;
           }
         }
         if (bottomSetup >= tCfg.bottomThreshold) {
-          if ((!tCfg.requireOversoldGate || oversoldFired) && (!tCfg.requireCredibleTurnGate || credibleTurnFired)) {
-            rawBottoms.push({ type: 'BOTTOM_SETUP', date, score: bottomSetup, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: bottomReasons, criteriaCount: `${bottomReasons.length}/${totalFactors}` });
-          } else if (tCfg.requireOversoldGate && !oversoldFired) {
+          if (botReqOk) {
+            rawBottoms.push({ type: 'BOTTOM_SETUP', date, score: bottomSetup, pricePct: pricePt.pctReturn, close: pricePt.close, reasons: bottomReasons, criteriaCount: `${bottomReasons.length}/${activeBotChecks.length}` });
+          } else {
             oversoldSuppressed++;
           }
         }
@@ -1999,6 +2425,129 @@
       };
     }
 
+    function isGarpCriteriaOkClient(valSnap) {
+      if (!valSnap || valSnap.epsGrowthYoY == null) return true;
+      const epsOk = valSnap.epsGrowthYoY >= 10;
+      const pegOk = valSnap.livePeg == null || (valSnap.livePeg > 0 && valSnap.livePeg <= 3.5);
+      return epsOk && pegOk;
+    }
+
+    function simulateLongCashTrimClient({ stockSeries = [], benchmarkSeries = [], fundSeries = [], bucketTimeline = [], deteriorationEvents = [], valuationSeries = [], useGarpExitGuard = true, topThreshold = 60 }) {
+      if (!stockSeries.length) {
+        return { totalReturnPct: 0, buyHoldReturnPct: 0, benchmarkReturnPct: 0, edgeVsBuyHoldPct: 0, edgeVsIndexPct: 0, maxDrawdownPct: 0, buyHoldMaxDrawdownPct: 0, timeInvestedPct: 0, trimCount: 0, exitCount: 0, actions: [] };
+      }
+      const regime = computePriceRegimeClient(stockSeries);
+      const firstStock = stockSeries[0];
+      const lastStock = stockSeries[stockSeries.length - 1];
+      const buyHoldReturnPct = firstStock?.close > 0 ? Number((((lastStock.close - firstStock.close) / firstStock.close) * 100).toFixed(2)) : 0;
+      const firstBench = benchmarkSeries[0];
+      const lastBench = benchmarkSeries[benchmarkSeries.length - 1];
+      const benchmarkReturnPct = firstBench?.close > 0 && lastBench?.close > 0 ? Number((((lastBench.close - firstBench.close) / firstBench.close) * 100).toFixed(2)) : 0;
+
+      const hasCoverage = (p) => Boolean(p) && p.confidence !== 'none' && p.sampleSize !== 0;
+      const detDates = new Set((deteriorationEvents || []).map((e) => String(e.date || '').slice(0, 10)).filter(Boolean));
+      const daysBetween = (a, b) => Math.round((new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 86400000);
+
+      let equity = 1.0, peakEquity = 1.0, maxDd = 0, bhPeak = firstStock.close || 1, bhMaxDd = 0;
+      let exposure = 0, trimArmed = false, trimArmedDate = null, lastTrimPrice = Infinity, exposureSum = 0, trimCount = 0, exitCount = 0;
+      const actions = [];
+      const equitySeries = [];
+
+      for (let i = 0; i < stockSeries.length; i++) {
+        const pt = stockSeries[i];
+        const reg = regime[i] || { extFromMa50Pct: 0, return20dPct: 0, drawdownPct: 0 };
+        if (i > 0 && stockSeries[i - 1].close > 0) {
+          const dailyRet = (pt.close - stockSeries[i - 1].close) / stockSeries[i - 1].close;
+          const dailyCashRet = 0.05 / 252; // 5% annualized T-bill yield on idle cash
+          equity *= (1 + exposure * dailyRet + (1 - exposure) * dailyCashRet);
+          if (equity > peakEquity) peakEquity = equity;
+          const dd = ((equity - peakEquity) / peakEquity) * 100;
+          if (dd < maxDd) maxDd = dd;
+        }
+        equitySeries.push({ date: pt.date, y: Number(((equity - 1) * 100).toFixed(2)), exposure });
+        if (pt.close > bhPeak) bhPeak = pt.close;
+        const bhDd = ((pt.close - bhPeak) / bhPeak) * 100;
+        if (bhDd < bhMaxDd) bhMaxDd = bhDd;
+        exposureSum += exposure;
+
+        const s10 = stockSeries.slice(Math.max(0, i - 9), i + 1);
+        const ma10 = s10.reduce((a, b) => a + b.close, 0) / s10.length;
+        const s20 = stockSeries.slice(Math.max(0, i - 19), i + 1);
+        const ma20 = s20.reduce((a, b) => a + b.close, 0) / s20.length;
+        const peak20 = s20.reduce((m, b) => Math.max(m, b.close), pt.close);
+        const pullbackFrom20dPeakPct = peak20 > 0 ? ((pt.close - peak20) / peak20) * 100 : 0;
+
+        const fMatch = nearestPoint(fundSeries, pt.date);
+        const fundOk = hasCoverage(fMatch);
+        const fundScore = fundOk ? fMatch.score : 20;
+        const bPt = nearestPoint(bucketTimeline, pt.date);
+        const deltaFund = bPt?.deltaFund ?? 0;
+        const topRisk = bPt?.topRisk ?? 0;
+        const bottomSetup = bPt?.bottomSetup ?? 0;
+        const botThresh = Number(state.tuning?.bottomThreshold) || 60;
+
+        const recentDetEvent = [...detDates].some((d) => d <= pt.date && daysBetween(d, pt.date) <= 21);
+        const valSnap = valuationSeries?.length && typeof evaluateBucketValuationClient === 'function'
+          ? evaluateBucketValuationClient(valuationSeries, pt.date, pt.close)
+          : null;
+        const garpCriteriaOk = useGarpExitGuard && valSnap ? isGarpCriteriaOkClient(valSnap) : false;
+        const rawFundBroken = recentDetEvent || (fundOk && (fundScore < 0 || deltaFund <= -15));
+        const fundBroken = garpCriteriaOk ? false : rawFundBroken;
+        const fundHealthy = !fundBroken && (!fundOk || fundScore >= 10);
+
+        const isParabolic = reg.extFromMa50Pct >= 14 || reg.return20dPct >= 18;
+        if (exposure === 1.0 && isParabolic && topRisk >= topThreshold) {
+          trimArmed = true;
+          trimArmedDate = pt.date;
+        }
+        if (trimArmed && trimArmedDate && daysBetween(trimArmedDate, pt.date) > 35) trimArmed = false;
+
+        if (exposure === 0) {
+          const momentumOk = i === 0 || pt.close >= ma20 || reg.extFromMa50Pct <= -8;
+          if (fundHealthy && momentumOk) {
+            exposure = 1.0;
+            trimArmed = false;
+            actions.push({ date: pt.date, action: 'ENTER_100', label: '▲ Enter 100% Long', price: Number(pt.close.toFixed(2)), exposurePct: 100, equityPct: Number(((equity - 1) * 100).toFixed(2)), reason: fundOk ? `Layer 1 intact (Fund ${fundScore}) + Layer 2 trend/reset` : 'Core entry (no deterioration)' });
+          }
+        } else if (fundBroken && reg.extFromMa50Pct < 0) {
+          exposure = 0;
+          trimArmed = false;
+          lastTrimPrice = Infinity;
+          exitCount++;
+          actions.push({ date: pt.date, action: 'EXIT_CASH', label: '■ Exit 100% Cash', price: Number(pt.close.toFixed(2)), exposurePct: 0, equityPct: Number(((equity - 1) * 100).toFixed(2)), reason: recentDetEvent ? `Layer 1 deterioration event + below 50DMA (${reg.extFromMa50Pct}%)` : `Layer 1 broke (Fund ${fundScore}, ΔFund ${deltaFund}) + below 50DMA` });
+        } else if (exposure === 1.0 && trimArmed && (pt.close < ma10 || pullbackFrom20dPeakPct <= -6)) {
+          exposure = 0.5;
+          trimArmed = false;
+          lastTrimPrice = pt.close;
+          trimCount++;
+          actions.push({ date: pt.date, action: 'TRIM_50', label: '▼ Trim 50% → Cash', price: Number(pt.close.toFixed(2)), exposurePct: 50, equityPct: Number(((equity - 1) * 100).toFixed(2)), reason: `Parabolic blow-off crack (TopRisk ${topRisk}, ${pullbackFrom20dPeakPct.toFixed(1)}% off 20D peak)` });
+        } else if (exposure === 0.5 && fundHealthy && pt.close <= lastTrimPrice && (bottomSetup >= botThresh || (reg.extFromMa50Pct <= 5 && pt.close >= ma20))) {
+          exposure = 1.0;
+          lastTrimPrice = Infinity;
+          const readdReason = bottomSetup >= botThresh
+            ? `Bottom Setup (${bottomSetup}) with Layer 1 intact (Fund ${fundScore})`
+            : `Extension cooled (${reg.extFromMa50Pct}% vs 50DMA) + 20DMA reclaim (Fund ${fundScore})`;
+          actions.push({ date: pt.date, action: 'READD_100', label: '▲ Re-Add → 100% Long', price: Number(pt.close.toFixed(2)), exposurePct: 100, equityPct: Number(((equity - 1) * 100).toFixed(2)), reason: readdReason });
+        }
+      }
+
+      const totalReturnPct = Number(((equity - 1) * 100).toFixed(2));
+      return {
+        totalReturnPct,
+        buyHoldReturnPct,
+        benchmarkReturnPct,
+        edgeVsBuyHoldPct: Number((totalReturnPct - buyHoldReturnPct).toFixed(2)),
+        edgeVsIndexPct: Number((totalReturnPct - benchmarkReturnPct).toFixed(2)),
+        maxDrawdownPct: Number(maxDd.toFixed(2)),
+        buyHoldMaxDrawdownPct: Number(bhMaxDd.toFixed(2)),
+        timeInvestedPct: Math.round((exposureSum / Math.max(1, stockSeries.length)) * 100),
+        trimCount,
+        exitCount,
+        actions,
+        equitySeries,
+      };
+    }
+
     function recomputeInflections() {
       if (state.market && (state.dir || state.qual || state.fund || state.retail)) {
         state.inflections = evaluateInflectionsClient({
@@ -2008,6 +2557,7 @@
           qualSeries: state.qual?.series || [],
           fundSeries: state.fund?.series || [],
           retailSeries: state.retail?.series || [],
+          valuationSeries: state.fund?.valuationSeries || [],
         });
       } else {
         state.inflections = null;
@@ -2015,12 +2565,21 @@
     }
 
     function buildDatasets() {
+      const isRebased = state.signalScale === 'rebased';
+      const rebasePts = (arr, mapFn) => {
+        if (!Array.isArray(arr) || !arr.length) return [];
+        const base = typeof arr[0]?.score === 'number' ? arr[0].score : 0;
+        return arr.map((p) => {
+          const pt = mapFn(p);
+          return isRebased ? { ...pt, y: Math.round((p.score ?? 0) - base), absScore: p.score } : pt;
+        });
+      };
       const stockPts = (state.market?.stockSeries || []).map((p) => ({ x: p.date, y: p.pctReturn, rawClose: p.close }));
       const benchPts = (state.market?.benchmarkSeries || []).map((p) => ({ x: p.date, y: p.pctReturn, rawClose: p.close }));
-      const dirPts = (state.dir?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.theme, outlet: p.keyOutlet }));
-      const qualPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.driver, repack: p.repackagingPct, vol: p.volumeIndex }));
-      const fundPts = (state.fund?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.catalyst }));
-      const retailPts = (state.retail?.series || []).map((p) => ({ x: p.date, y: p.score, meta: p.theme, buzz: p.buzzIndex }));
+      const dirPts = rebasePts(state.dir?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.theme, outlet: p.keyOutlet }));
+      const qualPts = rebasePts(state.qual?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.driver, repack: p.repackagingPct, vol: p.volumeIndex }));
+      const fundPts = rebasePts(state.fund?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.catalyst }));
+      const retailPts = rebasePts(state.retail?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.theme, buzz: p.buzzIndex }));
       const volPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.volumeIndex ?? 50, volZ: p.volumeZ ?? 0 }));
       const topPts = (state.inflections?.topSignals || []).map((s) => ({ x: s.date, y: s.pricePct, sig: s }));
       const botPts = (state.inflections?.bottomSignals || []).map((s) => ({ x: s.date, y: s.pricePct, sig: s }));
@@ -2281,10 +2840,19 @@
             ySignal: {
               type: 'linear',
               position: 'right',
-              min: -100,
-              max: 100,
-              title: { display: true, text: 'Agent Signals (-100 to +100 | Quality 0..100)', color: '#475569', font: { size: 11, weight: '600' } },
-              ticks: { color: '#475569' },
+              ...(state.signalScale === 'rebased' ? {} : { min: -100, max: 100 }),
+              title: {
+                display: true,
+                text: state.signalScale === 'rebased'
+                  ? 'Agent Signal Δ from Start (pts)'
+                  : 'Agent Signals (-100 to +100 | Quality 0..100)',
+                color: '#475569',
+                font: { size: 11, weight: '600' },
+              },
+              ticks: {
+                color: '#475569',
+                callback: (v) => (state.signalScale === 'rebased' && v > 0 ? `+${v}` : `${v}`),
+              },
               grid: { drawOnChartArea: false },
             },
             yVolume: {
@@ -2439,6 +3007,7 @@
 
       const clampWrap = document.getElementById('windowClampWrap');
       clampWrap.innerHTML = `<span class="badge badge-pos">✓ Full ${pM * 2}M (-${pM}M to +${pM}M) window</span>`;
+      if (typeof renderForecasterStrip === 'function') renderForecasterStrip();
     }
 
     function renderDirPanel() {
@@ -2546,9 +3115,52 @@
       `;
     }
 
+    function renderForecasterStrip() {
+      const el = document.getElementById('forecasterStrip');
+      if (!el) return;
+      const fc = state.fund?.forecaster;
+      if (!fc) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      const latestClose = state.market?.stockSeries?.at?.(-1)?.close ?? state.market?.summary?.endPrice ?? null;
+      const upside = (fc.targetConsensus && latestClose > 0)
+        ? Number((((fc.targetConsensus - latestClose) / latestClose) * 100).toFixed(1))
+        : null;
+      const ceilingBadge = upside !== null
+        ? (upside <= 5
+            ? `<span class="badge badge-neg">⚠ ${fmtSigned(upside, '%')} (At Ceiling)</span>`
+            : upside >= 25
+              ? `<span class="badge badge-pos">▲ ${fmtSigned(upside, '%')} upside</span>`
+              : `<span class="badge badge-info">${fmtSigned(upside, '%')} upside</span>`)
+        : '';
+      const pegBadge = fc.forwardPeg !== null && fc.forwardPeg !== undefined
+        ? (fc.forwardPeg >= 4.5
+            ? `<span class="badge badge-neg">Broken (${fc.forwardPeg})</span>`
+            : fc.forwardPeg >= 2.0
+              ? `<span class="badge badge-warn">${fc.forwardPeg} (Stretched)</span>`
+              : `<span class="badge badge-pos">${fc.forwardPeg}</span>`)
+        : '—';
+      const crowdBadge = fc.buyPct !== null && fc.buyPct !== undefined
+        ? (fc.buyPct >= 85
+            ? `<span class="badge badge-warn">${fc.buyPct}% Buy (${fc.strongBuy + fc.buy}/${fc.totalAnalysts})</span>`
+            : `<span class="fc-val">${fc.buyPct}% Buy</span> <span style="color:var(--ink-muted)">(${fc.strongBuy + fc.buy}/${fc.totalAnalysts})</span>`)
+        : '—';
+      el.style.display = 'flex';
+      el.innerHTML = `
+        <span class="fc-item"><span class="fc-label">Fwd P/E</span> <span class="fc-val">${fc.forwardPE !== null && fc.forwardPE !== undefined ? fc.forwardPE + 'x' : '—'}</span></span>
+        <span class="fc-item"><span class="fc-label">TTM P/E · P/S</span> <span class="fc-val">${fc.peTTM ?? '—'}x · ${fc.psTTM ?? '—'}x</span></span>
+        <span class="fc-item"><span class="fc-label">PEG</span> ${pegBadge}</span>
+        <span class="fc-item"><span class="fc-label">Target Ceiling</span> <span class="fc-val">${fc.targetConsensus ? '$' + fc.targetConsensus : '—'}</span> ${ceilingBadge}</span>
+        <span class="fc-item"><span class="fc-label">Wall St. Consensus</span> ${crowdBadge}</span>
+      `;
+    }
+
     function renderFundPanel() {
       const f = state.fund;
       if (!f) return;
+      renderForecasterStrip();
       const score = f.summary?.latestScore ?? 0;
       const b = sentimentBadgeClass(score);
 
@@ -2756,11 +3368,838 @@
       `;
     }
 
+    let btStockChartInstance = null;
+
+    function renderBacktestStockChart({ inf, sim, trimSim, isSim, isTrim, sc, filteredSigs }) {
+      const canvas = document.getElementById('btStockChart');
+      if (!canvas || !state.market?.stockSeries?.length) return;
+      if (btStockChartInstance) {
+        btStockChartInstance.destroy();
+        btStockChartInstance = null;
+      }
+
+      const stockSeries = state.market.stockSeries;
+      const benchSeries = state.market.benchmarkSeries || [];
+      const ticker = state.market.ticker;
+      const benchName = state.market.benchmark?.name || 'Benchmark';
+      const firstClose = stockSeries[0]?.close || 1;
+      const stockByDate = new Map(stockSeries.map((p) => [p.date, p]));
+      const stockPts = stockSeries.map((p) => ({ x: p.date, y: p.pctReturn, close: p.close }));
+      const benchPts = benchSeries.map((p) => ({ x: p.date, y: p.pctReturn, close: p.close }));
+
+      const retAt = (iso) => {
+        const exact = stockByDate.get(iso);
+        if (exact) return exact.pctReturn;
+        const near = nearestPoint(stockSeries, iso);
+        return near ? near.pctReturn : null;
+      };
+
+      // Build annotated action / signal markers for the active mode
+      const buyPins = [];
+      const sellPins = [];
+      const trimPins = [];
+      const exitPins = [];
+
+      if (isTrim && trimSim?.actions?.length) {
+        for (const a of trimSim.actions) {
+          const y = retAt(a.date);
+          if (y === null) continue;
+          const pt = { x: a.date, y, meta: `${a.label} @ $${a.price} (Exp ${a.exposurePct}%) — ${a.reason}` };
+          if (a.action === 'ENTER_100' || a.action === 'READD_100') buyPins.push(pt);
+          else if (a.action === 'TRIM_50') trimPins.push(pt);
+          else if (a.action === 'EXIT_CASH') exitPins.push(pt);
+        }
+      } else if (isSim && sim?.trades?.length) {
+        for (const tr of sim.trades) {
+          const yIn = retAt(tr.entryDate);
+          if (yIn !== null) {
+            const ptIn = { x: tr.entryDate, y: yIn, meta: `${tr.direction} Entry @ $${tr.entryPrice} (Score ${tr.entryScore})` };
+            if (tr.direction === 'Long') buyPins.push(ptIn);
+            else sellPins.push(ptIn);
+          }
+          const yOut = retAt(tr.exitDate);
+          if (yOut !== null && tr.exitReason !== 'Window End (MTM)') {
+            trimPins.push({ x: tr.exitDate, y: yOut, meta: `Exit ${tr.direction} (${tr.exitReason}) @ $${tr.exitPrice} → ${fmtSigned(tr.returnPct, '%')}` });
+          }
+        }
+      } else if (filteredSigs?.length) {
+        for (const s of filteredSigs) {
+          const y = retAt(s.date);
+          if (y === null) continue;
+          const pt = { x: s.date, y, meta: `${s.type === 'TOP_RISK' ? '▼ Sell' : '▲ Buy'} (${s.score}/100) — ${(s.reasons || []).slice(0, 2).join('; ')}` };
+          if (s.type === 'TOP_RISK') sellPins.push(pt);
+          else buyPins.push(pt);
+        }
+      }
+
+      const datasets = [];
+      let showRightAxis = false;
+      const isStack = sc.chartMode === 'stack';
+
+      const useMediaL3 = state.tuning.useMedia !== false;
+      const useRetailL3 = Boolean(state.tuning.useRetail);
+      const layer3Active = useMediaL3 || useRetailL3;
+      const dirSeriesAll = (state.dir?.series || []).filter((p) => p.confidence !== 'none' && p.sampleSize !== 0);
+      const qualSeriesAll = (state.qual?.series || []).filter((p) => p.confidence !== 'none' && p.sampleSize !== 0);
+      const retSeriesAll = (state.retail?.series || []).filter((p) => p.confidence !== 'none' && p.sampleSize !== 0);
+
+      // Pure Layer 3 Media/Retail heat (-100..+100) respecting Media & Retail ON/OFF toggles
+      const calcLayer3Heat = (isoDate) => {
+        if (!layer3Active) return 0;
+        let mediaHeat = 0;
+        let retailHeat = 0;
+        if (useMediaL3) {
+          const dPt = nearestPoint(dirSeriesAll, isoDate);
+          const qPt = nearestPoint(qualSeriesAll, isoDate);
+          const dScore = dPt ? (dPt.score || 0) : 0;
+          const vol = qPt ? (qPt.volumeIndex ?? 50) : 50;
+          const lowQual = qPt ? Math.max(0, 55 - (qPt.score ?? 55)) : 0;
+          // High volume + bullish dir or low quality = +froth; low volume apathy or bearish dir = -fear
+          const volBias = (vol - 50) * 1.1;
+          mediaHeat = Math.max(-100, Math.min(100, Math.round(dScore * 0.65 + volBias * 0.55 + (dScore >= 0 ? lowQual * 0.4 : -lowQual * 0.4))));
+        }
+        if (useRetailL3) {
+          const rPt = nearestPoint(retSeriesAll, isoDate);
+          retailHeat = rPt ? Math.max(-100, Math.min(100, Math.round(rPt.score || 0))) : 0;
+        }
+        if (useMediaL3 && useRetailL3) return Math.round(mediaHeat * 0.65 + retailHeat * 0.35);
+        return useMediaL3 ? mediaHeat : retailHeat;
+      };
+
+      if (isStack) {
+        const fundSeries = (state.fund?.series || []).filter((p) => p.confidence !== 'none' && p.sampleSize !== 0);
+        const detDates = new Set((state.fund?.summary?.deteriorationEvents || []).map((e) => String(e.date || '').slice(0, 10)).filter(Boolean));
+
+        // Split strictly into positive (>=0) and negative (<=0) cumulative bands so layers NEVER paint over each other
+        const l1Pos = [], l2Pos = [], l3Pos = [];
+        const l1Neg = [], l2Neg = [], l3Neg = [];
+        let cumFundPct = 0;
+
+        for (let i = 0; i < stockSeries.length; i++) {
+          const pt = stockSeries[i];
+          const fPt = nearestPoint(fundSeries, pt.date);
+          const fScore = fPt ? fPt.score : 0;
+          if (i > 0) {
+            // Pure Agent 3 Fundamental accrual (price-independent: +100 score ≈ +30%/yr, -100 ≈ -30%/yr)
+            cumFundPct += (fScore / 100) * (30 / 252);
+            if (detDates.has(pt.date)) cumFundPct -= 3.0;
+          }
+          const l1 = Number(cumFundPct.toFixed(2));
+          const excess = pt.pctReturn - l1;
+          const heatSigned = calcLayer3Heat(pt.date);
+          // Only carve Layer 3 out of excess when Layer 3 is ON and aligns with excess direction
+          const alignedHeat = !layer3Active ? 0 : (excess >= 0 ? Math.max(0, heatSigned) : Math.max(0, -heatSigned));
+          const l3Share = Math.min(0.75, alignedHeat / 100) * 0.65;
+          const l3 = Number((excess * l3Share).toFixed(2));
+          const l2 = Number((excess - l3).toFixed(2));
+
+          const p1 = Math.max(0, l1);
+          const p2 = p1 + Math.max(0, l2);
+          const p3 = p2 + Math.max(0, l3);
+          const n1 = Math.min(0, l1);
+          const n2 = n1 + Math.min(0, l2);
+          const n3 = n2 + Math.min(0, l3);
+
+          const m1 = fPt ? `Agent 3 Fund ${fScore}/100` : 'No filing';
+          const m2 = `Excess vs Fund ${fmtSigned(Number(excess.toFixed(1)), '%')}`;
+          const m3 = !layer3Active ? 'Media & Retail OFF' : `L3 Heat ${heatSigned >= 0 ? '+' : ''}${heatSigned}/100`;
+
+          l1Pos.push({ x: pt.date, y: Number(p1.toFixed(2)), rawVal: l1, meta: m1 });
+          l2Pos.push({ x: pt.date, y: Number(p2.toFixed(2)), rawVal: l2, meta: m2 });
+          l3Pos.push({ x: pt.date, y: Number(p3.toFixed(2)), rawVal: l3, meta: m3 });
+          l1Neg.push({ x: pt.date, y: Number(n1.toFixed(2)), rawVal: l1, meta: m1 });
+          l2Neg.push({ x: pt.date, y: Number(n2.toFixed(2)), rawVal: l2, meta: m2 });
+          l3Neg.push({ x: pt.date, y: Number(n3.toFixed(2)), rawVal: l3, meta: m3 });
+        }
+
+        // Positive bands (0 -> L1+ -> L2+ -> L3+)
+        datasets.push({
+          label: 'Layer 1: Fundamentals (Agent 3 Base)',
+          data: l1Pos,
+          yAxisID: 'yLeft',
+          borderColor: '#6d28d9',
+          backgroundColor: 'rgba(124, 58, 237, 0.68)',
+          borderWidth: 1.2,
+          fill: 'origin',
+          pointRadius: 0,
+          tension: 0.15,
+          order: 6,
+        });
+        datasets.push({
+          label: 'Layer 2: Momentum Amplifier',
+          data: l2Pos,
+          yAxisID: 'yLeft',
+          borderColor: '#1d4ed8',
+          backgroundColor: 'rgba(59, 130, 246, 0.65)',
+          borderWidth: 1.0,
+          fill: 0,
+          pointRadius: 0,
+          tension: 0.15,
+          order: 5,
+        });
+        datasets.push({
+          label: 'Layer 3: Media & Retail Froth / Fear',
+          data: l3Pos,
+          yAxisID: 'yLeft',
+          borderColor: '#d97706',
+          backgroundColor: 'rgba(245, 158, 11, 0.72)',
+          borderWidth: 1.0,
+          fill: 1,
+          pointRadius: 0,
+          tension: 0.15,
+          order: 4,
+        });
+        // Negative bands (0 -> L1- -> L2- -> L3-), hidden from legend to avoid duplicate labels
+        datasets.push({
+          label: '_neg_l1',
+          data: l1Neg,
+          yAxisID: 'yLeft',
+          borderColor: '#6d28d9',
+          backgroundColor: 'rgba(124, 58, 237, 0.68)',
+          borderWidth: 1.0,
+          fill: 'origin',
+          pointRadius: 0,
+          tension: 0.15,
+          order: 6,
+        });
+        datasets.push({
+          label: '_neg_l2',
+          data: l2Neg,
+          yAxisID: 'yLeft',
+          borderColor: '#1d4ed8',
+          backgroundColor: 'rgba(59, 130, 246, 0.65)',
+          borderWidth: 1.0,
+          fill: 3,
+          pointRadius: 0,
+          tension: 0.15,
+          order: 5,
+        });
+        datasets.push({
+          label: '_neg_l3',
+          data: l3Neg,
+          yAxisID: 'yLeft',
+          borderColor: '#d97706',
+          backgroundColor: 'rgba(245, 158, 11, 0.72)',
+          borderWidth: 1.0,
+          fill: 4,
+          pointRadius: 0,
+          tension: 0.15,
+          order: 4,
+        });
+        datasets.push({
+          label: `${ticker} Actual Return (%)`,
+          data: stockPts,
+          yAxisID: 'yLeft',
+          borderColor: '#0f172a',
+          borderWidth: 2.2,
+          fill: false,
+          pointRadius: 0,
+          tension: 0.1,
+          order: 1,
+        });
+      } else if (sc.chartMode === 'layers') {
+        showRightAxis = true;
+        const fundSeries = (state.fund?.series || []).filter((p) => p.confidence !== 'none' && p.sampleSize !== 0);
+        const detEvents = state.fund?.summary?.deteriorationEvents || [];
+        const timeline = inf?.bucketTimeline || [];
+        const layer1FundPts = fundSeries.map((p) => ({ x: p.date, y: p.score }));
+        const layer2MomPts = [];
+        const layer3Pts = [];
+
+        for (let i = 0; i < stockSeries.length; i++) {
+          const pt = stockSeries[i];
+          const win50 = stockSeries.slice(Math.max(0, i - 49), i + 1);
+          const ma50 = win50.reduce((a, b) => a + b.close, 0) / win50.length;
+          const extPct = ma50 > 0 ? Number((((pt.close - ma50) / ma50) * 100).toFixed(2)) : 0;
+          layer2MomPts.push({ x: pt.date, y: extPct });
+        }
+        for (const b of timeline) {
+          const heat = layer3Active ? calcLayer3Heat(b.date) : 0;
+          layer3Pts.push({ x: b.date, y: heat });
+        }
+
+        datasets.push({
+          label: 'Layer 1: Fundamentals Score (Agent 3, Right Axis)',
+          data: layer1FundPts,
+          yAxisID: 'yRight',
+          borderColor: '#7c3aed',
+          backgroundColor: 'rgba(124, 58, 237, 0.12)',
+          borderWidth: 2.4,
+          stepped: 'before',
+          fill: false,
+          pointRadius: 2.5,
+          pointBackgroundColor: '#7c3aed',
+          order: 1,
+        });
+        if (detEvents.length) {
+          const detPts = detEvents.map((e) => {
+            const fPt = nearestPoint(fundSeries, e.date);
+            return { x: e.date, y: fPt ? fPt.score : 0, meta: `⚠ L1 Deterioration: ${e.type || e.reason || 'Fundamentals broke'}` };
+          });
+          datasets.push({
+            label: '⚠ Layer 1 Deterioration Event',
+            data: detPts,
+            yAxisID: 'yRight',
+            showLine: false,
+            pointStyle: 'rectRot',
+            pointRadius: 7,
+            backgroundColor: '#dc2626',
+            borderColor: '#ffffff',
+            borderWidth: 1.5,
+            order: 0,
+          });
+        }
+        datasets.push({
+          label: 'Layer 2: Momentum Stretch (Price vs. 50DMA %)',
+          data: layer2MomPts,
+          yAxisID: 'yLeft',
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.15)',
+          borderWidth: 1.6,
+          fill: 'origin',
+          pointRadius: 0,
+          tension: 0.15,
+          order: 3,
+        });
+        datasets.push({
+          type: 'bar',
+          label: 'Layer 3: Media & Retail Heat (+Froth / −Fear, Right Axis)',
+          data: layer3Pts,
+          yAxisID: 'yRight',
+          backgroundColor: layer3Pts.map((p) => (p.y >= 0 ? 'rgba(217, 119, 6, 0.30)' : 'rgba(15, 118, 110, 0.28)')),
+          borderColor: layer3Pts.map((p) => (p.y >= 0 ? 'rgba(217, 119, 6, 0.55)' : 'rgba(15, 118, 110, 0.50)')),
+          borderWidth: 1,
+          barThickness: 8,
+          order: 5,
+        });
+        datasets.push({
+          label: `${ticker} Actual Return (%)`,
+          data: stockPts,
+          yAxisID: 'yLeft',
+          borderColor: '#0f172a',
+          borderWidth: 2.2,
+          fill: false,
+          pointRadius: 0,
+          tension: 0.1,
+          order: 2,
+        });
+      } else {
+        datasets.push({
+          label: `${ticker} Return (%)`,
+          data: stockPts,
+          yAxisID: 'yLeft',
+          borderColor: '#0f172a',
+          borderWidth: 2.2,
+          fill: false,
+          pointRadius: 0,
+          tension: 0.1,
+          order: 2,
+        });
+        if (benchPts.length) {
+          datasets.push({
+            label: `${benchName} (%)`,
+            data: benchPts,
+            yAxisID: 'yLeft',
+            borderColor: '#94a3b8',
+            borderDash: [5, 4],
+            borderWidth: 1.5,
+            fill: false,
+            pointRadius: 0,
+            tension: 0.1,
+            order: 3,
+          });
+        }
+        if (isTrim && trimSim?.equitySeries?.length) {
+          datasets.push({
+            label: '3-Layer Strategy Equity (%)',
+            data: trimSim.equitySeries.map((p) => ({ x: p.date, y: p.y })),
+            yAxisID: 'yLeft',
+            borderColor: '#059669',
+            borderWidth: 2.2,
+            fill: false,
+            pointRadius: 0,
+            tension: 0.1,
+            order: 1,
+          });
+        }
+      }
+
+      if (buyPins.length) {
+        datasets.push({
+          label: isTrim ? '▲ Enter / Re-Add 100%' : '▲ Buy / Long Entry',
+          data: buyPins,
+          yAxisID: 'yLeft',
+          stack: 'pin-buy',
+          showLine: false,
+          pointStyle: 'triangle',
+          pointRadius: 8,
+          pointHoverRadius: 10,
+          backgroundColor: '#15803d',
+          borderColor: '#ffffff',
+          borderWidth: 1.5,
+          order: 0,
+        });
+      }
+      if (sellPins.length) {
+        datasets.push({
+          label: isSim ? '▼ Short Entry' : '▼ Sell / Top Risk',
+          data: sellPins,
+          yAxisID: 'yLeft',
+          stack: 'pin-sell',
+          showLine: false,
+          pointStyle: 'triangle',
+          rotation: 180,
+          pointRadius: 8,
+          pointHoverRadius: 10,
+          backgroundColor: '#dc2626',
+          borderColor: '#ffffff',
+          borderWidth: 1.5,
+          order: 0,
+        });
+      }
+      if (trimPins.length) {
+        datasets.push({
+          label: isTrim ? '▼ Trim 50% → Cash' : '● Trade Exit',
+          data: trimPins,
+          yAxisID: 'yLeft',
+          stack: 'pin-trim',
+          showLine: false,
+          pointStyle: isTrim ? 'triangle' : 'circle',
+          rotation: isTrim ? 180 : 0,
+          pointRadius: 8,
+          pointHoverRadius: 10,
+          backgroundColor: '#d97706',
+          borderColor: '#ffffff',
+          borderWidth: 1.5,
+          order: 0,
+        });
+      }
+      if (exitPins.length) {
+        datasets.push({
+          label: '■ Exit 100% Cash (L1 Break)',
+          data: exitPins,
+          yAxisID: 'yLeft',
+          stack: 'pin-exit',
+          showLine: false,
+          pointStyle: 'rect',
+          pointRadius: 8,
+          pointHoverRadius: 10,
+          backgroundColor: '#991b1b',
+          borderColor: '#ffffff',
+          borderWidth: 1.5,
+          order: 0,
+        });
+      }
+
+      const scales = {
+        x: {
+          type: 'time',
+          time: { unit: 'month', tooltipFormat: 'yyyy-MM-dd' },
+          grid: { color: '#f1f5f9' },
+          ticks: { font: { size: 11 }, color: '#64748b' },
+        },
+        yLeft: {
+          position: 'left',
+          stacked: false,
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { size: 11 },
+            color: '#475569',
+            callback: (v) => `${v > 0 ? '+' : ''}${v}%`,
+          },
+        },
+      };
+      if (showRightAxis) {
+        scales.yRight = {
+          position: 'right',
+          min: -100,
+          max: 100,
+          grid: { drawOnChartArea: false },
+          ticks: { font: { size: 10.5 }, color: '#6d28d9' },
+          title: { display: true, text: 'L1 Fund & L3 Heat (-100..+100)', font: { size: 10.5, weight: 'bold' }, color: '#6d28d9' },
+        };
+      }
+
+      btStockChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'nearest', intersect: false, axis: 'x' },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                boxWidth: 10,
+                font: { size: 11 },
+                usePointStyle: true,
+                filter: (item) => !String(item.text || '').startsWith('_neg_'),
+              },
+            },
+            tooltip: {
+              filter: (item) => !String(item.dataset.label || '').startsWith('_neg_'),
+              callbacks: {
+                label: (ctx) => {
+                  const raw = ctx.raw || {};
+                  if (raw.meta && ctx.dataset.showLine === false) return raw.meta;
+                  const val = raw.rawVal !== undefined ? raw.rawVal : ctx.parsed?.y;
+                  if (ctx.dataset.yAxisID === 'yRight') {
+                    return `${ctx.dataset.label}: ${val >= 0 ? '+' : ''}${val}/100`;
+                  }
+                  const extra = raw.close ? ` ($${raw.close})` : raw.meta ? ` (${raw.meta})` : '';
+                  return `${ctx.dataset.label}: ${val > 0 ? '+' : ''}${val}%${extra}`;
+                },
+              },
+            },
+          },
+          scales,
+        },
+      });
+    }
+
+    const UI_STATE_KEY = 'stock_analysis_ui_state_v1';
+    let uiHydrating = false;
+
+    function saveUiState() {
+      if (uiHydrating) return;
+      try {
+        const payload = {
+          activeView: state.activeView,
+          scorecard: { ...state.scorecard },
+          tuning: { ...state.tuning },
+          signalScale: state.signalScale,
+          layout: state.layout,
+          periodMonths: state.periodMonths,
+          anchorDate: document.getElementById('anchorDateInput')?.value || '',
+          benchmark: document.getElementById('benchmarkSelect')?.value || '',
+          activeTicker: state.market?.ticker || state.savedTicker || document.getElementById('tickerInput')?.value?.trim() || '',
+        };
+        localStorage.setItem(UI_STATE_KEY, JSON.stringify(payload));
+      } catch {}
+    }
+
+    function restoreUiState() {
+      try {
+        const raw = localStorage.getItem(UI_STATE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== 'object') return;
+        uiHydrating = true;
+        if (['portfolio', 'stock', 'backtest'].includes(saved.activeView)) state.activeView = saved.activeView;
+        if (saved.scorecard && typeof saved.scorecard === 'object') {
+          if (['both', 'buy', 'sell'].includes(saved.scorecard.side)) state.scorecard.side = saved.scorecard.side;
+          if ([30, 60, 90, 'sim', 'trim'].includes(saved.scorecard.horizon)) state.scorecard.horizon = saved.scorecard.horizon;
+          if ([30, 60, 90].includes(saved.scorecard.lastCheckHorizon)) state.scorecard.lastCheckHorizon = saved.scorecard.lastCheckHorizon;
+          if (['price', 'layers', 'stack'].includes(saved.scorecard.chartMode)) state.scorecard.chartMode = saved.scorecard.chartMode;
+          if (['portfolio', 'stock'].includes(saved.scorecard.scope)) state.scorecard.scope = saved.scorecard.scope;
+        }
+        if (saved.tuning && typeof saved.tuning === 'object') {
+          state.tuning = { ...state.tuning, ...saved.tuning, factors: mergeFactors(saved.tuning.factors) };
+          if (!['bottom', 'top'].includes(state.tuning.recipeSide)) state.tuning.recipeSide = 'bottom';
+          if (typeof state.tuning.recipeOpen !== 'boolean') state.tuning.recipeOpen = true;
+          syncLegacyFlagsFromFactors();
+        }
+        if (['absolute', 'rebased'].includes(saved.signalScale)) state.signalScale = saved.signalScale;
+        if (['unified', 'split'].includes(saved.layout)) state.layout = saved.layout;
+        if ([3, 6, 12].includes(Number(saved.periodMonths)) && !urlParams.get('period')) {
+          state.periodMonths = Number(saved.periodMonths);
+        }
+        if (saved.anchorDate && !urlParams.get('date')) {
+          const inp = document.getElementById('anchorDateInput');
+          if (inp) inp.value = saved.anchorDate;
+        }
+        if (typeof saved.benchmark === 'string') {
+          const sel = document.getElementById('benchmarkSelect');
+          if (sel) sel.value = saved.benchmark;
+        }
+        if (saved.activeTicker && !urlParams.get('ticker')) {
+          state.savedTicker = saved.activeTicker;
+          const tInp = document.getElementById('tickerInput');
+          if (tInp) tInp.value = saved.activeTicker;
+        }
+        document.getElementById('scaleAbsolute')?.classList.toggle('active', state.signalScale === 'absolute');
+        document.getElementById('scaleRebased')?.classList.toggle('active', state.signalScale === 'rebased');
+        document.getElementById('modeUnified')?.classList.toggle('active', state.layout === 'unified');
+        document.getElementById('modeSplit')?.classList.toggle('active', state.layout === 'split');
+        const uWrap = document.getElementById('unifiedWrap');
+        const sWrap = document.getElementById('splitWrap');
+        if (uWrap && sWrap) {
+          uWrap.style.display = state.layout === 'split' ? 'none' : 'block';
+          sWrap.classList.toggle('visible', state.layout === 'split');
+        }
+        if (typeof syncHeaderAddinButtons === 'function') syncHeaderAddinButtons();
+      } catch {} finally {
+        uiHydrating = false;
+      }
+    }
+
+    function buildSignalRecipeHtml({ showBacktestLink = false, impactHtml = '' } = {}) {
+      const t = state.tuning;
+      const f = t.factors || defaultFactors();
+      const side = t.recipeSide === 'top' ? 'top' : 'bottom';
+      const isOpen = t.recipeOpen !== false;
+      const sf = f[side];
+
+      const defs = side === 'bottom' ? [
+        { key: 'oversold', title: 'Oversold Price', color: '#2563eb', layer: 'Layer 2 · Price', rules: [
+          { pre: '50DMA ≤', field: 'extMa50', suf: '%' },
+          { pre: 'or DD ≤', field: 'drawdown', suf: '%' },
+        ] },
+        { key: 'apathy', title: 'Media Apathy / Echo', color: '#f59e0b', layer: 'Layer 3 · Agent 2 Media', rules: [
+          { pre: 'Vol ≤', field: 'vol', suf: '' },
+          { pre: 'or Qual ≤', field: 'qual', suf: '' },
+        ] },
+        { key: 'turn', title: 'Contrarian Media Turn', color: '#0ea5e9', layer: 'Layer 3 · Agent 1 Dir', rules: [
+          { pre: 'ΔDir ≥', field: 'deltaDir', suf: '' },
+          { pre: '& Dir ≤', field: 'dirMax', suf: '' },
+        ] },
+        { key: 'fundStrong', title: 'Fundamentals Strong', color: '#7c3aed', layer: 'Layer 1 · Agent 3 XBRL', rules: [
+          { pre: 'Fund ≥', field: 'fund', suf: '' },
+          { pre: '& ΔFund ≥', field: 'deltaFund', suf: '' },
+        ] },
+        { key: 'spread', title: 'Fund > Narrative Spread', color: '#10b981', layer: 'Layer 1 vs 3 · Divergence', rules: [
+          { pre: 'Dir − Fund ≤', field: 'spread', suf: 'pts' },
+        ] },
+        { key: 'retail', title: '★ Retail Capitulation', color: '#db2777', layer: 'Additive bonus (0 = OFF)', retail: true, rules: [
+          { pre: 'Retail ≤', field: 'retail', suf: '' },
+          { pre: 'or Buzz ≤', field: 'buzz', suf: '' },
+        ] },
+      ] : [
+        { key: 'parabolic', title: 'Parabolic Price', color: '#dc2626', layer: 'Layer 2 · Price (above 50DMA)', rules: [
+          { pre: '50DMA ≥', field: 'extMa50', suf: '%' },
+        ] },
+        { key: 'valStretch', title: 'Valuation Stretch (RoC)', color: '#7c3aed', layer: 'Layer 1B · P/S & P/E 6M RoC', rules: [
+          { pre: '6M RoC ≥', field: 'roc6m', suf: '%' },
+          { pre: '& 2Y Pct ≥', field: 'psPct', suf: '%' },
+        ] },
+        { key: 'pegStretch', title: 'PEG Stretch & Direction', color: '#be185d', layer: 'Layer 1B · PEG / Broken PEG', rules: [
+          { pre: 'PEG ≥', field: 'pegMin', suf: '' },
+          { pre: 'or RoC ≥', field: 'pegRoc', suf: '%' },
+        ] },
+        { key: 'fundWeak', title: 'Fund / EPS Deceleration', color: '#0ea5e9', layer: 'Layer 1 · Agent 3 XBRL', rules: [
+          { pre: 'ΔFund ≤', field: 'deltaFund', suf: '' },
+          { pre: 'or EPSg Δ ≤', field: 'epsDecel', suf: 'pp' },
+        ] },
+        { key: 'mediaExhaust', title: 'Media Exhaustion', color: '#f59e0b', layer: 'Layer 3 · Reduced Media (15%)', rules: [
+          { pre: 'Vol ≥', field: 'vol', suf: '' },
+          { pre: 'or Qual ≤', field: 'qual', suf: '' },
+        ] },
+        { key: 'retail', title: '★ Retail FOMO Booster', color: '#db2777', layer: 'Additive bonus (0 = OFF)', retail: true, rules: [
+          { pre: 'Retail ≥', field: 'retail', suf: '' },
+          { pre: '& Buzz ≥', field: 'buzz', suf: '' },
+        ] },
+      ];
+
+      const coreDefs = defs.filter((d) => !d.retail);
+      const coreSum = coreDefs.reduce((s, d) => s + (Number(sf[d.key]?.weight) || 0), 0);
+      const barSegs = coreSum > 0
+        ? coreDefs.map((d) => {
+            const w = Number(sf[d.key]?.weight) || 0;
+            const pct = (w / coreSum) * 100;
+            return pct > 0 ? `<div style="width:${pct.toFixed(2)}%;background:${d.color};" title="${esc(d.title)}: ${w} pts (${Math.round(pct)}%)"></div>` : '';
+          }).join('')
+        : `<div style="width:100%;background:#e2e8f0;"></div>`;
+
+      const cardsHtml = defs.map((d) => {
+        const cur = sf[d.key] || {};
+        const w = Number(cur.weight) || 0;
+        const req = Boolean(cur.required);
+        const isOff = w === 0 && !req;
+        const ruleInputs = d.rules.map((r) => `
+          <span>${esc(r.pre)}</span>
+          <input type="number" step="${r.field === 'volZ' || r.field === 'pegMin' ? '0.1' : '1'}" class="fcard-num" data-rf-side="${side}" data-rf-key="${d.key}" data-rf-field="${r.field}" value="${esc(cur[r.field])}" />
+          ${r.suf ? `<span>${esc(r.suf)}</span>` : ''}
+        `).join(' ');
+        return `
+          <div class="fcard ${d.retail ? 'retail-card' : ''} ${isOff ? 'off' : ''}">
+            <div class="fcard-top">
+              <div class="fcard-title" style="${d.retail ? 'color:#9d174d;' : ''}">
+                <span class="fcard-dot" style="background:${d.color};"></span>${esc(d.title)}
+              </div>
+              <div class="fcard-step tabular" style="${d.retail ? 'border-color:#f9a8d4;' : ''}">
+                <button type="button" data-rf-step="-5" data-rf-side="${side}" data-rf-key="${d.key}" title="Decrease weight by 5 pts">−</button>
+                <span style="${d.retail ? 'color:#9d174d;' : ''}">${d.retail && w > 0 ? `+${w}` : w} pts</span>
+                <button type="button" data-rf-step="5" data-rf-side="${side}" data-rf-key="${d.key}" title="Increase weight by 5 pts">+</button>
+              </div>
+            </div>
+            <div class="fcard-rule tabular">${ruleInputs}</div>
+            <div class="fcard-foot">
+              <span style="${d.retail ? 'color:#9d174d;' : ''}">${esc(d.layer)}</span>
+              <label class="fcard-req" title="Mandatory gate: signal cannot fire unless this condition is true">
+                <input type="checkbox" data-rf-req="1" data-rf-side="${side}" data-rf-key="${d.key}" ${req ? 'checked' : ''} /> Required
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const activeThresh = side === 'bottom' ? t.bottomThreshold : t.topThreshold;
+      const coreNote = coreSum === 100
+        ? `Core: 100 pts`
+        : coreSum === 0
+          ? `Core: 0 pts (OFF)`
+          : `Core: ${coreSum} pts → auto-scaled to 100`;
+
+      return `
+        <div class="recipe-box" data-recipe-root="1">
+          <div class="recipe-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-subtle" data-rf-toggle-open="1" style="height:26px;padding:0 9px;font-size:11.5px;font-weight:700;">
+                ⚙ Signal Recipe ${isOpen ? '▴' : '▾'}
+              </button>
+              <div class="sc-switch" role="group" aria-label="Factor recipe side">
+                <button type="button" data-rf-side-tab="bottom" class="${side === 'bottom' ? 'active' : ''}">▲ Bottom Setup</button>
+                <button type="button" data-rf-side-tab="top" class="${side === 'top' ? 'active' : ''}">▼ Top Risk</button>
+              </div>
+              <span class="tabular" style="font-size:11.5px;color:var(--ink-secondary);">
+                Fire ${side === 'bottom' ? '▲ Buy' : '▼ Sell'} ≥ <strong>${activeThresh}/100</strong> · <span style="color:var(--ink-muted);">${coreNote}</span>
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${isOpen ? `<button type="button" class="btn-subtle" data-rf-autoscale="1" style="height:26px;padding:0 9px;font-size:11.5px;" title="Proportionally normalize the 5 core factor weights to sum to 100">Auto-Scale 100</button>` : ''}
+              <button type="button" class="btn-subtle" data-rf-reset="1" style="height:26px;padding:0 9px;font-size:11.5px;">Reset Defaults</button>
+              ${showBacktestLink ? `<button type="button" id="pfOpenBacktestBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;">Full Backtest &amp; Auto-Tuner →</button>` : ''}
+            </div>
+          </div>
+          ${isOpen ? `
+            <div class="recipe-bar">${barSegs}</div>
+            <div class="recipe-grid">${cardsHtml}</div>
+          ` : ''}
+          ${impactHtml}
+          <div class="tune-grid" style="margin:${isOpen ? '4px' : '10px'} 0 0;align-items:center;">
+            <div class="tune-slider-row tabular">
+              <span>▼ Top Risk Threshold: <strong data-rf-lbl-top="1">${t.topThreshold}</strong> / 100</span>
+              <input type="range" data-rf-sl-top="1" min="50" max="85" step="5" value="${t.topThreshold}" />
+            </div>
+            <div class="tune-slider-row tabular">
+              <span>▲ Bottom Setup Threshold: <strong data-rf-lbl-bot="1">${t.bottomThreshold}</strong> / 100</span>
+              <input type="range" data-rf-sl-bot="1" min="50" max="85" step="5" value="${t.bottomThreshold}" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindSignalRecipeEvents(rootEl) {
+      if (!rootEl) return;
+      const applyRecipeChange = () => {
+        syncLegacyFlagsFromFactors();
+        recomputeInflections();
+        renderCharts();
+        renderDivergencePanel();
+        renderBacktestPanel();
+        renderPortfolioPanel();
+        saveUiState();
+      };
+      rootEl.querySelectorAll('[data-rf-toggle-open]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.tuning.recipeOpen = state.tuning.recipeOpen === false;
+          renderBacktestPanel();
+          renderPortfolioPanel();
+          saveUiState();
+        });
+      });
+      rootEl.querySelectorAll('[data-rf-side-tab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.tuning.recipeSide = b.dataset.rfSideTab;
+          renderBacktestPanel();
+          renderPortfolioPanel();
+          saveUiState();
+        });
+      });
+      rootEl.querySelectorAll('[data-rf-step]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const delta = Number(b.dataset.rfStep);
+          const side = b.dataset.rfSide;
+          const key = b.dataset.rfKey;
+          const f = state.tuning.factors || defaultFactors();
+          const cur = Number(f[side]?.[key]?.weight) || 0;
+          const maxW = key === 'retail' ? 35 : 100;
+          f[side][key].weight = Math.max(0, Math.min(maxW, cur + delta));
+          state.tuning.factors = f;
+          applyRecipeChange();
+        });
+      });
+      rootEl.querySelectorAll('[data-rf-field]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const v = Number(inp.value);
+          if (!Number.isFinite(v)) return;
+          const f = state.tuning.factors || defaultFactors();
+          f[inp.dataset.rfSide][inp.dataset.rfKey][inp.dataset.rfField] = v;
+          state.tuning.factors = f;
+          applyRecipeChange();
+        });
+      });
+      rootEl.querySelectorAll('[data-rf-req]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const f = state.tuning.factors || defaultFactors();
+          f[chk.dataset.rfSide][chk.dataset.rfKey].required = chk.checked;
+          state.tuning.factors = f;
+          applyRecipeChange();
+        });
+      });
+      rootEl.querySelectorAll('[data-rf-autoscale]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const f = state.tuning.factors || defaultFactors();
+          const side = state.tuning.recipeSide === 'top' ? 'top' : 'bottom';
+          const keys = Object.keys(f[side]).filter((k) => k !== 'retail');
+          const sum = keys.reduce((s, k) => s + (Number(f[side][k].weight) || 0), 0);
+          if (sum <= 0) return;
+          let running = 0;
+          const nonZero = keys.filter((k) => (Number(f[side][k].weight) || 0) > 0);
+          nonZero.forEach((k, idx) => {
+            if (idx === nonZero.length - 1) {
+              f[side][k].weight = Math.max(0, 100 - running);
+            } else {
+              const scaled = Math.round(((Number(f[side][k].weight) || 0) / sum) * 100);
+              f[side][k].weight = scaled;
+              running += scaled;
+            }
+          });
+          state.tuning.factors = f;
+          applyRecipeChange();
+        });
+      });
+      rootEl.querySelectorAll('[data-rf-reset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.tuning.topThreshold = 60;
+          state.tuning.bottomThreshold = 60;
+          state.tuning.factors = defaultFactors();
+          applyRecipeChange();
+        });
+      });
+      rootEl.querySelectorAll('[data-rf-sl-top]').forEach((sl) => {
+        sl.addEventListener('input', () => {
+          const lbl = rootEl.querySelector('[data-rf-lbl-top]');
+          if (lbl) lbl.textContent = sl.value;
+        });
+        sl.addEventListener('change', () => {
+          state.tuning.topThreshold = Number(sl.value);
+          applyRecipeChange();
+        });
+      });
+      rootEl.querySelectorAll('[data-rf-sl-bot]').forEach((sl) => {
+        sl.addEventListener('input', () => {
+          const lbl = rootEl.querySelector('[data-rf-lbl-bot]');
+          if (lbl) lbl.textContent = sl.value;
+        });
+        sl.addEventListener('change', () => {
+          state.tuning.bottomThreshold = Number(sl.value);
+          applyRecipeChange();
+        });
+      });
+    }
+
     function renderBacktestPanel() {
+      saveUiState();
+      syncPeriodRescanSlot();
       const inf = state.inflections;
       const sc = state.scorecard;
       const isSim = sc.horizon === 'sim';
-      const h = isSim ? 60 : Number(sc.horizon || 60);
+      const isTrim = sc.horizon === 'trim';
+      const h = (isSim || isTrim) ? 60 : Number(sc.horizon || 60);
       const retKey = h === 30 ? 'fwd30dPct' : h === 90 ? 'fwd90dPct' : 'fwd60dPct';
       const benchKey = h === 30 ? 'bench30dPct' : h === 90 ? 'bench90dPct' : 'bench60dPct';
       const alphaKey = h === 30 ? 'alpha30dPct' : h === 90 ? 'alpha90dPct' : 'alpha60dPct';
@@ -2774,6 +4213,16 @@
         topSignals: topList,
         bottomSignals: botList,
         side: sc.side,
+      }) : null;
+      const trimSim = isTrim ? simulateLongCashTrimClient({
+        stockSeries: state.market?.stockSeries || [],
+        benchmarkSeries: state.market?.benchmarkSeries || [],
+        fundSeries: state.fund?.series || [],
+        bucketTimeline: inf?.bucketTimeline || [],
+        deteriorationEvents: state.fund?.summary?.deteriorationEvents || [],
+        valuationSeries: state.fund?.valuationSeries || [],
+        useGarpExitGuard: state.garpBacktest?.garpExitGuard !== false,
+        topThreshold: state.tuning.topThreshold,
       }) : null;
       const filteredSigs = (
         sc.side === 'buy' ? botList
@@ -2918,11 +4367,7 @@
       const pfRows = computePortfolioRows();
       const pfValid = pfRows.filter((r) => !r.error);
       const pfScannedCount = pfValid.length;
-      const scope = sc.scope === 'stock' && !state.market && pfScannedCount > 0
-        ? 'portfolio'
-        : sc.scope === 'portfolio' && pfScannedCount === 0 && state.market
-          ? 'stock'
-          : sc.scope;
+      const scope = sc.scope || (pfScannedCount > 0 ? 'portfolio' : 'stock');
       sc.scope = scope;
 
       const avgNum = (arr) => (arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : null);
@@ -2934,47 +4379,20 @@
       const pfAvgHorizonBh = avgNum(pfValid.map((r) => r.horizonBuyHold).filter((v) => v !== null && v !== undefined));
       const pfAvgEdge = avgNum(pfValid.map((r) => r.edgePct).filter((v) => v !== null));
       const pfAvgBench = avgNum(pfValid.map((r) => r.benchRet).filter((v) => v !== null));
+      const pfAvgMaxDd = avgNum(pfValid.map((r) => r.maxDrawdownPct).filter((v) => v !== null && v !== undefined));
+      const pfAvgBhMaxDd = avgNum(pfValid.map((r) => r.bhMaxDrawdownPct).filter((v) => v !== null && v !== undefined));
+      const pfAvgTimeInv = avgNum(pfValid.map((r) => r.timeInvestedPct).filter((v) => v !== null && v !== undefined));
+      const pfTotalTrims = pfValid.reduce((s, r) => s + (r.trimCount || 0), 0);
+      const pfTotalExits = pfValid.reduce((s, r) => s + (r.exitCount || 0), 0);
 
-      const calibrationHtml = `
-        <div class="tune-box">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <strong style="font-size:13px;">Shared Signal Calibration (Applies to Both Portfolio &amp; Single Stock — Zero API Calls)</strong>
-            <button type="button" id="resetTuneBtn" class="btn-subtle">Reset Defaults (60/60)</button>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button type="button" id="toggleRetailBoostBtn" class="btn-toggle ${t.useRetail ? 'active' : ''}">
-              ${t.useRetail ? '✓ ★ Retail Booster (+15): ON' : '○ ★ Retail Booster (+15): OFF'}
-            </button>
-            <button type="button" id="toggleParabGateBtn" class="btn-toggle ${t.requireParabolicGate ? 'active-top' : ''}">
-              ${t.requireParabolicGate ? '✓ ▼ Parabolic Top Gate: ON' : '○ ▼ Parabolic Top Gate: OFF'}
-            </button>
-            <button type="button" id="toggleOversoldGateBtn" class="btn-toggle ${t.requireOversoldGate ? 'active-bot' : ''}">
-              ${t.requireOversoldGate ? '✓ ▲ Oversold Bottom Gate: ON' : '○ ▲ Oversold Bottom Gate: OFF'}
-            </button>
-          </div>
-          ${scope === 'stock' && inf ? `
-            <div class="tabular" style="font-size:11px;color:var(--ink-secondary);margin-top:8px;">
-              Impact on <strong>${esc(state.market?.ticker || 'stock')}</strong>:
-              Retail FOMO/Capitulation triggered on <strong>${inf.summary.retailBoostedBuckets ?? 0}/${inf.summary.totalBuckets ?? 0}</strong> buckets ·
-              Parabolic Gate filtered <strong>${inf.summary.parabolicSuppressed ?? 0}</strong> Sell buckets ·
-              Oversold Gate filtered <strong>${inf.summary.oversoldSuppressed ?? 0}</strong> Buy buckets
-            </div>
-          ` : ''}
-          <div class="tune-grid">
-            <div class="tune-slider-row tabular">
-              <span>▼ Top Risk Threshold: <strong id="lblTopThresh">${t.topThreshold}</strong> / 100</span>
-              <input type="range" id="slTopThresh" min="50" max="85" step="5" value="${t.topThreshold}" />
-            </div>
-            <div class="tune-slider-row tabular">
-              <span>▲ Bottom Setup Threshold: <strong id="lblBotThresh">${t.bottomThreshold}</strong> / 100</span>
-              <input type="range" id="slBotThresh" min="50" max="85" step="5" value="${t.bottomThreshold}" />
-            </div>
-          </div>
-          <div class="tune-checks">
-            <label><input type="checkbox" id="chkTurnGate" ${t.requireCredibleTurnGate ? 'checked' : ''} /> Require Credible Media Turn (Bottoms)</label>
-          </div>
+      const impactHtml = scope === 'stock' && inf ? `
+        <div class="tabular" style="font-size:11px;color:var(--ink-secondary);margin:4px 0 6px;">
+          Impact on <strong>${esc(state.market?.ticker || 'stock')}</strong>:
+          Retail fired on <strong>${inf.summary.retailBoostedBuckets ?? 0}/${inf.summary.totalBuckets ?? 0}</strong> buckets ·
+          Required gates filtered <strong>${inf.summary.parabolicSuppressed ?? 0}</strong> Sell / <strong>${inf.summary.oversoldSuppressed ?? 0}</strong> Buy buckets
         </div>
-      `;
+      ` : '';
+      const calibrationHtml = `<div class="tune-box">${buildSignalRecipeHtml({ showBacktestLink: false, impactHtml })}</div>`;
 
       const pfBtTable = pfRows.length ? `
         <div class="table-scroll">
@@ -2983,9 +4401,8 @@
               <tr>
                 <th>Stock</th>
                 <th class="num">Buy &amp; Hold</th>
-                <th class="num">Pins (▼/▲)</th>
-                <th class="num">Eval / Wins</th>
-                <th class="num active-col">${isSim ? 'Trade Sim %' : `+${h}D Signal %`}</th>
+                ${isTrim ? `<th class="num">Time In Mkt</th><th class="num">Max DD (vs B&amp;H)</th>` : `<th class="num">Pins (▼/▲)</th><th class="num">Eval / Wins</th>`}
+                <th class="num active-col">${isTrim ? '3-Layer Trim %' : isSim ? 'Trade Sim %' : `+${h}D Signal %`}</th>
                 <th class="num">Edge vs. Index</th>
                 <th>Chart</th>
               </tr>
@@ -2996,8 +4413,9 @@
                 : `<tr>
                     <td><strong>${esc(r.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted)">${esc(r.companyName).slice(0, 22)}</span></td>
                     <td class="num">${fmtSigned(r.buyHold, '%')}</td>
-                    <td class="num">${r.topCount} ▼ / ${r.botCount} ▲</td>
-                    <td class="num">${r.wins}/${r.evalCount}</td>
+                    ${isTrim
+                      ? `<td class="num">${r.timeInvestedPct ?? 100}% <span style="font-size:11px;color:var(--ink-muted)">(${r.trimCount || 0}T/${r.exitCount || 0}X)</span></td><td class="num">${r.maxDrawdownPct !== undefined ? fmtSigned(r.maxDrawdownPct, '%') : '—'} <span style="font-size:11px;color:var(--ink-muted)">(${r.bhMaxDrawdownPct !== undefined ? fmtSigned(r.bhMaxDrawdownPct, '%') : '—'})</span></td>`
+                      : `<td class="num">${r.topCount} ▼ / ${r.botCount} ▲</td><td class="num">${r.wins}/${r.evalCount}</td>`}
                     <td class="num active-col">${r.perfPct !== null ? fmtSigned(r.perfPct, '%') : '—'}</td>
                     <td class="num">${r.edgePct !== null ? fmtSigned(r.edgePct, '%') : '—'}</td>
                     <td><button type="button" class="btn-subtle" data-bt-inspect="${esc(r.ticker)}">Inspect</button></td>
@@ -3007,37 +4425,65 @@
         </div>
       ` : `<div class="summary-callout">No scanned portfolio stocks yet. Go to <strong>Portfolio Radar</strong> and click <strong>▶ Run Portfolio Scan</strong>, or switch Scope to <strong>Single Stock</strong>.</div>`;
 
+      const isCheck = !isSim && !isTrim;
+      const scannedTickers = state.portfolio.tickers.filter((tk) => state.portfolio.records?.[tk] && !state.portfolio.records[tk].error && state.portfolio.records[tk].market);
+      const activeTicker = state.market?.ticker || '';
+      const stockPickerHtml = scope === 'stock' ? `
+        <div class="sc-group" style="gap:4px;">
+          ${scannedTickers.length ? `
+            <select id="btStockSelect" aria-label="Select scanned portfolio stock" style="height:26px;padding:0 6px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);font-size:11.5px;font-weight:700;color:var(--ink);">
+              ${!scannedTickers.includes(activeTicker) && activeTicker ? `<option value="${esc(activeTicker)}" selected>${esc(activeTicker)}</option>` : ''}
+              ${scannedTickers.map((tk) => `<option value="${esc(tk)}" ${tk === activeTicker ? 'selected' : ''}>${esc(tk)}</option>`).join('')}
+            </select>
+          ` : ''}
+          <input id="btStockInput" type="text" placeholder="Any ticker..." value="" style="height:26px;width:96px;padding:0 7px;border:1px solid var(--border-strong);border-radius:7px;font-size:11.5px;background:var(--surface);" />
+          <button type="button" id="btStockGoBtn" class="btn-subtle" style="height:26px;padding:0 8px;font-size:11.5px;">Load</button>
+        </div>
+      ` : '';
+
       document.getElementById('panelBtContent').innerHTML = `
         <div class="scorecard-bar">
-          <div>
-            <strong style="font-size:13px;">${scope === 'portfolio' ? `Portfolio Backtest &amp; Scorecard — ${esc(state.portfolio.title)}` : 'Single-Stock Performance Scorecard'}</strong>
-            <div class="tabular" style="font-size:12px;color:var(--ink-secondary)">${esc(scope === 'portfolio' ? `${pfScannedCount} of ${state.portfolio.tickers.length} stocks scanned` : periodContext)}</div>
+          <div class="scorecard-top">
+            <strong style="font-size:13px;">${scope === 'portfolio' ? `Portfolio Backtest &amp; Scorecard — ${esc(state.portfolio.title)}` : `Single-Stock Scorecard${activeTicker ? ` — ${esc(activeTicker)}` : ''}`}</strong>
+            <span class="tabular" style="font-size:12px;color:var(--ink-secondary)">${esc(scope === 'portfolio' ? `${pfScannedCount} of ${state.portfolio.tickers.length} stocks scanned` : periodContext)}</span>
           </div>
           <div class="scorecard-controls">
             <div class="sc-group">
               <span class="sc-label">Scope:</span>
               <div class="sc-switch" role="group" aria-label="Backtest scope">
                 <button type="button" data-sc-scope="portfolio" class="${scope === 'portfolio' ? 'active' : ''}">Portfolio (${pfScannedCount})</button>
-                <button type="button" data-sc-scope="stock" class="${scope === 'stock' ? 'active' : ''}">Single Stock${state.market?.ticker ? ` (${esc(state.market.ticker)})` : ''}</button>
+                <button type="button" data-sc-scope="stock" class="${scope === 'stock' ? 'active' : ''}">Single Stock</button>
               </div>
             </div>
-            <div class="sc-group">
-              <span class="sc-label">Signals:</span>
-              <div class="sc-switch" role="group" aria-label="Signal side filter">
-                <button type="button" data-sc-side="both" class="${sc.side === 'both' ? 'active' : ''}">Buy + Sell</button>
-                <button type="button" data-sc-side="buy" class="${sc.side === 'buy' ? 'active' : ''}">Only Buy</button>
-                <button type="button" data-sc-side="sell" class="${sc.side === 'sell' ? 'active' : ''}">Only Sell</button>
-              </div>
-            </div>
+            ${stockPickerHtml}
             <div class="sc-group">
               <span class="sc-label">Mode:</span>
-              <div class="sc-switch" role="group" aria-label="Forward performance window">
-                <button type="button" data-sc-horizon="30" class="${sc.horizon === 30 ? 'active' : ''}">30D</button>
-                <button type="button" data-sc-horizon="60" class="${sc.horizon === 60 ? 'active' : ''}">60D</button>
-                <button type="button" data-sc-horizon="90" class="${sc.horizon === 90 ? 'active' : ''}">90D</button>
-                <button type="button" data-sc-horizon="sim" class="${isSim ? 'active' : ''}">Trade Sim</button>
+              <div class="sc-switch" role="group" aria-label="Backtest evaluation mode">
+                <button type="button" data-sc-horizon="${sc.lastCheckHorizon || 60}" class="${isCheck ? 'active' : ''}" title="Signal quality diagnostic: measure forward returns +30D, +60D, or +90D after each Buy/Sell signal">Signal Quality</button>
+                <button type="button" data-sc-horizon="sim" class="${isSim ? 'active' : ''}" title="Simulate signal-to-signal trades over the full Analysis Period">Trade Sim</button>
+                <button type="button" data-sc-horizon="trim" class="${isTrim ? 'active' : ''}" title="3-Layer Long + Cash/Trim: hold 100% until fundamentals deteriorate; trim 50% on parabolic Layer 2/3 cracks">3-Layer Trim</button>
               </div>
             </div>
+            ${isCheck ? `
+              <div class="sc-group">
+                <div class="sc-switch" role="group" aria-label="Forward signal grading window">
+                  <button type="button" data-sc-horizon="30" class="${sc.horizon === 30 ? 'active' : ''}">+30D</button>
+                  <button type="button" data-sc-horizon="60" class="${sc.horizon === 60 ? 'active' : ''}">+60D</button>
+                  <button type="button" data-sc-horizon="90" class="${sc.horizon === 90 ? 'active' : ''}">+90D</button>
+                </div>
+              </div>
+            ` : ''}
+            ${isTrim ? `
+              <span class="badge badge-pos" style="font-size:11px;">Long + Cash/Trim</span>
+            ` : `
+              <div class="sc-group">
+                <div class="sc-switch" role="group" aria-label="Signal side filter">
+                  <button type="button" data-sc-side="both" class="${sc.side === 'both' ? 'active' : ''}">Buy + Sell</button>
+                  <button type="button" data-sc-side="buy" class="${sc.side === 'buy' ? 'active' : ''}">Only Buy</button>
+                  <button type="button" data-sc-side="sell" class="${sc.side === 'sell' ? 'active' : ''}">Only Sell</button>
+                </div>
+              </div>
+            `}
           </div>
         </div>
 
@@ -3048,15 +4494,18 @@
               <div class="bt-kpi-val">${pfScannedCount} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">/ ${state.portfolio.tickers.length}</span></div>
             </div>
             <div class="bt-kpi">
-              <div class="bt-kpi-label">${isSim ? 'Portfolio Trade Win Rate' : `+${h}D Portfolio Hit Rate`}</div>
-              <div class="bt-kpi-val">${esc(pfWinRateStr)}</div>
+              <div class="bt-kpi-label">${isTrim ? 'Avg Max Drawdown (Risk)' : isSim ? 'Portfolio Trade Win Rate' : `+${h}D Portfolio Hit Rate`}</div>
+              <div class="bt-kpi-val">${isTrim ? (pfAvgMaxDd !== null ? fmtSigned(pfAvgMaxDd, '%') : '—') : esc(pfWinRateStr)}</div>
+              ${isTrim ? `<div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${pfAvgBhMaxDd !== null ? `B&amp;H Max DD: ${fmtSigned(pfAvgBhMaxDd, '%')} · Time In Mkt: ${Math.round(pfAvgTimeInv ?? 100)}% (${pfTotalTrims}T/${pfTotalExits}X)` : 'Scan portfolio to compute'}</div>` : ''}
             </div>
             <div class="bt-kpi">
-              <div class="bt-kpi-label">${isSim ? 'Avg Strategy Return' : `Avg +${h}D Signal Return`}</div>
+              <div class="bt-kpi-label">${isTrim ? 'Avg 3-Layer Return' : isSim ? 'Avg Strategy Return' : `Avg +${h}D Signal Return`}</div>
               <div class="bt-kpi-val">${pfAvgPerf !== null ? fmtSigned(pfAvgPerf, '%') : '—'}</div>
-              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${isSim
-                ? (pfAvgBh !== null ? `Equal-wt Full-Period Buy & Hold: ${fmtSigned(pfAvgBh, '%')}` : 'Scan portfolio to compute')
-                : (pfAvgHorizonBh !== null ? `Equal-wt +${h}D Buy & Hold: ${fmtSigned(pfAvgHorizonBh, '%')}` : (pfAvgBh !== null ? `Full-Period Buy & Hold: ${fmtSigned(pfAvgBh, '%')}` : 'Scan portfolio to compute'))}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${isTrim
+                ? (pfAvgBh !== null ? `Equal-wt Buy &amp; Hold: ${fmtSigned(pfAvgBh, '%')} (100% invested)` : 'Scan portfolio to compute')
+                : isSim
+                  ? (pfAvgBh !== null ? `Equal-wt Full-Period Buy & Hold: ${fmtSigned(pfAvgBh, '%')}` : 'Scan portfolio to compute')
+                  : (pfAvgHorizonBh !== null ? `Equal-wt +${h}D Buy & Hold: ${fmtSigned(pfAvgHorizonBh, '%')}` : (pfAvgBh !== null ? `Full-Period Buy & Hold: ${fmtSigned(pfAvgBh, '%')}` : 'Scan portfolio to compute'))}</div>
             </div>
             <div class="bt-kpi">
               <div class="bt-kpi-label">Portfolio Edge vs. Index</div>
@@ -3065,9 +4514,33 @@
             </div>
           </div>
           ${calibrationHtml}
+          ${buildAbTunerHtml(pfValid.length, isSim, h)}
           ${pfBtTable}
         ` : `
-          ${isSim && sim ? `
+          ${isTrim && trimSim ? `
+            <div class="bt-kpi-row tabular">
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">3-Layer Strategy Return</div>
+                <div class="bt-kpi-val">${fmtSigned(trimSim.totalReturnPct, '%')}</div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${trimSim.edgeVsBuyHoldPct >= 0 ? '✓' : '✕'} Buy &amp; Hold: ${fmtSigned(trimSim.buyHoldReturnPct, '%')} (${fmtSigned(trimSim.edgeVsBuyHoldPct, '%')} vs B&amp;H)</div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">Max Drawdown (Risk)</div>
+                <div class="bt-kpi-val">${fmtSigned(trimSim.maxDrawdownPct, '%')}</div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">Buy &amp; Hold Max DD: ${fmtSigned(trimSim.buyHoldMaxDrawdownPct, '%')}</div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">Time Invested / Actions</div>
+                <div class="bt-kpi-val">${trimSim.timeInvestedPct}% <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">(${trimSim.trimCount} trims · ${trimSim.exitCount} exits)</span></div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">100% Long → 50% Trim → 100% Cash on L1 break</div>
+              </div>
+              <div class="bt-kpi">
+                <div class="bt-kpi-label">Edge vs. ${esc(benchName)}</div>
+                <div class="bt-kpi-val">${fmtSigned(trimSim.edgeVsIndexPct, '%')}</div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${esc(benchName)} ${fmtSigned(trimSim.benchmarkReturnPct, '%')} over window</div>
+              </div>
+            </div>
+          ` : isSim && sim ? `
             <div class="bt-kpi-row tabular">
               <div class="bt-kpi">
                 <div class="bt-kpi-label">Round-Trip Trades (${sc.side === 'buy' ? 'Long Only' : sc.side === 'sell' ? 'Short Only' : 'Long / Short'})</div>
@@ -3110,8 +4583,53 @@
               </div>
             </div>
           `}
+          ${state.market?.stockSeries?.length ? `
+            <div style="margin:12px 0;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <div>
+                  <strong style="font-size:13px;">${esc(state.market.ticker)} Backtest Chart</strong>
+                  <span class="tabular" style="font-size:11.5px;color:var(--ink-secondary);margin-left:6px;">${esc(win?.start || '')} to ${esc(win?.end || '')} · ${sc.chartMode === 'stack' ? 'Estimated 3-Layer Attribution (Diverging Stack: Fundamental Base + Momentum + Media/Retail = Actual Price)' : sc.chartMode === 'layers' ? 'Layer 1 (Agent 3 Fundamentals) · Layer 2 (Momentum vs 50DMA %) · Layer 3 (Media/Retail Heat)' : (isTrim ? 'Stock vs. 3-Layer Strategy Equity + Trim/Exit Pins' : isSim ? 'Stock vs. Benchmark + Trade Sim Entry/Exit Pins' : 'Stock vs. Benchmark + Buy/Sell Signal Pins')}</span>
+                </div>
+                <div class="sc-switch" role="group" aria-label="Backtest chart visualization">
+                  <button type="button" data-bt-chartmode="price" class="${(sc.chartMode !== 'layers' && sc.chartMode !== 'stack') ? 'active' : ''}">Price &amp; Signals</button>
+                  <button type="button" data-bt-chartmode="layers" class="${sc.chartMode === 'layers' ? 'active' : ''}" title="Plot Agent 3 Fundamentals step-line, Momentum vs 50DMA %, and Media/Retail Heat bars">3-Layer Breakdown</button>
+                  <button type="button" data-bt-chartmode="stack" class="${sc.chartMode === 'stack' ? 'active' : ''}" title="Diverging Stacked Area estimating how Fundamental Base + Momentum + Media/Retail add up to Actual Return">3-Layer Stack</button>
+                </div>
+              </div>
+              <div style="position:relative;height:290px;width:100%;">
+                <canvas id="btStockChart"></canvas>
+              </div>
+            </div>
+          ` : ''}
           ${calibrationHtml}
-          ${isSim && sim ? (sim.trades.length ? `
+          ${isTrim && trimSim ? (trimSim.actions.length ? `
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>3-Layer Action</th>
+                    <th class="num">Price</th>
+                    <th class="num">Exposure</th>
+                    <th class="num">Equity</th>
+                    <th>Trigger Reason (Layer 1 / Layer 2 / Layer 3)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${trimSim.actions.map((a) => `
+                    <tr>
+                      <td class="tabular"><strong>${esc(a.date)}</strong></td>
+                      <td><span class="badge ${a.action.startsWith('ENTER') || a.action.startsWith('READD') ? 'badge-pos' : 'badge-neg'}">${esc(a.label)}</span></td>
+                      <td class="num">$${a.price.toFixed(2)}</td>
+                      <td class="num">${a.exposurePct}%</td>
+                      <td class="num">${fmtSigned(a.equityPct, '%')}</td>
+                      <td style="font-size:12px;color:var(--ink-secondary)">${esc(a.reason)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<div class="summary-callout">No 3-Layer actions triggered for this stock in the window.</div>') : isSim && sim ? (sim.trades.length ? `
             <div class="table-scroll">
               <table>
                 <thead>
@@ -3184,7 +4702,24 @@
 
       document.querySelectorAll('[data-sc-scope]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.scorecard.scope = btn.dataset.scScope;
+          const nextScope = btn.dataset.scScope;
+          state.scorecard.scope = nextScope;
+          if (nextScope === 'stock' && !state.market) {
+            const firstReady = state.portfolio.tickers.find((tk) => state.portfolio.records?.[tk] && !state.portfolio.records[tk].error && state.portfolio.records[tk].market);
+            if (firstReady) {
+              const rec = state.portfolio.records[firstReady];
+              state.market = rec.market;
+              state.dir = rec.dir;
+              state.qual = rec.qual;
+              state.fund = rec.fund;
+              state.retail = rec.retail;
+              document.getElementById('tickerInput').value = firstReady;
+              const stockBtn = document.getElementById('wsStockBtn');
+              if (stockBtn) stockBtn.textContent = `Stock Deep-Dive · ${firstReady}`;
+              syncAgentPillsFromState();
+              recomputeInflections();
+            }
+          }
           renderBacktestPanel();
         });
       });
@@ -3204,12 +4739,62 @@
       document.querySelectorAll('[data-sc-horizon]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const val = btn.dataset.scHorizon;
-          state.scorecard.horizon = val === 'sim' ? 'sim' : Number(val);
+          if (val === 'sim' || val === 'trim') {
+            state.scorecard.horizon = val;
+          } else {
+            state.scorecard.horizon = Number(val);
+            state.scorecard.lastCheckHorizon = Number(val);
+          }
           renderCharts();
           renderBacktestPanel();
           renderPortfolioPanel();
         });
       });
+
+      document.querySelectorAll('[data-bt-chartmode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.scorecard.chartMode = btn.dataset.btChartmode;
+          renderBacktestPanel();
+        });
+      });
+
+      const btSel = document.getElementById('btStockSelect');
+      if (btSel) {
+        btSel.addEventListener('change', () => {
+          const tk = btSel.value;
+          const rec = state.portfolio.records?.[tk];
+          if (rec && !rec.error && rec.market) {
+            state.market = rec.market;
+            state.dir = rec.dir;
+            state.qual = rec.qual;
+            state.fund = rec.fund;
+            state.retail = rec.retail;
+            document.getElementById('tickerInput').value = tk;
+            const stockBtn = document.getElementById('wsStockBtn');
+            if (stockBtn) stockBtn.textContent = `Stock Deep-Dive · ${tk}`;
+            syncAgentPillsFromState();
+            recomputeInflections();
+            renderBacktestPanel();
+          }
+        });
+      }
+      const btInp = document.getElementById('btStockInput');
+      const btGo = document.getElementById('btStockGoBtn');
+      const loadTypedStock = () => {
+        const q = (btInp?.value || '').trim();
+        if (!q) return;
+        document.getElementById('tickerInput').value = q;
+        runAllAgents();
+      };
+      if (btGo) btGo.addEventListener('click', loadTypedStock);
+      if (btInp) btInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadTypedStock(); });
+
+      if (scope === 'stock' && state.market?.stockSeries?.length) {
+        renderBacktestStockChart({ inf, sim, trimSim, isSim, isTrim, sc, filteredSigs });
+      } else if (btStockChartInstance) {
+        btStockChartInstance.destroy();
+        btStockChartInstance = null;
+      }
 
       document.querySelectorAll('[data-bt-case]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3228,45 +4813,526 @@
         suiteBtn.addEventListener('click', runBacktestSuite);
       }
 
-      const applyTuning = () => {
-        state.tuning.topThreshold = Number(document.getElementById('slTopThresh').value);
-        state.tuning.bottomThreshold = Number(document.getElementById('slBotThresh').value);
-        state.tuning.requireCredibleTurnGate = document.getElementById('chkTurnGate').checked;
-        syncAddinButtons();
-        recomputeInflections();
-        renderCharts();
-        renderDivergencePanel();
-        renderBacktestPanel();
-        renderPortfolioPanel();
-      };
-      ['slTopThresh', 'slBotThresh'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('input', applyTuning);
-      });
-      const turnEl = document.getElementById('chkTurnGate');
-      if (turnEl) turnEl.addEventListener('change', applyTuning);
-      const rtBtn = document.getElementById('toggleRetailBoostBtn');
-      if (rtBtn) rtBtn.addEventListener('click', () => toggleAddin('useRetail'));
-      const pbBtn = document.getElementById('toggleParabGateBtn');
-      if (pbBtn) pbBtn.addEventListener('click', () => toggleAddin('requireParabolicGate'));
-      const ovBtn = document.getElementById('toggleOversoldGateBtn');
-      if (ovBtn) ovBtn.addEventListener('click', () => toggleAddin('requireOversoldGate'));
-
-      const resetBtn = document.getElementById('resetTuneBtn');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-          state.tuning = { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: true, requireOversoldGate: false, requireCredibleTurnGate: false, useRetail: false };
-          syncAddinButtons();
+      bindSignalRecipeEvents(document.getElementById('panelBtContent'));
+      const abRunBtn = document.getElementById('runAbTunerBtn');
+      if (abRunBtn) {
+        abRunBtn.addEventListener('click', () => {
+          state.abTuner = runPortfolioAbTuner();
+          renderBacktestPanel();
+        });
+      }
+      const abClearBtn = document.getElementById('clearAbTunerBtn');
+      if (abClearBtn) {
+        abClearBtn.addEventListener('click', () => {
+          state.abTuner = null;
+          renderBacktestPanel();
+        });
+      }
+      document.querySelectorAll('[data-ab-apply]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.abApply);
+          const cand = AB_TUNER_CANDIDATES[idx];
+          if (!cand) return;
+          state.tuning.topThreshold = cand.cfg.topThreshold ?? 60;
+          state.tuning.bottomThreshold = cand.cfg.bottomThreshold ?? 60;
+          applyLegacyFlagsToFactors(cand.cfg);
           recomputeInflections();
           renderCharts();
           renderDivergencePanel();
           renderBacktestPanel();
+          renderPortfolioPanel();
+          saveUiState();
+          renderDivergencePanel();
+          renderBacktestPanel();
+          renderPortfolioPanel();
+        });
+      });
+
+      // Multi-Year Shared-Capital GARP 3-Layer + 60D Redeploy controls
+      document.querySelectorAll('[data-garp-yr]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.garpBacktest.horizonYears = Number(b.dataset.garpYr) || 3;
+          renderBacktestPanel();
+        });
+      });
+      const redepToggle = document.getElementById('garpRedepToggle');
+      if (redepToggle) {
+        redepToggle.addEventListener('click', () => {
+          state.garpBacktest.redeployCash60d = !state.garpBacktest.redeployCash60d;
+          renderBacktestPanel();
         });
       }
+      const garpExitToggle = document.getElementById('garpExitGuardToggle');
+      if (garpExitToggle) {
+        garpExitToggle.addEventListener('click', () => {
+          state.garpBacktest.garpExitGuard = !state.garpBacktest.garpExitGuard;
+          renderBacktestPanel();
+          renderPortfolioPanel();
+        });
+      }
+      const garpBtRunBtn = document.getElementById('runGarpBtBtn');
+      if (garpBtRunBtn) {
+        garpBtRunBtn.addEventListener('click', () => runGarpPortfolioBacktest());
+      }
+      renderGarpBacktestChart();
+    }
+
+    async function runGarp15Screener(forceRefresh = false) {
+      const gs = state.garpScreener;
+      if (gs.loading) return;
+      gs.loading = true;
+      gs.open = true;
+      gs.error = '';
+      gs.progress = forceRefresh ? 'Refreshing Top 100 Pure Tech screener...' : 'Checking live GARP-15 cache...';
+      renderPortfolioPanel();
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/screen/garp15${forceRefresh ? '?refresh=1' : ''}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        if (Array.isArray(data.top15) && data.top15.length && !data.needsChunkedScan) {
+          gs.top15 = data.top15;
+          gs.eligibleCount = data.eligibleCount || data.top15.length;
+          gs.totalCount = data.totalCount || 100;
+          gs.updatedAt = data.updatedAt || new Date().toISOString();
+          gs.progress = '';
+        } else {
+          const allScored = [];
+          const totalChunks = data.totalChunks || 5;
+          for (let c = 0; c < totalChunks; c++) {
+            gs.progress = `Screening Top 100 Pure Tech (${c * 20}/${data.totalTickers || 100})...`;
+            renderPortfolioPanel();
+            const cr = await fetch(`${ACTIVE_WORKER_URL}/api/screen/garp15?chunk=${c}`);
+            const cd = await cr.json();
+            if (Array.isArray(cd.scored)) allScored.push(...cd.scored);
+          }
+          allScored.sort((a, b) => b.score - a.score || a.peg - b.peg);
+          gs.top15 = allScored.slice(0, 15);
+          gs.eligibleCount = allScored.length;
+          gs.totalCount = data.totalTickers || 100;
+          gs.updatedAt = new Date().toISOString();
+          gs.progress = '';
+          // Persist merged snapshot to KV in background so next click is instant
+          fetch(`${ACTIVE_WORKER_URL}/api/screen/garp15/cache`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ eligibleCount: allScored.length, top15: gs.top15, allRanked: allScored.slice(0, 40) }),
+          }).catch(() => {});
+        }
+      } catch (err) {
+        gs.error = err?.message || 'Screener failed';
+        gs.progress = '';
+      } finally {
+        gs.loading = false;
+        renderPortfolioPanel();
+      }
+    }
+
+    async function runGarpPortfolioBacktest() {
+      const gb = state.garpBacktest;
+      const tickers = (state.portfolio?.tickers || []).slice(0, 15);
+      if (!tickers.length || gb.loading) return;
+      gb.loading = true;
+      gb.error = '';
+      renderBacktestPanel();
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/backtest/garp-portfolio`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tickers,
+            horizonYears: gb.horizonYears,
+            redeployCash60d: gb.redeployCash60d,
+            garpExitGuard: gb.garpExitGuard,
+            topThreshold: state.tuning?.topThreshold || 60,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        gb.result = data;
+      } catch (err) {
+        gb.error = err?.message || 'Multi-year backtest failed';
+      } finally {
+        gb.loading = false;
+        renderBacktestPanel();
+      }
+    }
+
+    function renderGarpBacktestChart() {
+      const canvas = document.getElementById('garpBtChart');
+      const r = state.garpBacktest?.result;
+      if (!canvas || !r || !Array.isArray(r.equityCurve) || !r.equityCurve.length) return;
+      if (state.garpBtChart) {
+        try { state.garpBtChart.destroy(); } catch {}
+        state.garpBtChart = null;
+      }
+      const labels = r.equityCurve.map((p) => p.date);
+      state.garpBtChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: r.redeployCash60d ? '3-Layer + 60D Redeploy (%)' : '3-Layer Idle Cash (%)',
+              data: r.equityCurve.map((p) => p.strategyPct),
+              borderColor: '#0f766e',
+              backgroundColor: 'rgba(15, 118, 110, 0.08)',
+              borderWidth: 2.5,
+              pointRadius: 0,
+              fill: true,
+              tension: 0.15,
+            },
+            {
+              label: 'Portfolio Buy & Hold (%)',
+              data: r.equityCurve.map((p) => p.buyHoldPct),
+              borderColor: '#475569',
+              borderWidth: 1.8,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              fill: false,
+              tension: 0.15,
+            },
+            {
+              label: 'XLK Tech ETF (%)',
+              data: r.equityCurve.map((p) => p.benchmarkPct),
+              borderColor: '#2563eb',
+              borderWidth: 1.5,
+              borderDash: [2, 3],
+              pointRadius: 0,
+              fill: false,
+              tension: 0.15,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 14, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y >= 0 ? '+' : ''}${ctx.parsed.y.toFixed(1)}%`,
+              },
+            },
+          },
+          scales: {
+            x: { ticks: { maxTicksLimit: 8, font: { size: 11 } }, grid: { display: false } },
+            y: { ticks: { callback: (v) => `${v >= 0 ? '+' : ''}${v}%`, font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    function buildGarpMultiYearCardHtml() {
+      const gb = state.garpBacktest;
+      const tickers = (state.portfolio?.tickers || []).slice(0, 15);
+      const r = gb.result;
+      const yrBtns = [1, 2, 3, 4, 5].map((y) => `<button type="button" data-garp-yr="${y}" class="${gb.horizonYears === y ? 'active' : ''}">${y}Y</button>`).join('');
+      return `
+        <div class="card" style="margin-top:16px;padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:14px;">📈 Multi-Year Portfolio 3-Layer Trim &amp; 60-Day Cash Redeployment</strong>
+              <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Shared-capital $100k simulation across your active portfolio (up to 15 stocks) vs. Buy &amp; Hold and XLK — zero LLM tokens.</div>
+            </div>
+            <button type="button" id="runGarpBtBtn" class="btn-primary" ${gb.loading || !tickers.length ? 'disabled' : ''}>
+              ${gb.loading ? '⏳ Running Backtest...' : `▶ Run ${gb.horizonYears}Y Backtest (${tickers.length} stocks)`}
+            </button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <div class="sc-group">
+              <span class="sc-label">Horizon:</span>
+              <div class="sc-switch">${yrBtns}</div>
+            </div>
+            <button type="button" id="garpRedepToggle" class="btn-subtle ${gb.redeployCash60d ? 'active' : ''}" style="${gb.redeployCash60d ? 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;' : ''}">
+              ${gb.redeployCash60d ? '✓' : '○'} Redeploy Cash (60D): ${gb.redeployCash60d ? 'ON' : 'OFF'}
+            </button>
+            <button type="button" id="garpExitGuardToggle" class="btn-subtle ${gb.garpExitGuard ? 'active' : ''}" style="${gb.garpExitGuard ? 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;' : ''}" title="Suppress EXIT_CASH if latest earnings still satisfy GARP selection criteria (EPS YoY >= 10% &amp; PEG <= 3.5)">
+              ${gb.garpExitGuard ? '✓' : '○'} GARP Exit Guard: ${gb.garpExitGuard ? 'ON' : 'OFF'}
+            </button>
+          </div>
+
+          ${gb.error ? `<div style="padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12px;margin-bottom:10px;">⚠ ${esc(gb.error)}</div>` : ''}
+
+          ${r ? `
+            <div class="sc-kpis" style="margin-bottom:12px;">
+              <div class="sc-kpi">
+                <div class="k">3-Layer Portfolio (${r.horizonYears}Y)</div>
+                <div class="v ${r.strategyReturnPct >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.strategyReturnPct, '%')}</div>
+                <div class="sub">vs B&amp;H ${fmtSigned(r.buyHoldReturnPct, '%')} (${fmtSigned(r.edgeVsBuyHoldPct, '%')} edge)</div>
+              </div>
+              <div class="sc-kpi">
+                <div class="k">Portfolio Max Drawdown</div>
+                <div class="v">${r.maxDrawdownPct.toFixed(1)}%</div>
+                <div class="sub">B&amp;H Max DD: ${r.buyHoldMaxDrawdownPct.toFixed(1)}%</div>
+              </div>
+              <div class="sc-kpi">
+                <div class="k">Sharpe · Avg Invested</div>
+                <div class="v">${r.sharpe.toFixed(2)}</div>
+                <div class="sub">B&amp;H Sharpe ${r.buyHoldSharpe.toFixed(2)} · ${r.avgInvestedPct}% invested (${r.redeployCount} redeploys)</div>
+              </div>
+              <div class="sc-kpi">
+                <div class="k">vs. XLK Tech ETF</div>
+                <div class="v ${r.edgeVsBenchmarkPct >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.edgeVsBenchmarkPct, '%')}</div>
+                <div class="sub">XLK ${r.horizonYears}Y: ${fmtSigned(r.benchmarkReturnPct, '%')} (${r.startDate} → ${r.endDate})</div>
+              </div>
+            </div>
+            <div style="height:240px;position:relative;margin-bottom:12px;">
+              <canvas id="garpBtChart"></canvas>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th class="num">B&amp;H (${r.horizonYears}Y)</th>
+                    <th class="num">Trims</th>
+                    <th class="num">Re-Adds</th>
+                    <th class="num">Exits</th>
+                    <th>Final State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${(r.perStock || []).map((s) => `
+                    <tr>
+                      <td><strong>${esc(s.ticker)}</strong></td>
+                      <td class="num ${s.buyHoldPct >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.buyHoldPct, '%')}</td>
+                      <td class="num">${s.trims}</td>
+                      <td class="num">${s.readds}</td>
+                      <td class="num">${s.exits}</td>
+                      <td><span class="badge ${s.finalState === 'FULL' ? 'badge-pos' : s.finalState === 'TRIMMED' ? 'badge-warn' : 'badge-neg'}">${esc(s.finalState)}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    const AB_TUNER_CANDIDATES = [
+      { label: 'Baseline (60/60 · Media ON · Gates OFF)', cfg: { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: false, requireOversoldGate: false, requireCredibleTurnGate: false, useMedia: true, useRetail: false } },
+      { label: 'Parabolic Top Gate ON (60/60 · Default)', cfg: { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: true, requireOversoldGate: false, requireCredibleTurnGate: false, useMedia: true, useRetail: false } },
+      { label: 'Price + Fundamentals Only (Media OFF · Parabolic ON)', cfg: { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: true, requireOversoldGate: false, requireCredibleTurnGate: false, useMedia: false, useRetail: false } },
+      { label: 'Oversold Bottom Gate ON (60/60)', cfg: { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: false, requireOversoldGate: true, requireCredibleTurnGate: false, useMedia: true, useRetail: false } },
+      { label: 'Parabolic + Oversold Gates ON (60/60)', cfg: { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: true, requireOversoldGate: true, requireCredibleTurnGate: false, useMedia: true, useRetail: false } },
+      { label: 'Retail Booster (+15) ON (60/60)', cfg: { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: false, requireOversoldGate: false, requireCredibleTurnGate: false, useMedia: true, useRetail: true } },
+      { label: 'Parabolic Gate + Retail Booster ON (60/60)', cfg: { topThreshold: 60, bottomThreshold: 60, requireParabolicGate: true, requireOversoldGate: false, requireCredibleTurnGate: false, useMedia: true, useRetail: true } },
+      { label: 'High Conviction (70/70 · Parabolic ON)', cfg: { topThreshold: 70, bottomThreshold: 70, requireParabolicGate: true, requireOversoldGate: false, requireCredibleTurnGate: false, useMedia: true, useRetail: false } },
+      { label: 'High Conviction + Credible Turn (70/70)', cfg: { topThreshold: 70, bottomThreshold: 70, requireParabolicGate: true, requireOversoldGate: false, requireCredibleTurnGate: true, useMedia: true, useRetail: false } },
+    ];
+
+    function deterministicTickerHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function scoreSubsetWithConfig(subsetEntries, cfg, side, horizon) {
+      const isSim = horizon === 'sim';
+      const h = isSim ? 60 : Number(horizon || 60);
+      const retKey = `fwd${h}dPct`;
+      const alphaKey = `alpha${h}dPct`;
+      const outKey = `outcome${h}d`;
+      const avg = (a) => (a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)) : null);
+
+      let evalCount = 0;
+      let wins = 0;
+      const perStockPerf = [];
+      const perStockEdge = [];
+
+      for (const [, rec] of subsetEntries) {
+        const inf = evaluateInflectionsClient({
+          stockSeries: rec.market?.stockSeries || [],
+          benchmarkSeries: rec.market?.benchmarkSeries || [],
+          dirSeries: rec.dir?.series || [],
+          qualSeries: rec.qual?.series || [],
+          fundSeries: rec.fund?.series || [],
+          retailSeries: rec.retail?.series || [],
+          valuationSeries: rec.fund?.valuationSeries || [],
+          opts: cfg,
+        });
+        const topList = inf?.topSignals || [];
+        const botList = inf?.bottomSignals || [];
+
+        if (isTrim) {
+          const trim = simulateLongCashTrimClient({
+            stockSeries: rec.market?.stockSeries || [],
+            benchmarkSeries: rec.market?.benchmarkSeries || [],
+            fundSeries: rec.fund?.series || [],
+            bucketTimeline: inf?.bucketTimeline || [],
+            deteriorationEvents: rec.fund?.summary?.deteriorationEvents || [],
+            valuationSeries: rec.fund?.valuationSeries || [],
+            useGarpExitGuard: state.garpBacktest?.garpExitGuard !== false,
+            topThreshold: state.tuning.topThreshold,
+          });
+          rows.push({
+            ticker,
+            companyName: rec.market?.companyName || ticker,
+            buyHold,
+            benchRet,
+            latestTopRisk: inf?.summary?.latestTopRisk ?? 0,
+            latestBottomSetup: inf?.summary?.latestBottomSetup ?? 0,
+            topCount: topList.length,
+            botCount: botList.length,
+            tradesCount: trim.actions.length,
+            wins: trim.totalReturnPct > 0 ? 1 : 0,
+            evalCount: 1,
+            perfPct: trim.totalReturnPct,
+            edgePct: trim.edgeVsIndexPct,
+            edgeVsBh: trim.edgeVsBuyHoldPct,
+            maxDrawdownPct: trim.maxDrawdownPct,
+            bhMaxDrawdownPct: trim.buyHoldMaxDrawdownPct,
+            timeInvestedPct: trim.timeInvestedPct,
+            trimCount: trim.trimCount,
+            exitCount: trim.exitCount,
+          });
+        } else if (isSim) {
+          const sim = simulateSignalTradesClient({
+            stockSeries: rec.market?.stockSeries || [],
+            benchmarkSeries: rec.market?.benchmarkSeries || [],
+            topSignals: topList,
+            bottomSignals: botList,
+            side,
+          });
+          if (sim.trades.length) {
+            evalCount += sim.trades.length;
+            wins += sim.wins;
+            perStockPerf.push(sim.totalReturnPct);
+            perStockEdge.push(sim.edgeVsIndexPct);
+          }
+        } else {
+          const sigs = side === 'buy' ? botList : side === 'sell' ? topList : [...topList, ...botList];
+          const ev = sigs.filter((s) => s[outKey] === 'Hit' || s[outKey] === 'Miss');
+          evalCount += ev.length;
+          wins += ev.filter((s) => s[outKey] === 'Hit').length;
+          const rets = sigs.filter((s) => s[retKey] !== null).map((s) => (s.type === 'TOP_RISK' ? -s[retKey] : s[retKey]));
+          const edges = sigs.filter((s) => s[alphaKey] !== null).map((s) => (s.type === 'TOP_RISK' ? -s[alphaKey] : s[alphaKey]));
+          if (rets.length) perStockPerf.push(avg(rets));
+          if (edges.length) perStockEdge.push(avg(edges));
+        }
+      }
+
+      return {
+        evalCount,
+        wins,
+        hitRatePct: evalCount ? Math.round((wins / evalCount) * 100) : null,
+        avgPerfPct: avg(perStockPerf),
+        avgEdgePct: avg(perStockEdge),
+      };
+    }
+
+    function runPortfolioAbTuner() {
+      const entries = Object.entries(state.portfolio.records || {}).filter(([, r]) => r && !r.error && r.market?.stockSeries?.length);
+      if (entries.length < 2) return null;
+      const ordered = [...entries].sort((a, b) => deterministicTickerHash(a[0]) - deterministicTickerHash(b[0]));
+      const splitIdx = Math.max(1, Math.min(ordered.length - 1, Math.round(ordered.length * 0.7)));
+      const trainSet = ordered.slice(0, splitIdx);
+      const holdoutSet = ordered.slice(splitIdx);
+      const { side, horizon } = state.scorecard;
+
+      const rows = AB_TUNER_CANDIDATES.map((cand, idx) => ({
+        idx,
+        label: cand.label,
+        cfg: cand.cfg,
+        train: scoreSubsetWithConfig(trainSet, cand.cfg, side, horizon),
+        holdout: scoreSubsetWithConfig(holdoutSet, cand.cfg, side, horizon),
+      }));
+
+      let bestIdx = -1;
+      let bestScore = -Infinity;
+      for (const r of rows) {
+        if (r.holdout.evalCount > 0 && r.holdout.avgEdgePct !== null && r.holdout.avgEdgePct > bestScore) {
+          bestScore = r.holdout.avgEdgePct;
+          bestIdx = r.idx;
+        }
+      }
+      return {
+        totalStocks: ordered.length,
+        trainCount: trainSet.length,
+        holdoutCount: holdoutSet.length,
+        side,
+        horizon,
+        bestIdx,
+        rows,
+      };
+    }
+
+    function buildAbTunerHtml(validCount, isSim, h) {
+      const ab = state.abTuner;
+      const modeLabel = isSim ? 'Trade Sim' : `+${h}D`;
+      const stale = ab && (ab.side !== state.scorecard.side || ab.horizon !== state.scorecard.horizon || ab.totalStocks !== validCount);
+      return `
+        <div class="tuning-box" style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="font-size:13px;">70/30 Train / Holdout A/B Auto-Tuner (In-Browser · Zero Tokens)</strong>
+              <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;">
+                Splits your scanned portfolio 70% Train / 30% Holdout and compares 8 gate &amp; threshold configs in &lt;1s (${esc(modeLabel)}).
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="runAbTunerBtn" class="btn-primary" style="height:32px;padding:0 12px;font-size:12px;" ${validCount < 2 ? 'disabled title="Scan at least 2 stocks in Portfolio Radar first"' : ''}>
+                ▶ ${ab ? 'Re-Run 70/30 A/B Tuner' : 'Run 70/30 A/B Tuner'}
+              </button>
+              ${ab ? `<button type="button" id="clearAbTunerBtn" class="btn-subtle" style="height:32px;">Hide</button>` : ''}
+            </div>
+          </div>
+          ${ab ? `
+            <div style="font-size:11.5px;color:var(--ink-secondary);margin:8px 0;">
+              Evaluated <strong>${ab.totalStocks} stocks</strong>: <strong>${ab.trainCount} Train</strong> vs. <strong>${ab.holdoutCount} Holdout</strong> (out-of-sample).
+              ${stale ? '<span style="color:var(--c-neg-ink);margin-left:6px;">Mode or portfolio changed — click Re-Run to refresh.</span>' : ''}
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Configuration</th>
+                    <th class="num">Train Hit</th>
+                    <th class="num">Train Edge</th>
+                    <th class="num">Holdout Hit</th>
+                    <th class="num">Holdout Ret</th>
+                    <th class="num active-col">Holdout Edge</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ab.rows.map((r) => `
+                    <tr>
+                      <td>
+                        <strong>${esc(r.label)}</strong>
+                        ${r.idx === ab.bestIdx ? '<span class="badge badge-pos" style="margin-left:6px;">★ Best Holdout</span>' : ''}
+                      </td>
+                      <td class="num">${r.train.hitRatePct !== null ? `${r.train.hitRatePct}% (${r.train.wins}/${r.train.evalCount})` : '—'}</td>
+                      <td class="num">${r.train.avgEdgePct !== null ? fmtSigned(r.train.avgEdgePct, '%') : '—'}</td>
+                      <td class="num">${r.holdout.hitRatePct !== null ? `${r.holdout.hitRatePct}% (${r.holdout.wins}/${r.holdout.evalCount})` : '—'}</td>
+                      <td class="num">${r.holdout.avgPerfPct !== null ? fmtSigned(r.holdout.avgPerfPct, '%') : '—'}</td>
+                      <td class="num active-col"><strong>${r.holdout.avgEdgePct !== null ? fmtSigned(r.holdout.avgEdgePct, '%') : '—'}</strong></td>
+                      <td><button type="button" class="btn-subtle" data-ab-apply="${r.idx}">Apply</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+        </div>
+        ${buildGarpMultiYearCardHtml()}
+      `;
     }
 
     function syncAddinButtons() {
       const t = state.tuning;
+      const hdrMedia = document.getElementById('mediaSignalsHeaderBtn');
+      if (hdrMedia) {
+        const on = t.useMedia !== false;
+        hdrMedia.classList.toggle('active', on);
+        hdrMedia.textContent = on ? '✓ 📰 Media Signals (1+2): ON' : '○ 📰 Media Signals (1+2): OFF';
+      }
       const hdrRetail = document.getElementById('retailBoostHeaderBtn');
       if (hdrRetail) {
         hdrRetail.classList.toggle('active', t.useRetail);
@@ -3286,12 +5352,13 @@
 
     function toggleAddin(key) {
       state.tuning[key] = !state.tuning[key];
-      syncAddinButtons();
+      applyLegacyFlagsToFactors({ [key]: state.tuning[key] });
       recomputeInflections();
       renderCharts();
       renderDivergencePanel();
       renderBacktestPanel();
       renderPortfolioPanel();
+      saveUiState();
     }
 
     // ── Portfolio Radar: Prompt/Manual Universe Builder, Parallel Scanner, Reactive Scorecard & CSV Export ──
@@ -3509,6 +5576,37 @@
         }
         setSyncStatus('ok', 'Synced');
         renderPortfolioPanel();
+        const needsSingleStock = (state.activeView === 'stock' || (state.activeView === 'backtest' && state.scorecard.scope === 'stock')) && !state.market;
+        if (needsSingleStock) {
+          const wanted = state.savedTicker || state.portfolio.tickers.find((tk) => state.portfolio.records?.[tk] && !state.portfolio.records[tk].error && state.portfolio.records[tk].market);
+          const rec = wanted ? state.portfolio.records?.[wanted] : null;
+          if (rec && !rec.error && rec.market) {
+            state.market = rec.market;
+            state.dir = rec.dir;
+            state.qual = rec.qual;
+            state.fund = rec.fund;
+            state.retail = rec.retail;
+            document.getElementById('tickerInput').value = wanted;
+            const stockBtn = document.getElementById('wsStockBtn');
+            if (stockBtn) stockBtn.textContent = `Stock Deep-Dive · ${wanted}`;
+            syncAgentPillsFromState();
+            recomputeInflections();
+            renderMarketKPI();
+            renderAgent1Panel();
+            renderAgent2Panel();
+            renderAgent3Panel();
+            renderRetailPanel();
+            renderDivergencePanel();
+            renderCharts();
+            renderBacktestPanel();
+          } else if (wanted) {
+            document.getElementById('tickerInput').value = wanted;
+            runAllAgents();
+          }
+        } else {
+          syncAgentPillsFromState();
+          renderBacktestPanel();
+        }
       } catch (err) {
         setSyncStatus('error', `Server sync unavailable (${err.message}) — using this device only`);
       }
@@ -3620,9 +5718,10 @@
 
       let completed = reusedCount;
       const total = pf.tickers.length;
-      const concurrency = 4;
+      const concurrency = 2;
 
-      async function workerLoop() {
+      async function workerLoop(slotIdx) {
+        if (slotIdx > 0) await new Promise((r) => setTimeout(r, slotIdx * 350));
         while (queue.length && !pf.aborted) {
           const ticker = queue.shift();
           pf.progressText = `⟳ Scanning ${completed + 1}/${total}: ${ticker}...`;
@@ -3630,12 +5729,17 @@
           try {
             const market = await callAgent('/api/agent/market', { ticker, anchorDate, periodMonths, benchmark, forceRefresh });
             const p = { ticker: market.ticker, companyName: market.companyName, anchorDate, periodMonths, forceRefresh };
-            const [dir, qual, fund, retail] = await Promise.all([
+            const [rDir, rQual, rFund, rRet] = await Promise.allSettled([
               callAgent('/api/agent/narrative-direction', p),
               callAgent('/api/agent/narrative-quality', p),
               callAgent('/api/agent/fundamentals', p),
               callAgent('/api/agent/retail-sentiment', p),
             ]);
+            const fallbackAgent = (name, r) => (r.status === 'fulfilled' ? r.value : { degraded: true, status: 'degraded', series: [], summary: {}, degradedReasons: [`${name}: ${r.reason?.message || 'failed'}`] });
+            const dir = fallbackAgent('Direction', rDir);
+            const qual = fallbackAgent('Quality', rQual);
+            const fund = fallbackAgent('Fundamentals', rFund);
+            const retail = fallbackAgent('Retail', rRet);
             pf.records[ticker] = { market, dir, qual, fund, retail };
           } catch (err) {
             pf.records[ticker] = { error: err.message };
@@ -3646,7 +5750,7 @@
         }
       }
 
-      await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => workerLoop()));
+      await Promise.all(Array.from({ length: Math.min(concurrency, total) }, (_, idx) => workerLoop(idx)));
       pf.running = false;
       pf.progressText = pf.aborted
         ? `■ Stopped after ${completed}/${total} stocks.`
@@ -3655,8 +5759,30 @@
       pushSnapshot();
     }
 
+    function mountSharedControlsBar() {
+      const bar = document.getElementById('sharedControlsBar');
+      const topHost = document.getElementById('topControlsHost');
+      const pfSlot = document.getElementById('pfControlsSlot');
+      if (!bar || !topHost) return;
+      if (state.activeView === 'portfolio' && pfSlot) {
+        bar.style.borderBottom = '1px solid var(--border)';
+        bar.style.marginBottom = '10px';
+        bar.style.padding = '0 0 10px 0';
+        pfSlot.appendChild(bar);
+      } else {
+        bar.style.borderBottom = '';
+        bar.style.marginBottom = '';
+        bar.style.padding = '';
+        if (bar.parentElement !== topHost) topHost.appendChild(bar);
+      }
+    }
+
     function setActiveView(view) {
       state.activeView = view;
+      saveUiState();
+      mountSharedControlsBar();
+      syncPeriodRescanSlot();
+      syncAgentPillsFromState();
       document.querySelectorAll('[data-ws-view]').forEach((b) => {
         b.classList.toggle('active', b.dataset.wsView === view);
       });
@@ -3707,7 +5833,8 @@
       const pf = state.portfolio;
       const sc = state.scorecard;
       const isSim = sc.horizon === 'sim';
-      const h = isSim ? 60 : Number(sc.horizon || 60);
+      const isTrim = sc.horizon === 'trim';
+      const h = (isSim || isTrim) ? 60 : Number(sc.horizon || 60);
       const retKey = h === 30 ? 'fwd30dPct' : h === 90 ? 'fwd90dPct' : 'fwd60dPct';
       const benchKey = h === 30 ? 'bench30dPct' : h === 90 ? 'bench90dPct' : 'bench60dPct';
       const alphaKey = h === 30 ? 'alpha30dPct' : h === 90 ? 'alpha90dPct' : 'alpha60dPct';
@@ -3728,13 +5855,46 @@
           qualSeries: rec.qual?.series || [],
           fundSeries: rec.fund?.series || [],
           retailSeries: rec.retail?.series || [],
+          valuationSeries: rec.fund?.valuationSeries || [],
         });
         const topList = inf?.topSignals || [];
         const botList = inf?.bottomSignals || [];
         const buyHold = rec.market?.summary?.stockReturnPct ?? 0;
         const benchRet = rec.market?.summary?.benchmarkReturnPct ?? 0;
 
-        if (isSim) {
+        if (isTrim) {
+          const trim = simulateLongCashTrimClient({
+            stockSeries: rec.market?.stockSeries || [],
+            benchmarkSeries: rec.market?.benchmarkSeries || [],
+            fundSeries: rec.fund?.series || [],
+            bucketTimeline: inf?.bucketTimeline || [],
+            deteriorationEvents: rec.fund?.summary?.deteriorationEvents || [],
+            valuationSeries: rec.fund?.valuationSeries || [],
+            useGarpExitGuard: state.garpBacktest?.garpExitGuard !== false,
+            topThreshold: state.tuning.topThreshold,
+          });
+          rows.push({
+            ticker,
+            companyName: rec.market?.companyName || ticker,
+            buyHold,
+            benchRet,
+            latestTopRisk: inf?.summary?.latestTopRisk ?? 0,
+            latestBottomSetup: inf?.summary?.latestBottomSetup ?? 0,
+            topCount: topList.length,
+            botCount: botList.length,
+            tradesCount: trim.actions.length,
+            wins: trim.totalReturnPct > 0 ? 1 : 0,
+            evalCount: 1,
+            perfPct: trim.totalReturnPct,
+            edgePct: trim.edgeVsIndexPct,
+            edgeVsBh: trim.edgeVsBuyHoldPct,
+            maxDrawdownPct: trim.maxDrawdownPct,
+            bhMaxDrawdownPct: trim.buyHoldMaxDrawdownPct,
+            timeInvestedPct: trim.timeInvestedPct,
+            trimCount: trim.trimCount,
+            exitCount: trim.exitCount,
+          });
+        } else if (isSim) {
           const sim = simulateSignalTradesClient({
             stockSeries: rec.market?.stockSeries || [],
             benchmarkSeries: rec.market?.benchmarkSeries || [],
@@ -3829,12 +5989,18 @@
     }
 
     function renderPortfolioPanel() {
+      syncPeriodRescanSlot();
       const container = document.getElementById('panelPfContent');
       if (!container) return;
+      // Preserve #sharedControlsBar before replacing container innerHTML
+      const bar = document.getElementById('sharedControlsBar');
+      const topHost = document.getElementById('topControlsHost');
+      if (bar && topHost && container.contains(bar)) topHost.appendChild(bar);
       const pf = state.portfolio;
       const sc = state.scorecard;
       const isSim = sc.horizon === 'sim';
-      const h = isSim ? 60 : Number(sc.horizon || 60);
+      const isTrim = sc.horizon === 'trim';
+      const h = (isSim || isTrim) ? 60 : Number(sc.horizon || 60);
       const rows = computePortfolioRows();
       const validRows = rows.filter((r) => !r.error);
       const avg = (a) => (a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)) : null);
@@ -3847,6 +6013,11 @@
       const avgHorizonBh = avg(validRows.map((r) => r.horizonBuyHold).filter((v) => v !== null && v !== undefined));
       const avgEdge = avg(validRows.map((r) => r.edgePct).filter((v) => v !== null));
       const avgBench = avg(validRows.map((r) => r.benchRet).filter((v) => v !== null));
+      const avgMaxDd = avg(validRows.map((r) => r.maxDrawdownPct).filter((v) => v !== null && v !== undefined));
+      const avgBhMaxDd = avg(validRows.map((r) => r.bhMaxDrawdownPct).filter((v) => v !== null && v !== undefined));
+      const avgTimeInv = avg(validRows.map((r) => r.timeInvestedPct).filter((v) => v !== null && v !== undefined));
+      const totalTrims = validRows.reduce((s, r) => s + (r.trimCount || 0), 0);
+      const totalExits = validRows.reduce((s, r) => s + (r.exitCount || 0), 0);
 
       const savedList = loadSavedPortfolios();
       const activeKey = snapshotKey(pf.title);
@@ -3885,13 +6056,21 @@
         const botBadge = r.latestBottomSetup >= state.tuning.bottomThreshold
           ? `<span class="badge badge-pos">▲ ${r.latestBottomSetup}</span>`
           : `<span class="tabular">${r.latestBottomSetup}</span>`;
+        const fc = pf.records?.[r.ticker]?.fund?.forecaster;
+        const pxEnd = pf.records?.[r.ticker]?.market?.stockSeries?.at?.(-1)?.close ?? pf.records?.[r.ticker]?.market?.summary?.endPrice;
+        const tgtUp = (fc?.targetConsensus && pxEnd > 0) ? Math.round(((fc.targetConsensus - pxEnd) / pxEnd) * 100) : null;
+        const fcMeta = (fc && (tgtUp !== null || fc.forwardPeg !== null))
+          ? `<div style="font-size:10.5px;color:var(--ink-muted);margin-top:2px;">${fc.forwardPeg !== null && fc.forwardPeg !== undefined ? `PEG ${fc.forwardPeg}` : ''}${fc.forwardPeg !== null && tgtUp !== null ? ' · ' : ''}${tgtUp !== null ? `Tgt ${tgtUp <= 5 ? '<strong style="color:var(--c-neg-ink)">' + fmtSigned(tgtUp, '%') + '</strong>' : fmtSigned(tgtUp, '%')}` : ''}</div>`
+          : '';
         return `
           <tr data-pf-row="${esc(r.ticker)}" style="cursor:pointer;" title="Click to open ${esc(r.ticker)} in Stock Deep-Dive">
-            <td><strong style="color:var(--c-dir);text-decoration:underline;text-underline-offset:2px;">${esc(r.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted)">${esc(r.companyName).slice(0, 22)}</span></td>
+            <td><strong style="color:var(--c-dir);text-decoration:underline;text-underline-offset:2px;">${esc(r.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted)">${esc(r.companyName).slice(0, 22)}</span>${fcMeta}</td>
             <td class="num">${fmtSigned(r.buyHold, '%')}</td>
             <td class="num">${topBadge}</td>
             <td class="num">${botBadge}</td>
-            <td class="num">${r.topCount} ▼ / ${r.botCount} ▲</td>
+            ${isTrim
+              ? `<td class="num">${r.timeInvestedPct ?? 100}% <span style="font-size:11px;color:var(--ink-muted)">(${r.trimCount || 0}T/${r.exitCount || 0}X)</span></td><td class="num">${r.maxDrawdownPct !== undefined ? fmtSigned(r.maxDrawdownPct, '%') : '—'} <span style="font-size:11px;color:var(--ink-muted)">(${r.bhMaxDrawdownPct !== undefined ? fmtSigned(r.bhMaxDrawdownPct, '%') : '—'})</span></td>`
+              : `<td class="num">${r.topCount} ▼ / ${r.botCount} ▲</td>`}
             <td class="num active-col">${r.perfPct !== null ? fmtSigned(r.perfPct, '%') : '—'}</td>
             <td class="num">${r.edgePct !== null ? fmtSigned(r.edgePct, '%') : '—'}</td>
             <td><button type="button" class="btn-subtle" data-pf-inspect="${esc(r.ticker)}">Inspect</button></td>
@@ -3922,6 +6101,8 @@
 
           <div class="pf-chips" style="margin-top:10px;">
             <span class="preset-label">Presets:</span>
+            <button type="button" id="pfScreenGarpBtn" class="btn-subtle" style="border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;">⚡ Screen GARP-15 (Pure Tech)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="tech-100">Top 100 Pure Tech</button>
             <button type="button" class="btn-subtle" data-pf-preset="ai-semis">AI Semis (15)</button>
             <button type="button" class="btn-subtle" data-pf-preset="mag-7">Mag 7 (7)</button>
             <button type="button" class="btn-subtle" data-pf-preset="cloud-cyber">Cloud &amp; Cyber (12)</button>
@@ -3948,43 +6129,108 @@
           </div>
         </div>
 
-        <div class="addins-bar" style="border-top:none;padding-top:0;margin-bottom:10px;" aria-label="Portfolio Signal Add-Ins">
-          <span class="addins-label">Signal Add-Ins:</span>
-          <button type="button" data-pf-addin="useRetail" class="btn-toggle ${state.tuning.useRetail ? 'active' : ''}">
-            ${state.tuning.useRetail ? '✓ ★ Retail Booster (+15): ON' : '○ ★ Retail Booster (+15): OFF'}
-          </button>
-          <button type="button" data-pf-addin="requireParabolicGate" class="btn-toggle ${state.tuning.requireParabolicGate ? 'active-top' : ''}">
-            ${state.tuning.requireParabolicGate ? '✓ ▼ Parabolic Top Gate: ON' : '○ ▼ Parabolic Top Gate: OFF'}
-          </button>
-          <button type="button" data-pf-addin="requireOversoldGate" class="btn-toggle ${state.tuning.requireOversoldGate ? 'active-bot' : ''}">
-            ${state.tuning.requireOversoldGate ? '✓ ▲ Oversold Bottom Gate: ON' : '○ ▲ Oversold Bottom Gate: OFF'}
-          </button>
-          <button type="button" id="pfOpenBacktestBtn" class="btn-subtle" style="margin-left:auto;">Tune Thresholds &amp; Backtest →</button>
+        ${state.garpScreener.open ? `
+          <div id="garpScreenerPanel" class="card" style="margin:0 0 12px;padding:14px;border-color:#99f6e4;background:#f8fffe;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <strong style="font-size:14px;color:#0f766e;">⚡ Live GARP-15 Pure Tech Screener (Zero Tokens)</strong>
+                <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">
+                  ${state.garpScreener.loading
+                    ? esc(state.garpScreener.progress || 'Screening Top 100 Pure Tech...')
+                    : `Ranked ${state.garpScreener.eligibleCount} eligible stocks out of ${state.garpScreener.totalCount} Pure Tech leaders (Trend + PEG + P/S Pct + EPS YoY).`}
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${state.garpScreener.top15.length ? `<button type="button" id="garpLoadIntoPfBtn" class="btn-primary" style="height:32px;padding:0 12px;font-size:12px;">✓ Load Top 15 into Portfolio</button>` : ''}
+                ${state.garpScreener.top15.length ? `<button type="button" id="garpRunBtFromScreenBtn" class="btn-subtle" style="height:32px;padding:0 10px;font-size:12px;">📈 1Y–5Y Backtest</button>` : ''}
+                <button type="button" id="garpRefreshBtn" class="btn-subtle" style="height:32px;padding:0 10px;font-size:12px;" ${state.garpScreener.loading ? 'disabled' : ''}>↻ Refresh</button>
+                <button type="button" id="garpCloseBtn" class="btn-subtle" style="height:32px;padding:0 10px;font-size:12px;">✕ Close</button>
+              </div>
+            </div>
+            ${state.garpScreener.error ? `<div style="color:#991b1b;font-size:12px;margin-bottom:8px;">⚠ ${esc(state.garpScreener.error)}</div>` : ''}
+            ${state.garpScreener.top15.length ? `
+              <div style="overflow-x:auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="num">#</th>
+                      <th>Ticker</th>
+                      <th class="num">Score</th>
+                      <th class="num">Close</th>
+                      <th class="num">6M Ret</th>
+                      <th class="num">vs 200D</th>
+                      <th class="num">vs 50D</th>
+                      <th class="num">P/E</th>
+                      <th class="num">PEG</th>
+                      <th class="num">EPS YoY</th>
+                      <th class="num">P/S %</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.garpScreener.top15.map((r, i) => `
+                      <tr>
+                        <td class="num">${i + 1}</td>
+                        <td>
+                          <strong>${esc(r.ticker)}</strong>
+                          ${r.stretchedEntry ? `<span class="badge badge-warn" style="margin-left:4px;font-size:10px;" title="Currently > +12% above 50DMA — wait for pullback">⚠ Extended</span>` : ''}
+                        </td>
+                        <td class="num"><strong>${r.score}</strong></td>
+                        <td class="num">$${r.close.toFixed(2)}</td>
+                        <td class="num ${r.ret6mPct >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.ret6mPct, '%')}</td>
+                        <td class="num">${fmtSigned(r.ext200Pct, '%')}</td>
+                        <td class="num ${r.stretchedEntry ? 'neg' : ''}">${fmtSigned(r.ext50Pct, '%')}</td>
+                        <td class="num">${r.pe != null ? `${r.pe.toFixed(1)}x` : '~25x*'}</td>
+                        <td class="num">${r.peg.toFixed(2)}</td>
+                        <td class="num pos">+${r.epsYoY.toFixed(0)}%</td>
+                        <td class="num">${r.psPct}%</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <div style="margin:0 0 12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;" aria-label="Analysis Window &amp; Signal Recipe">
+          <div id="pfControlsSlot"></div>
+          ${buildSignalRecipeHtml({ showBacktestLink: true, impactHtml: '' })}
         </div>
 
         <div class="scorecard-bar">
-          <div>
-            <strong style="font-size:13px;">Portfolio Scorecard (Equal-Weight · Reactive to Add-Ins &amp; Sliders)</strong>
-            <div style="font-size:12px;color:var(--ink-secondary)">Toggle ★ Retail, ▼ Parabolic, ▲ Oversold, or Mode to recalculate all scanned stocks instantly.</div>
+          <div class="scorecard-top">
+            <strong style="font-size:13px;">Portfolio Scorecard (Equal-Weight · Reactive to Signal Recipe &amp; Sliders)</strong>
+            <span style="font-size:12px;color:var(--ink-secondary)">Edit Signal Recipe weights, triggers, or Mode to recalculate instantly.</span>
           </div>
           <div class="scorecard-controls">
             <div class="sc-group">
-              <span class="sc-label">Signals:</span>
-              <div class="sc-switch">
-                <button type="button" data-pf-side="both" class="${sc.side === 'both' ? 'active' : ''}">Buy + Sell</button>
-                <button type="button" data-pf-side="buy" class="${sc.side === 'buy' ? 'active' : ''}">Only Buy</button>
-                <button type="button" data-pf-side="sell" class="${sc.side === 'sell' ? 'active' : ''}">Only Sell</button>
-              </div>
-            </div>
-            <div class="sc-group">
               <span class="sc-label">Mode:</span>
               <div class="sc-switch">
-                <button type="button" data-pf-hor="30" class="${sc.horizon === 30 ? 'active' : ''}">30D</button>
-                <button type="button" data-pf-hor="60" class="${sc.horizon === 60 ? 'active' : ''}">60D</button>
-                <button type="button" data-pf-hor="90" class="${sc.horizon === 90 ? 'active' : ''}">90D</button>
-                <button type="button" data-pf-hor="sim" class="${isSim ? 'active' : ''}">Trade Sim</button>
+                <button type="button" data-pf-hor="${sc.lastCheckHorizon || 60}" class="${(!isSim && !isTrim) ? 'active' : ''}" title="Signal quality diagnostic: measure forward returns +30D, +60D, or +90D after each Buy/Sell signal">Signal Quality</button>
+                <button type="button" data-pf-hor="sim" class="${isSim ? 'active' : ''}" title="Simulate signal-to-signal trades over the full Analysis Period">Trade Sim</button>
+                <button type="button" data-pf-hor="trim" class="${isTrim ? 'active' : ''}" title="3-Layer Long + Cash/Trim over the full Analysis Period">3-Layer Trim</button>
               </div>
             </div>
+            ${(!isSim && !isTrim) ? `
+              <div class="sc-group">
+                <div class="sc-switch">
+                  <button type="button" data-pf-hor="30" class="${sc.horizon === 30 ? 'active' : ''}">+30D</button>
+                  <button type="button" data-pf-hor="60" class="${sc.horizon === 60 ? 'active' : ''}">+60D</button>
+                  <button type="button" data-pf-hor="90" class="${sc.horizon === 90 ? 'active' : ''}">+90D</button>
+                </div>
+              </div>
+            ` : ''}
+            ${isTrim ? `
+              <span class="badge badge-pos" style="font-size:11px;">Long + Cash/Trim</span>
+            ` : `
+              <div class="sc-group">
+                <div class="sc-switch">
+                  <button type="button" data-pf-side="both" class="${sc.side === 'both' ? 'active' : ''}">Buy + Sell</button>
+                  <button type="button" data-pf-side="buy" class="${sc.side === 'buy' ? 'active' : ''}">Only Buy</button>
+                  <button type="button" data-pf-side="sell" class="${sc.side === 'sell' ? 'active' : ''}">Only Sell</button>
+                </div>
+              </div>
+            `}
           </div>
         </div>
 
@@ -3994,15 +6240,18 @@
             <div class="bt-kpi-val">${validRows.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">/ ${pf.tickers.length}</span></div>
           </div>
           <div class="bt-kpi">
-            <div class="bt-kpi-label">${isSim ? 'Portfolio Trade Win Rate' : `+${h}D Portfolio Hit Rate`}</div>
-            <div class="bt-kpi-val">${esc(pfWinRate)}</div>
+            <div class="bt-kpi-label">${isTrim ? 'Avg Max Drawdown (Risk)' : isSim ? 'Portfolio Trade Win Rate' : `+${h}D Portfolio Hit Rate`}</div>
+            <div class="bt-kpi-val">${isTrim ? (avgMaxDd !== null ? fmtSigned(avgMaxDd, '%') : '—') : esc(pfWinRate)}</div>
+            ${isTrim ? `<div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${avgBhMaxDd !== null ? `B&amp;H Max DD: ${fmtSigned(avgBhMaxDd, '%')} · Time In Mkt: ${Math.round(avgTimeInv ?? 100)}% (${totalTrims}T/${totalExits}X)` : 'Run scan to compute'}</div>` : ''}
           </div>
           <div class="bt-kpi">
-            <div class="bt-kpi-label">${isSim ? 'Avg Strategy Return' : `Avg +${h}D Signal Return`}</div>
+            <div class="bt-kpi-label">${isTrim ? 'Avg 3-Layer Return' : isSim ? 'Avg Strategy Return' : `Avg +${h}D Signal Return`}</div>
             <div class="bt-kpi-val">${avgPerf !== null ? fmtSigned(avgPerf, '%') : '—'}</div>
-            <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${isSim
-              ? (avgBh !== null ? `Equal-wt Full-Period Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute')
-              : (avgHorizonBh !== null ? `Equal-wt +${h}D Buy & Hold: ${fmtSigned(avgHorizonBh, '%')}` : (avgBh !== null ? `Full-Period Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute'))}</div>
+            <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${isTrim
+              ? (avgBh !== null ? `Equal-wt Buy &amp; Hold: ${fmtSigned(avgBh, '%')} (100% invested)` : 'Run scan to compute')
+              : isSim
+                ? (avgBh !== null ? `Equal-wt Full-Period Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute')
+                : (avgHorizonBh !== null ? `Equal-wt +${h}D Buy & Hold: ${fmtSigned(avgHorizonBh, '%')}` : (avgBh !== null ? `Full-Period Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute'))}</div>
           </div>
           <div class="bt-kpi">
             <div class="bt-kpi-label">Portfolio Edge vs. Index</div>
@@ -4027,8 +6276,8 @@
                   <th class="num">Buy &amp; Hold</th>
                   <th class="num">Latest ▼ Top Risk</th>
                   <th class="num">Latest ▲ Bottom</th>
-                  <th class="num">Pins (▼/▲)</th>
-                  <th class="num active-col">${isSim ? 'Trade Sim %' : `+${h}D Signal %`}</th>
+                  ${isTrim ? `<th class="num">Time In Mkt</th><th class="num">Max DD (vs B&amp;H)</th>` : `<th class="num">Pins (▼/▲)</th>`}
+                  <th class="num active-col">${isTrim ? '3-Layer Trim %' : isSim ? 'Trade Sim %' : `+${h}D Signal %`}</th>
                   <th class="num">Edge vs. Index</th>
                   <th>Chart</th>
                 </tr>
@@ -4038,6 +6287,9 @@
           </div>
         ` : `<div class="summary-callout">Click <strong>▶ Run Portfolio Scan</strong> above to score all ${pf.tickers.length} stocks across all 5 agents for your selected period and anchor date.</div>`}
       `;
+
+      // Mount shared Analysis Period / Anchor bar inside Portfolio Calibration box when on Portfolio Radar
+      mountSharedControlsBar();
 
       // Wire Portfolio Radar events
       const buildBtn = document.getElementById('pfBuildBtn');
@@ -4071,6 +6323,38 @@
       container.querySelectorAll('[data-pf-preset]').forEach((b) => {
         b.addEventListener('click', () => buildPortfolioUniverse(b.dataset.pfPreset));
       });
+      const garpScreenBtn = document.getElementById('pfScreenGarpBtn');
+      if (garpScreenBtn) garpScreenBtn.addEventListener('click', () => runGarp15Screener(false));
+      const garpRefreshBtn = document.getElementById('garpRefreshBtn');
+      if (garpRefreshBtn) garpRefreshBtn.addEventListener('click', () => runGarp15Screener(true));
+      const garpCloseBtn = document.getElementById('garpCloseBtn');
+      if (garpCloseBtn) garpCloseBtn.addEventListener('click', () => { state.garpScreener.open = false; renderPortfolioPanel(); });
+      const garpLoadBtn = document.getElementById('garpLoadIntoPfBtn');
+      if (garpLoadBtn) {
+        garpLoadBtn.addEventListener('click', () => {
+          const picks = state.garpScreener.top15.map((x) => x.ticker);
+          if (!picks.length) return;
+          pf.title = 'GARP-15 Pure Tech';
+          pf.description = 'Top 15 Pure Tech Performance:Valuation setups (Trend + PEG + P/S Pct + EPS YoY)';
+          pf.tickers = picks;
+          pf.records = {};
+          renderPortfolioPanel();
+        });
+      }
+      const garpBtShortcut = document.getElementById('garpRunBtFromScreenBtn');
+      if (garpBtShortcut) {
+        garpBtShortcut.addEventListener('click', () => {
+          const picks = state.garpScreener.top15.map((x) => x.ticker);
+          if (picks.length) {
+            pf.title = 'GARP-15 Pure Tech';
+            pf.description = 'Top 15 Pure Tech Performance:Valuation setups';
+            pf.tickers = picks;
+          }
+          state.scorecard.scope = 'portfolio';
+          switchWorkspace('backtest');
+          runGarpPortfolioBacktest();
+        });
+      }
       container.querySelectorAll('[data-pf-rm]').forEach((b) => {
         b.addEventListener('click', () => {
           const tk = b.dataset.pfRm;
@@ -4115,7 +6399,12 @@
       container.querySelectorAll('[data-pf-hor]').forEach((b) => {
         b.addEventListener('click', () => {
           const v = b.dataset.pfHor;
-          state.scorecard.horizon = v === 'sim' ? 'sim' : Number(v);
+          if (v === 'sim' || v === 'trim') {
+            state.scorecard.horizon = v;
+          } else {
+            state.scorecard.horizon = Number(v);
+            state.scorecard.lastCheckHorizon = Number(v);
+          }
           renderCharts();
           renderBacktestPanel();
           renderPortfolioPanel();
@@ -4147,6 +6436,7 @@
       container.querySelectorAll('[data-pf-inspect]').forEach((b) => {
         b.addEventListener('click', () => inspectPortfolioStock(b.dataset.pfInspect));
       });
+      bindSignalRecipeEvents(container);
       container.querySelectorAll('[data-pf-addin]').forEach((b) => {
         b.addEventListener('click', () => toggleAddin(b.dataset.pfAddin));
       });
@@ -4186,6 +6476,7 @@
             qualSeries: q.series || [],
             fundSeries: f.series || [],
             retailSeries: r.series || [],
+            valuationSeries: f.valuationSeries || [],
           });
           const top60s = (inf?.topSignals || []).map((s) => s.fwd60dPct).filter((v) => v !== null);
           const bot60s = (inf?.bottomSignals || []).map((s) => s.fwd60dPct).filter((v) => v !== null);
@@ -4245,6 +6536,35 @@
       }
     }
 
+    function syncPeriodRescanSlot() {
+      const slot = document.getElementById('periodRescanSlot');
+      if (!slot) return;
+      const isPortfolioCtx = state.activeView === 'portfolio' || (state.activeView === 'backtest' && state.scorecard.scope === 'portfolio');
+      if (!isPortfolioCtx) {
+        slot.innerHTML = '';
+        return;
+      }
+      const pf = state.portfolio;
+      const sample = pf.tickers.map((t) => pf.records?.[t]).find((r) => r && !r.error && r.market?.window);
+      const scannedPeriod = Number(sample?.market?.window?.periodMonths || pf.lastScan?.periodMonths || 0);
+      const scannedAnchor = sample?.market?.window?.anchorDate || pf.lastScan?.anchorDate || '';
+      const selPeriod = Number(state.periodMonths || 6);
+      const selAnchor = document.getElementById('anchorDateInput')?.value || '';
+      if (!scannedPeriod || !scannedAnchor || (scannedPeriod === selPeriod && (!selAnchor || scannedAnchor === selAnchor))) {
+        slot.innerHTML = '';
+        return;
+      }
+      const samePeriod = scannedPeriod === selPeriod;
+      const btnText = samePeriod
+        ? `⚠ Saved ${esc(scannedAnchor)} · ▶ Re-scan for ${esc(selAnchor)}`
+        : `⚠ Saved ${scannedPeriod}M · ▶ Re-scan Portfolio for ${selPeriod}M`;
+      slot.innerHTML = `
+        <button type="button" data-rescan-pf="1" style="height:32px;padding:0 12px;border:1px solid #d97706;border-radius:8px;background:#fef3c7;color:#92400e;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;" title="Your saved portfolio scan is from ${scannedPeriod}M (Anchor ${esc(scannedAnchor)}). Click to re-scan all ${pf.tickers.length} stocks for ${selPeriod}M (${esc(selAnchor)}).">
+          ${btnText}
+        </button>
+      `;
+    }
+
     function setPeriod(periodMonths, autoRun = false, resetAnchor = false) {
       const allowed = [3, 6, 12];
       state.periodMonths = allowed.includes(Number(periodMonths)) ? Number(periodMonths) : 6;
@@ -4255,6 +6575,7 @@
         document.getElementById('anchorDateInput').value = maxAllowedAnchor(state.periodMonths);
       }
       syncPeriodConstraints(!resetAnchor);
+      saveUiState();
       if (autoRun) runAllAgents();
     }
 
@@ -4426,15 +6747,26 @@
       }
     }
 
-    // Event Wiring — default period 6M, default anchor date = 6 months before today
+    // Event Wiring — restore saved UI state FIRST before setPeriod() can write back to localStorage
+    uiHydrating = true;
     const initialPeriod = Number(urlParams.get('period')) || 6;
     setPeriod([3, 6, 12].includes(initialPeriod) ? initialPeriod : 6, false);
     document.getElementById('anchorDateInput').value = maxAllowedAnchor(state.periodMonths);
+    restoreUiState();
+    uiHydrating = true;
+    setPeriod(state.periodMonths, false, false);
     syncPeriodConstraints(false);
+    setActiveView(state.activeView);
+    uiHydrating = false;
 
     document.querySelectorAll('#periodSwitch button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        setPeriod(Number(btn.dataset.period), state.activeView === 'stock', true);
+        const isSingleStockContext = state.activeView === 'stock' || (state.activeView === 'backtest' && state.scorecard.scope === 'stock');
+        setPeriod(Number(btn.dataset.period), isSingleStockContext, true);
+        if (!isSingleStockContext) {
+          renderBacktestPanel();
+          renderPortfolioPanel();
+        }
       });
     });
 
@@ -4450,6 +6782,21 @@
 
     document.getElementById('anchorDateInput').addEventListener('change', () => {
       syncPeriodConstraints(true);
+      saveUiState();
+      const isSingleStockContext = state.activeView === 'stock' || (state.activeView === 'backtest' && state.scorecard.scope === 'stock');
+      if (isSingleStockContext) {
+        runAllAgents();
+      } else {
+        renderBacktestPanel();
+        renderPortfolioPanel();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-rescan-pf]')) {
+        setActiveView('portfolio');
+        runPortfolioScan();
+      }
     });
 
     async function refreshBenchmarkOnly() {
@@ -4482,6 +6829,7 @@
     }
 
     document.getElementById('benchmarkSelect').addEventListener('change', () => {
+      saveUiState();
       if (state.market) {
         refreshBenchmarkOnly();
       }
@@ -4575,6 +6923,22 @@
       });
     });
 
+    document.getElementById('scaleAbsolute').addEventListener('click', () => {
+      state.signalScale = 'absolute';
+      saveUiState();
+      document.getElementById('scaleAbsolute').classList.add('active');
+      document.getElementById('scaleRebased').classList.remove('active');
+      renderCharts();
+    });
+
+    document.getElementById('scaleRebased').addEventListener('click', () => {
+      state.signalScale = 'rebased';
+      saveUiState();
+      document.getElementById('scaleRebased').classList.add('active');
+      document.getElementById('scaleAbsolute').classList.remove('active');
+      renderCharts();
+    });
+
     document.getElementById('modeUnified').addEventListener('click', () => {
       state.layout = 'unified';
       document.getElementById('modeUnified').classList.add('active');
@@ -4607,6 +6971,28 @@
       });
     });
 
+    document.getElementById('agentStripToggle')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const strip = document.getElementById('agentStrip');
+      const btn = document.getElementById('agentStripToggle');
+      if (!strip || !btn) return;
+      const isOpen = strip.style.display !== 'none';
+      strip.style.display = isOpen ? 'none' : 'flex';
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      updateAgentSummaryPill();
+    });
+    document.addEventListener('click', (e) => {
+      const strip = document.getElementById('agentStrip');
+      const btn = document.getElementById('agentStripToggle');
+      if (!strip || !btn || strip.style.display === 'none') return;
+      if (!e.target.closest('#agentStrip') && !e.target.closest('#agentStripToggle')) {
+        strip.style.display = 'none';
+        btn.setAttribute('aria-expanded', 'false');
+        updateAgentSummaryPill();
+      }
+    });
+
+    document.getElementById('mediaSignalsHeaderBtn').addEventListener('click', () => toggleAddin('useMedia'));
     document.getElementById('retailBoostHeaderBtn').addEventListener('click', () => toggleAddin('useRetail'));
     document.getElementById('parabGateHeaderBtn').addEventListener('click', () => toggleAddin('requireParabolicGate'));
     document.getElementById('oversoldGateHeaderBtn').addEventListener('click', () => toggleAddin('requireOversoldGate'));
