@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.12)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.13)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1477,6 +1477,20 @@
     .cp-cmp-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 7px; font-variant-numeric: tabular-nums; }
     .cp-cmp-tbl th, .cp-cmp-tbl td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; text-align: right; }
     .cp-cmp-tbl th:first-child, .cp-cmp-tbl td:first-child { text-align: left; }
+    .score-bar-wrap { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+    .score-bar-num { min-width: 22px; text-align: right; font-weight: 700; font-size: 12.5px; }
+    .score-bar-track { position: relative; width: 58px; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: visible; flex-shrink: 0; }
+    .score-bar-fill { height: 100%; border-radius: 999px; }
+    .score-bar-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #0f172a; border-radius: 1px; opacity: 0.7; }
+    .pf-company-name { font-size: 11px; color: var(--ink-muted); max-width: 185px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+    .pf-mobile-cards { display: none; }
+    @media (max-width: 640px) {
+      .pf-desktop-table { display: none; }
+      .pf-mobile-cards { display: flex; flex-direction: column; gap: 8px; }
+      .pf-mcard { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; cursor: pointer; }
+      .pf-mcard-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+      .pf-mcard-bars { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-secondary); }
+    }
   </style>
 </head>
 <body>
@@ -1488,7 +1502,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.12</span>
+        <span class="version-badge" id="versionBadge">v12.13</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1765,7 +1779,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.12</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.13</strong></div>
     </footer>
   </div>
 
@@ -1796,7 +1810,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.12";
+    const APP_VERSION = "v12.13";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -1886,7 +1900,7 @@
         aborted: false,
         progressText: '',
         progressPct: 0,
-        sortBy: 'topRisk', // 'topRisk' | 'bottomSetup' | 'perf' | 'ticker'
+        sortBy: 'closest', // 'closest' | 'topRisk' | 'bottomSetup' | 'perf' | 'ticker'
       },
       suiteResults: [],
       suiteRunning: false,
@@ -6329,6 +6343,15 @@
       if (view === 'backtest') {
         renderBacktestPanel();
       }
+      // Sync URL hash for Back/Forward navigation and shareable deep links
+      const targetHash = view === 'stock' && state.market?.ticker
+        ? `#stock/${encodeURIComponent(state.market.ticker)}`
+        : view === 'backtest'
+          ? '#backtest'
+          : '#radar';
+      if (window.location.hash !== targetHash && !uiHydrating) {
+        try { window.history.pushState(null, '', targetHash); } catch {}
+      }
     }
 
     function inspectPortfolioStock(ticker) {
@@ -6478,14 +6501,19 @@
       }
 
       // Sort rows
-      const key = pf.sortBy;
+      const key = pf.sortBy || 'closest';
       rows.sort((a, b) => {
         if (a.error && !b.error) return 1;
         if (!a.error && b.error) return -1;
         if (key === 'ticker') return a.ticker.localeCompare(b.ticker);
         if (key === 'bottomSetup') return (b.latestBottomSetup ?? -1) - (a.latestBottomSetup ?? -1);
+        if (key === 'topRisk') return (b.latestTopRisk ?? -1) - (a.latestTopRisk ?? -1);
         if (key === 'perf') return (b.perfPct ?? -999) - (a.perfPct ?? -999);
-        return (b.latestTopRisk ?? -1) - (a.latestTopRisk ?? -1);
+        // Default: closest to firing (highest max of Bottom Setup or Top Risk)
+        const aMax = Math.max(a.latestTopRisk ?? 0, a.latestBottomSetup ?? 0);
+        const bMax = Math.max(b.latestTopRisk ?? 0, b.latestBottomSetup ?? 0);
+        if (bMax !== aMax) return bMax - aMax;
+        return ((b.latestTopRisk ?? 0) + (b.latestBottomSetup ?? 0)) - ((a.latestTopRisk ?? 0) + (a.latestBottomSetup ?? 0));
       });
       return rows;
     }
@@ -6576,16 +6604,34 @@
         </span>`;
       }).join('');
 
+      const renderScoreBar = (val, thresh, color, firingCls) => {
+        const v = Math.max(0, Math.min(100, Number(val) || 0));
+        const th = Math.max(20, Math.min(95, Number(thresh) || 60));
+        const firing = v >= th;
+        return `
+          <span class="score-bar-wrap" title="${v}/100 (fires at ${th})">
+            <span class="score-bar-num tabular ${firing ? firingCls : ''}">${v}</span>
+            <span class="score-bar-track">
+              <span class="score-bar-fill" style="display:block;width:${v}%;background:${color};"></span>
+              <span class="score-bar-tick" style="left:${th}%;"></span>
+            </span>
+          </span>
+        `;
+      };
+
+      const emptyPerfLabel = (r) => {
+        const totalPins = (r.topCount || 0) + (r.botCount || 0);
+        return totalPins > 0
+          ? `<span style="font-size:11.5px;color:var(--ink-muted);" title="Signals fired within the last ${h} days — forward window not complete yet">Too recent</span>`
+          : `<span style="font-size:11.5px;color:var(--ink-muted);">No signals</span>`;
+      };
+
       const tableRowsHtml = rows.map((r) => {
         if (r.error) {
           return `<tr><td><strong>${esc(r.ticker)}</strong></td><td colspan="7" style="color:var(--c-neg-ink)">✕ ${esc(r.error)}</td></tr>`;
         }
-        const topBadge = r.latestTopRisk >= state.tuning.topThreshold
-          ? `<span class="badge badge-neg">▼ ${r.latestTopRisk}</span>`
-          : `<span class="tabular">${r.latestTopRisk}</span>`;
-        const botBadge = r.latestBottomSetup >= state.tuning.bottomThreshold
-          ? `<span class="badge badge-pos">▲ ${r.latestBottomSetup}</span>`
-          : `<span class="tabular">${r.latestBottomSetup}</span>`;
+        const topBar = renderScoreBar(r.latestTopRisk, state.tuning.topThreshold, '#dc2626', 'neg');
+        const botBar = renderScoreBar(r.latestBottomSetup, state.tuning.bottomThreshold, '#2563eb', 'pos');
         const fc = pf.records?.[r.ticker]?.fund?.forecaster;
         const pxEnd = pf.records?.[r.ticker]?.market?.stockSeries?.at?.(-1)?.close ?? pf.records?.[r.ticker]?.market?.summary?.endPrice;
         const tgtUp = (fc?.targetConsensus && pxEnd > 0) ? Math.round(((fc.targetConsensus - pxEnd) / pxEnd) * 100) : null;
@@ -6594,17 +6640,47 @@
           : '';
         return `
           <tr data-pf-row="${esc(r.ticker)}" style="cursor:pointer;" title="Click to open ${esc(r.ticker)} in Stock Deep-Dive">
-            <td><strong style="color:var(--c-dir);text-decoration:underline;text-underline-offset:2px;">${esc(r.ticker)}</strong> <span style="font-size:11px;color:var(--ink-muted)">${esc(r.companyName).slice(0, 22)}</span>${fcMeta}</td>
-            <td class="num">${fmtSigned(r.buyHold, '%')}</td>
-            <td class="num">${topBadge}</td>
-            <td class="num">${botBadge}</td>
+            <td>
+              <strong style="color:var(--c-dir);text-decoration:underline;text-underline-offset:2px;">${esc(r.ticker)}</strong>
+              <span class="pf-company-name" title="${esc(r.companyName)}">${esc(r.companyName)}</span>
+              ${fcMeta}
+            </td>
+            <td class="num ${r.buyHold >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.buyHold, '%')}</td>
+            <td class="num">${botBar}</td>
+            <td class="num">${topBar}</td>
             ${isTrim
               ? `<td class="num">${r.timeInvestedPct ?? 100}% <span style="font-size:11px;color:var(--ink-muted)">(${r.trimCount || 0}T/${r.exitCount || 0}X)</span></td><td class="num">${r.maxDrawdownPct !== undefined ? fmtSigned(r.maxDrawdownPct, '%') : '—'} <span style="font-size:11px;color:var(--ink-muted)">(${r.bhMaxDrawdownPct !== undefined ? fmtSigned(r.bhMaxDrawdownPct, '%') : '—'})</span></td>`
               : `<td class="num">${r.topCount} ▼ / ${r.botCount} ▲</td>`}
-            <td class="num active-col">${r.perfPct !== null ? fmtSigned(r.perfPct, '%') : '—'}</td>
-            <td class="num">${r.edgePct !== null ? fmtSigned(r.edgePct, '%') : '—'}</td>
+            <td class="num active-col ${r.perfPct !== null ? (r.perfPct >= 0 ? 'pos' : 'neg') : ''}">${r.perfPct !== null ? `<strong>${fmtSigned(r.perfPct, '%')}</strong>` : emptyPerfLabel(r)}</td>
+            <td class="num ${r.edgePct !== null ? (r.edgePct >= 0 ? 'pos' : 'neg') : ''}">${r.edgePct !== null ? fmtSigned(r.edgePct, '%') : (r.perfPct === null ? '' : '—')}</td>
             <td><button type="button" class="btn-subtle" data-pf-inspect="${esc(r.ticker)}">Inspect</button></td>
           </tr>
+        `;
+      }).join('');
+
+      const mobileCardsHtml = rows.map((r) => {
+        if (r.error) {
+          return `<div class="pf-mcard"><strong>${esc(r.ticker)}</strong> <span style="color:var(--c-neg-ink);font-size:12px;">✕ ${esc(r.error)}</span></div>`;
+        }
+        const topBar = renderScoreBar(r.latestTopRisk, state.tuning.topThreshold, '#dc2626', 'neg');
+        const botBar = renderScoreBar(r.latestBottomSetup, state.tuning.bottomThreshold, '#2563eb', 'pos');
+        const perfHtml = r.perfPct !== null
+          ? `<strong class="tabular ${r.perfPct >= 0 ? 'pos' : 'neg'}" style="font-size:14px;">${fmtSigned(r.perfPct, '%')}</strong>`
+          : emptyPerfLabel(r);
+        return `
+          <div class="pf-mcard" data-pf-row="${esc(r.ticker)}">
+            <div class="pf-mcard-top">
+              <div style="min-width:0;">
+                <strong style="color:var(--c-dir);font-size:14px;">${esc(r.ticker)}</strong>
+                <span class="pf-company-name" style="margin-left:5px;max-width:140px;">${esc(r.companyName)}</span>
+              </div>
+              <div>${perfHtml}</div>
+            </div>
+            <div class="pf-mcard-bars">
+              <span>Bottom ${botBar}</span>
+              <span>Top ${topBar}</span>
+            </div>
+          </div>
         `;
       }).join('');
 
@@ -6922,9 +6998,9 @@
                 ? (avgBh !== null ? `Equal-wt Full-Period Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute')
                 : (avgHorizonBh !== null ? `Equal-wt +${h}D Buy & Hold: ${fmtSigned(avgHorizonBh, '%')}` : (avgBh !== null ? `Full-Period Buy & Hold: ${fmtSigned(avgBh, '%')}` : 'Run scan to compute'))}</div>
           </div>
-          <div class="bt-kpi">
-            <div class="bt-kpi-label">Portfolio Edge vs. Index</div>
-            <div class="bt-kpi-val">${avgEdge !== null ? fmtSigned(avgEdge, '%') : '—'}</div>
+          <div class="bt-kpi" title="Formula: equal-weight average of signal-level relative alpha vs. the benchmark over each signal's own +${h}D window (Top/Sell signals invert sign so a stock drop counts as positive edge).">
+            <div class="bt-kpi-label">Portfolio Edge vs. Index ⓘ</div>
+            <div class="bt-kpi-val ${avgEdge !== null ? (avgEdge >= 0 ? 'pos' : 'neg') : ''}">${avgEdge !== null ? fmtSigned(avgEdge, '%') : '—'}</div>
             <div style="font-size:11px;color:var(--ink-secondary);margin-top:2px;">${avgBench !== null ? `Avg Benchmark: ${fmtSigned(avgBench, '%')} (+ is good)` : '+ means beat index'}</div>
           </div>
         </div>
@@ -6932,21 +7008,22 @@
         ${rows.length ? `
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
             <span class="sc-label">Sort Radar By:</span>
-            <button type="button" class="btn-subtle" data-pf-sort="topRisk" style="${pf.sortBy === 'topRisk' ? 'border-color:#0f172a;color:#0f172a;' : ''}">▼ Top Risk</button>
-            <button type="button" class="btn-subtle" data-pf-sort="bottomSetup" style="${pf.sortBy === 'bottomSetup' ? 'border-color:#0f172a;color:#0f172a;' : ''}">▲ Bottom Setup</button>
-            <button type="button" class="btn-subtle" data-pf-sort="perf" style="${pf.sortBy === 'perf' ? 'border-color:#0f172a;color:#0f172a;' : ''}">Performance</button>
-            <button type="button" class="btn-subtle" data-pf-sort="ticker" style="${pf.sortBy === 'ticker' ? 'border-color:#0f172a;color:#0f172a;' : ''}">Ticker</button>
+            <button type="button" class="btn-subtle" data-pf-sort="closest" style="${(pf.sortBy || 'closest') === 'closest' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Closest to firing</button>
+            <button type="button" class="btn-subtle" data-pf-sort="topRisk" style="${pf.sortBy === 'topRisk' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">▼ Top Risk</button>
+            <button type="button" class="btn-subtle" data-pf-sort="bottomSetup" style="${pf.sortBy === 'bottomSetup' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">▲ Bottom Setup</button>
+            <button type="button" class="btn-subtle" data-pf-sort="perf" style="${pf.sortBy === 'perf' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Performance</button>
+            <button type="button" class="btn-subtle" data-pf-sort="ticker" style="${pf.sortBy === 'ticker' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">A to Z</button>
           </div>
-          <div class="table-scroll">
+          <div class="table-scroll pf-desktop-table">
             <table>
               <thead>
                 <tr>
                   <th>Stock</th>
                   <th class="num">Buy &amp; Hold</th>
-                  <th class="num">Latest ▼ Top Risk</th>
-                  <th class="num">Latest ▲ Bottom</th>
-                  ${isTrim ? `<th class="num">Time In Mkt</th><th class="num">Max DD (vs B&amp;H)</th>` : `<th class="num">Pins (▼/▲)</th>`}
-                  <th class="num active-col">${isTrim ? '3-Layer Trim %' : isSim ? 'Trade Sim %' : `+${h}D Signal %`}</th>
+                  <th class="num">Bottom Setup now</th>
+                  <th class="num">Top Risk now</th>
+                  ${isTrim ? `<th class="num">Time In Mkt</th><th class="num">Max DD (vs B&amp;H)</th>` : `<th class="num">Past signals</th>`}
+                  <th class="num active-col">${isTrim ? '3-Layer Trim %' : isSim ? 'Trade Sim %' : `After ${h} days`}</th>
                   <th class="num">Edge vs. Index</th>
                   <th>Chart</th>
                 </tr>
@@ -6954,7 +7031,8 @@
               <tbody>${tableRowsHtml}</tbody>
             </table>
           </div>
-        ` : `<div class="summary-callout">Click <strong>▶ Run Portfolio Scan</strong> above to score all ${pf.tickers.length} stocks across all 5 agents for your selected period and anchor date.</div>`}
+          <div class="pf-mobile-cards">${mobileCardsHtml}</div>
+        ` : `<div class="summary-callout">Click <strong>▶ Run 5-Agent Scan</strong> above to score all ${pf.tickers.length} stocks across all 5 agents for your selected period and anchor date.</div>`}
       `;
 
       // Mount shared Analysis Period / Anchor bar inside Portfolio Calibration box when on Portfolio Radar
@@ -7993,12 +8071,15 @@
             history: state.copilot.messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
             context: {
               activeView: state.activeView,
+              screenerMode: state.garpScreener?.mode || 'garp15',
+              minDropPct: state.garpScreener?.minDropPct || 0,
               portfolioTitle: state.portfolio?.title,
               tickers: (state.portfolio?.tickers || []).slice(0, 15),
               topThreshold: state.tuning?.topThreshold,
               bottomThreshold: state.tuning?.bottomThreshold,
               garpParams: state.garpParams,
-              garpTop: (state.garpScreener?.top15 || []).slice(0, 15),
+              garpTop: (state.garpScreener?.mode === 'garp15' ? (state.garpScreener?.top15 || []) : []).slice(0, 15),
+              dislocatedTop: (state.garpScreener?.mode === 'dislocated' ? getDisplayedScreenerRows() : []).slice(0, 15),
               backtest: state.garpBacktest?.result ? {
                 horizonYears: state.garpBacktest.result.horizonYears,
                 strategyReturnPct: state.garpBacktest.result.strategyReturnPct,
@@ -8051,6 +8132,29 @@
       inp.value = '';
       sendCopilotMessage(val);
     });
+
+    function applyHashRoute() {
+      const h = String(window.location.hash || '').trim();
+      if (!h || h === '#radar') {
+        if (state.activeView !== 'portfolio') setActiveView('portfolio');
+      } else if (h === '#backtest') {
+        if (state.activeView !== 'backtest') setActiveView('backtest');
+      } else if (h.startsWith('#stock/')) {
+        const tk = decodeURIComponent(h.slice(7)).toUpperCase();
+        if (tk && state.market?.ticker !== tk) {
+          if (state.portfolio?.records?.[tk] && !state.portfolio.records[tk].error) {
+            inspectPortfolioStock(tk);
+          } else {
+            document.getElementById('tickerInput').value = tk;
+            runAllAgents();
+          }
+        } else if (state.activeView !== 'stock') {
+          setActiveView('stock');
+        }
+      }
+    }
+    window.addEventListener('hashchange', applyHashRoute);
+    if (window.location.hash) setTimeout(applyHashRoute, 60);
   </script>
 </body>
 </html>
