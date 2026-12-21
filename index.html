@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.11)</title>
+  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.12)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1488,7 +1488,7 @@
           <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.11</span>
+        <span class="version-badge" id="versionBadge">v12.12</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1589,6 +1589,8 @@
         <div id="windowSummaryText">Select a stock and anchor date, or click Inspect on any stock in Portfolio Radar.</div>
         <div id="windowClampWrap"></div>
       </div>
+
+    <div id="deepDiveVerdictBanner" style="display:none;margin-bottom:10px;padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:13px;line-height:1.45;"></div>
 
     <!-- Hero KPI Strip -->
     <section class="kpi-strip" aria-label="Signal Summary">
@@ -1763,7 +1765,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.11</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.12</strong></div>
     </footer>
   </div>
 
@@ -1794,7 +1796,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.11";
+    const APP_VERSION = "v12.12";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -2040,7 +2042,7 @@
       return { cls: 'badge-neg', icon: '⚠' };
     }
 
-    async function callAgent(endpoint, payload, retries = 2) {
+    async function callAgent(endpoint, payload, retries = 2, onRetry = null) {
       let lastErr;
       for (let attempt = 0; attempt <= retries; attempt++) {
         try {
@@ -2049,9 +2051,14 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           });
-          if ([429, 502, 503, 504].includes(res.status) && attempt < retries) {
+          const ct = res.headers.get('content-type') || '';
+          if (([429, 502, 503, 504, 524].includes(res.status) || !ct.includes('application/json')) && attempt < retries) {
+            if (typeof onRetry === 'function') onRetry(attempt + 1, res.status);
             await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
             continue;
+          }
+          if (!ct.includes('application/json')) {
+            throw new Error(`Server returned an unexpected page (HTTP ${res.status}) instead of JSON`);
           }
           const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
           if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -2059,6 +2066,7 @@
         } catch (err) {
           lastErr = err;
           if (attempt < retries) {
+            if (typeof onRetry === 'function') onRetry(attempt + 1, 0);
             await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
             continue;
           }
@@ -2633,20 +2641,24 @@
 
     function buildDatasets() {
       const isRebased = state.signalScale === 'rebased';
-      const rebasePts = (arr, mapFn) => {
+      const rebasePts = (arr, mapFn, respectCoverage = false) => {
         if (!Array.isArray(arr) || !arr.length) return [];
-        const base = typeof arr[0]?.score === 'number' ? arr[0].score : 0;
+        const firstCov = respectCoverage ? arr.find((p) => p.covered !== false && typeof p.score === 'number') : arr[0];
+        const base = typeof firstCov?.score === 'number' ? firstCov.score : 0;
         return arr.map((p) => {
+          if (respectCoverage && p.covered === false) {
+            return { x: p.date, y: null, uncovered: true };
+          }
           const pt = mapFn(p);
           return isRebased ? { ...pt, y: Math.round((p.score ?? 0) - base), absScore: p.score } : pt;
         });
       };
       const stockPts = (state.market?.stockSeries || []).map((p) => ({ x: p.date, y: p.pctReturn, rawClose: p.close }));
       const benchPts = (state.market?.benchmarkSeries || []).map((p) => ({ x: p.date, y: p.pctReturn, rawClose: p.close }));
-      const dirPts = rebasePts(state.dir?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.theme, outlet: p.keyOutlet }));
-      const qualPts = rebasePts(state.qual?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.driver, repack: p.repackagingPct, vol: p.volumeIndex }));
-      const fundPts = rebasePts(state.fund?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.catalyst }));
-      const retailPts = rebasePts(state.retail?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.theme, buzz: p.buzzIndex }));
+      const dirPts = rebasePts(state.dir?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.theme, outlet: p.keyOutlet }), true);
+      const qualPts = rebasePts(state.qual?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.driver, repack: p.repackagingPct, vol: p.volumeIndex }), true);
+      const fundPts = rebasePts(state.fund?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.catalyst }), false);
+      const retailPts = rebasePts(state.retail?.series || [], (p) => ({ x: p.date, y: p.score, meta: p.theme, buzz: p.buzzIndex }), true);
       const volPts = (state.qual?.series || []).map((p) => ({ x: p.date, y: p.volumeIndex ?? 50, volZ: p.volumeZ ?? 0 }));
       const topPts = (state.inflections?.topSignals || []).map((s) => ({ x: s.date, y: s.pricePct, sig: s }));
       const botPts = (state.inflections?.bottomSignals || []).map((s) => ({ x: s.date, y: s.pricePct, sig: s }));
@@ -3405,6 +3417,36 @@
 
       const inf = state.inflections;
       const mSum = state.market.summary || {};
+
+      // Populate Combined Verdict banner right above the 5 Agent KPI cards
+      const vBanner = document.getElementById('deepDiveVerdictBanner');
+      if (vBanner) {
+        const latestTop = inf?.summary?.latestTopRisk ?? 0;
+        const latestBot = inf?.summary?.latestBottomSetup ?? 0;
+        const tTh = state.tuning?.topThreshold || 60;
+        const bTh = state.tuning?.bottomThreshold || 60;
+        let headline = `${state.market.ticker}: Balanced — No Inflection Firing`;
+        let badgeCls = 'badge-neutral';
+        if (latestTop >= tTh) { headline = `${state.market.ticker}: ▼ Top Risk Firing (${latestTop}/${tTh})`; badgeCls = 'badge-neg'; }
+        else if (latestBot >= bTh) { headline = `${state.market.ticker}: ▲ Bottom Setup Firing (${latestBot}/${bTh})`; badgeCls = 'badge-pos'; }
+        const partialAgents = [
+          state.dir?.degraded ? 'Direction' : null,
+          state.qual?.degraded ? 'Quality' : null,
+          state.fund?.degraded ? 'Fundamentals' : null,
+          state.retail?.degraded ? 'Retail' : null,
+        ].filter(Boolean);
+        vBanner.style.display = 'block';
+        vBanner.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span class="badge ${badgeCls}" style="margin-right:8px;font-size:11.5px;">${esc(headline)}</span>
+              <span style="color:var(--ink);font-weight:500;">${esc(dirFundNote)}</span>
+            </div>
+            ${partialAgents.length ? `<span style="font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:2px 8px;border-radius:6px;">⚠ Partial data: ${esc(partialAgents.join(', '))}</span>` : ''}
+          </div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:4px;">${esc(qualityWarning)}</div>
+        `;
+      }
 
       document.getElementById('panelDivContent').innerHTML = `
         <div class="divergence-grid">
@@ -4332,6 +4374,10 @@
         if (garpBtRunBtn) {
           garpBtRunBtn.addEventListener('click', () => runGarpPortfolioBacktest());
         }
+        const retryGarpBtBtn = document.getElementById('retryGarpBtBtn');
+        if (retryGarpBtBtn) {
+          retryGarpBtBtn.addEventListener('click', () => runGarpPortfolioBacktest());
+        }
         const tuneViaCopilotBtn = document.getElementById('garpTuneCopilotBtn');
         if (tuneViaCopilotBtn) {
           tuneViaCopilotBtn.addEventListener('click', () => setCopilotOpen(true));
@@ -5037,19 +5083,19 @@
 
     function getDisplayedScreenerRows() {
       const gs = state.garpScreener;
-      if (gs.mode === 'dislocated') {
-        const minDrop = Number(gs.minDropPct) || 15;
-        let rows = (gs.allRanked || []).filter((r) => typeof r.dd52Pct === 'number' && r.dd52Pct <= -minDrop);
-        if (gs.hideFalling) rows = rows.filter((r) => r.stabilizing);
-        return rows.slice(0, 25);
-      }
-      const base = gs.mode === 'portfolio'
-        ? (gs.allRanked || [])
-        : (gs.top15 || []);
-      let rows = gs.hideExtended ? base.filter((r) => !r.stretchedEntry) : [...base];
+      const base = gs.mode === 'garp15'
+        ? (gs.allRanked?.length && (gs.minDropPct > 0 || gs.hideFalling || gs.hideExtended) ? gs.allRanked : (gs.top15 || []))
+        : (gs.allRanked || []);
+      let rows = [...base];
+      const minDrop = Number(gs.minDropPct) || 0;
+      if (minDrop > 0) rows = rows.filter((r) => typeof r.dd52Pct === 'number' && r.dd52Pct <= -minDrop);
+      if (gs.hideFalling) rows = rows.filter((r) => r.stabilizing !== false);
+      if (gs.hideExtended) rows = rows.filter((r) => !r.stretchedEntry);
       const numOrInf = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : Infinity);
       const numOrNegInf = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : -Infinity);
       rows.sort((a, b) => {
+        if (gs.sortBy === 'drop') return numOrInf(a.dd52Pct) - numOrInf(b.dd52Pct);
+        if (gs.sortBy === 'mrq') return numOrNegInf(b.mrqSalesYoY ?? b.salesYoY) - numOrNegInf(a.mrqSalesYoY ?? a.salesYoY);
         if (gs.sortBy === 'momentum') return numOrNegInf(b.ret6mPct) - numOrNegInf(a.ret6mPct);
         if (gs.sortBy === 'value') return numOrInf(a.pe) - numOrInf(b.pe);
         if (gs.sortBy === 'peg') return numOrInf(a.peg) - numOrInf(b.peg);
@@ -5057,7 +5103,7 @@
         if (gs.sortBy === 'oversold') return numOrInf(a.ext50Pct) - numOrInf(b.ext50Pct);
         return (b.score - a.score) || (numOrInf(a.peg) - numOrInf(b.peg));
       });
-      return rows;
+      return rows.slice(0, gs.mode === 'garp15' && minDrop === 0 ? 15 : 25);
     }
 
     async function runActivePortfolioScreener() {
@@ -5068,6 +5114,8 @@
       gs.mode = 'portfolio';
       gs.title = state.portfolio?.title || 'Active Portfolio';
       gs.sortBy = 'garp';
+      gs.minDropPct = 0;
+      gs.hideFalling = false;
       gs.hideExtended = false;
       gs.open = true;
       gs.error = '';
@@ -5109,6 +5157,8 @@
       gs.mode = 'garp15';
       gs.title = 'GARP-15 Pure Tech';
       gs.sortBy = 'garp';
+      gs.minDropPct = 0;
+      gs.hideFalling = false;
       gs.hideExtended = false;
       gs.open = true;
       gs.error = '';
@@ -5174,6 +5224,9 @@
       gs.loading = true;
       gs.mode = 'dislocated';
       gs.title = 'Dislocated Compounders (Pure Tech 150)';
+      gs.sortBy = 'garp';
+      gs.minDropPct = gs.minDropPct >= 15 ? gs.minDropPct : 15;
+      gs.hideExtended = false;
       gs.open = true;
       gs.error = '';
       gs.progress = forceRefresh ? 'Refreshing Dislocated Compounders across Top 150 Pure Tech...' : 'Checking Dislocated Compounders cache...';
@@ -5241,27 +5294,41 @@
       gb.error = '';
       renderBacktestPanel();
       try {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/backtest/garp-portfolio`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            tickers,
-            horizonYears: gb.horizonYears,
-            redeployCash60d: gb.redeployCash60d,
-            garpExitGuard: gb.garpExitGuard,
-            garpMinEpsYoY: gp.minEpsYoY ?? 10,
-            garpMaxPeg: gp.maxPeg ?? 3.5,
-            taxRegime: gb.taxRegime || 'none',
-            taxAwareTrimGuard: Boolean(gb.taxAwareTrimGuard),
-            benchmark: gb.benchmark || 'XLK',
-            topThreshold: state.tuning?.topThreshold || 60,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        let data = null;
+        let lastErr = null;
+        for (let attempt = 0; attempt <= 1; attempt++) {
+          const res = await fetch(`${ACTIVE_WORKER_URL}/api/backtest/garp-portfolio`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tickers,
+              horizonYears: gb.horizonYears,
+              redeployCash60d: gb.redeployCash60d,
+              garpExitGuard: gb.garpExitGuard,
+              garpMinEpsYoY: gp.minEpsYoY ?? 10,
+              garpMaxPeg: gp.maxPeg ?? 3.5,
+              taxRegime: gb.taxRegime || 'none',
+              taxAwareTrimGuard: Boolean(gb.taxAwareTrimGuard),
+              benchmark: gb.benchmark || 'XLK',
+              topThreshold: state.tuning?.topThreshold || 60,
+            }),
+          });
+          const ct = res.headers.get('content-type') || '';
+          if (!ct.includes('application/json') || [502, 503, 504, 524].includes(res.status)) {
+            lastErr = new Error(`Backtest service returned a temporary gateway error (HTTP ${res.status}). Your settings were kept — click Retry.`);
+            if (attempt === 0) {
+              await new Promise((r) => setTimeout(r, 1400));
+              continue;
+            }
+            throw lastErr;
+          }
+          data = await res.json();
+          if (!res.ok) throw new Error(data.error || `Backtest failed (HTTP ${res.status})`);
+          break;
+        }
         gb.result = data;
       } catch (err) {
-        gb.error = err?.message || 'Multi-year backtest failed';
+        gb.error = err?.message || 'Multi-year backtest failed — click Retry to run again.';
       } finally {
         gb.loading = false;
         renderBacktestPanel();
@@ -5394,7 +5461,7 @@
             </button>
           </div>
 
-          ${gb.error ? `<div style="padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12px;margin-bottom:10px;">⚠ ${esc(gb.error)}</div>` : ''}
+          ${gb.error ? `<div style="padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span>⚠ ${esc(gb.error)}</span><button type="button" id="retryGarpBtBtn" class="btn-subtle" style="height:26px;padding:0 10px;font-size:11.5px;border-color:#fca5a5;color:#991b1b;background:#fff;">↻ Retry Backtest</button></div>` : ''}
 
           ${r ? `
             ${r.taxSummary && r.taxSummary.regime !== 'none' ? `
@@ -6138,6 +6205,8 @@
 
       pf.running = true;
       pf.aborted = false;
+      pf.retryNotice = '';
+      pf.setupCollapsed = false;
       const sameWindow = pf.lastScan
         && pf.lastScan.anchorDate === anchorDate
         && pf.lastScan.periodMonths === periodMonths
@@ -6175,14 +6244,19 @@
           pf.progressText = `⟳ Scanning ${completed + 1}/${total}: ${ticker}...`;
           renderPortfolioPanel();
           try {
-            const market = await callAgent('/api/agent/market', { ticker, anchorDate, periodMonths, benchmark, forceRefresh });
+            const notifyRetry = (label) => () => {
+              pf.retryNotice = `${label} didn't respond for ${ticker}. Retrying automatically...`;
+              renderPortfolioPanel();
+            };
+            const market = await callAgent('/api/agent/market', { ticker, anchorDate, periodMonths, benchmark, forceRefresh }, 2, notifyRetry('Market & Index'));
             const p = { ticker: market.ticker, companyName: market.companyName, anchorDate, periodMonths, forceRefresh };
             const [rDir, rQual, rFund, rRet] = await Promise.allSettled([
-              callAgent('/api/agent/narrative-direction', p),
-              callAgent('/api/agent/narrative-quality', p),
-              callAgent('/api/agent/fundamentals', p),
-              callAgent('/api/agent/retail-sentiment', p),
+              callAgent('/api/agent/narrative-direction', p, 2, notifyRetry('Narrative Direction')),
+              callAgent('/api/agent/narrative-quality', p, 2, notifyRetry('Narrative Quality')),
+              callAgent('/api/agent/fundamentals', p, 2, notifyRetry('Fundamentals')),
+              callAgent('/api/agent/retail-sentiment', p, 2, notifyRetry('Retail Sentiment')),
             ]);
+            pf.retryNotice = '';
             const fallbackAgent = (name, r) => (r.status === 'fulfilled' ? r.value : { degraded: true, status: 'degraded', series: [], summary: {}, degradedReasons: [`${name}: ${r.reason?.message || 'failed'}`] });
             const dir = fallbackAgent('Direction', rDir);
             const qual = fallbackAgent('Quality', rQual);
@@ -6200,6 +6274,8 @@
 
       await Promise.all(Array.from({ length: Math.min(concurrency, total) }, (_, idx) => workerLoop(idx)));
       pf.running = false;
+      pf.retryNotice = '';
+      if (!pf.aborted && completed > 0) pf.setupCollapsed = true;
       pf.progressText = pf.aborted
         ? `■ Stopped after ${completed}/${total} stocks.`
         : `✓ Completed scan of ${completed}/${total} stocks (Anchor ${anchorDate}, ±${periodMonths}M).`;
@@ -6532,7 +6608,66 @@
         `;
       }).join('');
 
+      const setupCollapsed = Boolean(pf.setupCollapsed && !pf.running && validRows.length > 0);
+      const tTh = state.tuning.topThreshold || 60;
+      const bTh = state.tuning.bottomThreshold || 60;
+      const firingTop = validRows.filter((r) => r.latestTopRisk >= tTh);
+      const firingBot = validRows.filter((r) => r.latestBottomSetup >= bTh);
+      const topLeader = [...validRows].sort((a, b) => b.latestTopRisk - a.latestTopRisk)[0];
+      const botLeader = [...validRows].sort((a, b) => b.latestBottomSetup - a.latestBottomSetup)[0];
+      let verdictTitle = '';
+      let verdictSub = '';
+      if (!pf.running && validRows.length > 0) {
+        if (firingTop.length || firingBot.length) {
+          const parts = [];
+          if (firingTop.length) parts.push(`${firingTop.length} ▼ Top Risk (${firingTop.slice(0, 3).map((x) => x.ticker).join(', ')})`);
+          if (firingBot.length) parts.push(`${firingBot.length} ▲ Bottom Setup (${firingBot.slice(0, 3).map((x) => x.ticker).join(', ')})`);
+          verdictTitle = `${firingTop.length + firingBot.length} signal${firingTop.length + firingBot.length === 1 ? '' : 's'} firing now`;
+          verdictSub = parts.join(' · ');
+        } else {
+          verdictTitle = 'No stock is firing a signal';
+          const nearBotCnt = botLeader ? validRows.filter((r) => r.latestBottomSetup === botLeader.latestBottomSetup).length : 0;
+          const botGap = botLeader ? Math.max(0, bTh - botLeader.latestBottomSetup) : bTh;
+          verdictSub = botLeader
+            ? `${nearBotCnt} of ${validRows.length} are at ${botLeader.latestBottomSetup} on Bottom Setup (${botGap} pts short of ${bTh}). Highest Top Risk is ${topLeader.ticker} at ${topLeader.latestTopRisk}.`
+            : `All scanned stocks are below the ${tTh}/${bTh} thresholds.`;
+        }
+      }
+      // Compute inline partial-data warning for completed scans
+      let partialWarnHtml = '';
+      if (!pf.running && validRows.length > 0) {
+        const gaps = [];
+        const checkGap = (key, label) => {
+          const degCnt = validRows.filter((r) => pf.records[r.ticker]?.[key]?.degraded).length;
+          if (degCnt > 0) gaps.push(`${label} (${degCnt}/${validRows.length})`);
+        };
+        checkGap('dir', 'Direction');
+        checkGap('qual', 'Quality');
+        checkGap('fund', 'Fundamentals');
+        checkGap('retail', 'Retail');
+        if (gaps.length) {
+          partialWarnHtml = `
+            <div style="margin-top:8px;padding:8px 12px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:12px;color:#92400e;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span>⚠ <strong>Scores rest on partial data.</strong> Gaps in ${esc(gaps.join(', '))}.</span>
+              <button type="button" id="pfSeeCoverageLink" style="background:none;border:none;color:#92400e;font-weight:700;text-decoration:underline;cursor:pointer;font-size:12px;padding:0;">See coverage</button>
+            </div>
+          `;
+        }
+      }
+
       container.innerHTML = `
+        ${setupCollapsed ? `
+          <div style="margin:0 0 12px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="font-size:13px;color:var(--ink);">
+              <strong>${esc(pf.title)}</strong>
+              <span style="color:var(--ink-secondary);margin-left:8px;">${pf.tickers.length} stocks · ±${state.periodMonths}M · Fires at ${tTh}/${bTh}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="pfEditSetupBtn" class="btn-subtle" style="height:32px;padding:0 12px;font-size:12px;">Edit setup &amp; screeners</button>
+              <button type="button" id="pfScanAgainBtn" class="btn-primary" style="height:32px;padding:0 12px;font-size:12px;">▶ Scan again</button>
+            </div>
+          </div>
+        ` : `
         <div class="pf-builder">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <div>
@@ -6550,13 +6685,11 @@
             <button type="button" id="pfBuildBtn" class="btn-subtle" style="height:38px;padding:0 14px;">✨ Build List</button>
             ${pf.running
               ? `<button type="button" id="pfStopBtn" class="btn-primary" style="background:#991b1b;border-color:#991b1b;">■ Stop Scan</button>`
-              : `<button type="button" id="pfRunBtn" class="btn-primary">▶ Run Portfolio Scan (${pf.tickers.length})</button>`}
+              : `<button type="button" id="pfRunBtn" class="btn-primary">▶ Run 5-Agent Scan (${pf.tickers.length})</button>`}
           </div>
 
           <div class="pf-chips" style="margin-top:10px;">
             <span class="preset-label">Presets:</span>
-            <button type="button" id="pfScreenGarpBtn" class="btn-subtle" style="${pf.activePreset === 'garp-15' ? 'border-color:#0f766e;color:#fff;background:#0f766e;font-weight:700;' : 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;'}">⚡ Screen GARP-15</button>
-            <button type="button" id="pfScreenDislocatedBtn" class="btn-subtle" style="${pf.activePreset === 'dislocated-15' ? 'border-color:#7c3aed;color:#fff;background:#7c3aed;font-weight:700;' : 'border-color:#7c3aed;color:#6d28d9;background:#f5f3ff;font-weight:600;'}" title="Accelerating fundamentals + ≥15% 52W drop (Valuation Reset &amp; Bathwater, CapEx-aware)">💎 Dislocated Compounders</button>
             <button type="button" class="btn-subtle" data-pf-preset="tech-150" style="${pf.activePreset === 'tech-150' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Top 150 Pure Tech</button>
             <button type="button" class="btn-subtle" data-pf-preset="ai-semis" style="${pf.activePreset === 'ai-semis' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">AI Semis (15)</button>
             <button type="button" class="btn-subtle" data-pf-preset="mag-7" style="${pf.activePreset === 'mag-7' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Mag 7 (7)</button>
@@ -6565,17 +6698,19 @@
             <button type="button" class="btn-subtle" data-pf-preset="ndx-100" style="${pf.activePreset === 'ndx-100' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Full NASDAQ-100 (100)</button>
           </div>
 
+          <div class="pf-chips" style="margin-top:8px;">
+            <span class="preset-label">Quant Screeners (Zero Tokens):</span>
+            <button type="button" id="pfScreenGarpBtn" class="btn-subtle" style="${state.garpScreener.open && state.garpScreener.mode === 'garp15' ? 'border-color:#0f766e;color:#fff;background:#0f766e;font-weight:700;' : 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;'}">⚡ GARP-15 (Top 150)</button>
+            <button type="button" id="pfScreenDislocatedBtn" class="btn-subtle" style="${state.garpScreener.open && state.garpScreener.mode === 'dislocated' ? 'border-color:#0f766e;color:#fff;background:#0f766e;font-weight:700;' : 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;'}" title="Accelerating fundamentals + ≥15% 52W drop (MRQ Rev + CapEx-aware)">💎 Dislocated Compounders (Top 150)</button>
+            <button type="button" id="pfScreenActiveBtn" class="btn-subtle" style="${state.garpScreener.open && state.garpScreener.mode === 'portfolio' ? 'border-color:#0f766e;color:#fff;background:#0f766e;font-weight:700;' : 'border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;'}" ${!pf.tickers.length || state.garpScreener.loading ? 'disabled' : ''}>📊 Screen Active Portfolio (${Math.min(25, pf.tickers.length)})</button>
+          </div>
+
           ${savedHtml}
           <div id="pfSyncBar" style="margin-top:8px;">${buildSyncHtml()}</div>
 
           <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-              <div style="font-size:12px;color:var(--ink-secondary);">
-                <strong>${esc(pf.title)}</strong> (${pf.tickers.length} stocks)${pf.description ? ` — ${esc(pf.description)}` : ''}
-              </div>
-              <button type="button" id="pfScreenActiveBtn" class="btn-subtle" style="height:26px;padding:0 10px;font-size:11.5px;border-color:#0f766e;color:#0f766e;background:#f0fdfa;font-weight:600;" ${!pf.tickers.length || state.garpScreener.loading ? 'disabled' : ''}>
-                📊 Screen This Portfolio (${Math.min(25, pf.tickers.length)})
-              </button>
+            <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;">
+              <strong>${esc(pf.title)}</strong> (${pf.tickers.length} stocks)${pf.description ? ` — ${esc(pf.description)}` : ''}
             </div>
             <div class="pf-chips">
               ${chipsHtml}
@@ -6585,9 +6720,11 @@
 
           <div class="pf-progress-wrap ${pf.running || pf.progressText ? 'active' : ''}">
             <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:4px;">${esc(pf.progressText)}</div>
+            ${pf.retryNotice ? `<div style="margin:6px 0;padding:7px 10px;border-radius:7px;background:#fffbeb;border:1px solid #fde68a;font-size:12px;color:#92400e;">⚠ ${esc(pf.retryNotice)}</div>` : ''}
             ${pf.running ? `<div class="pf-progress-track"><div class="pf-progress-fill" style="width:${pf.progressPct}%"></div></div>` : ''}
           </div>
         </div>
+        `}
 
         ${state.garpScreener.open ? (() => {
           const gs = state.garpScreener;
@@ -6599,51 +6736,56 @@
           if (gp.above200Only) garpTags.push('> 200DMA');
           const dispRows = getDisplayedScreenerRows();
           const sortOpts = [
-            ['garp', 'GARP Score'],
-            ['momentum', 'Momentum 6M'],
-            ['value', 'Low P/E'],
-            ['peg', 'Low PEG'],
+            ['garp', 'Score'],
+            ['drop', '52W Drop'],
+            ['mrq', 'Rev / MRQ'],
             ['growth', 'EPS Growth'],
+            ['peg', 'Low PEG'],
+            ['value', 'Low P/E'],
             ['oversold', 'Oversold 50D'],
           ];
           return `
-          <div id="garpScreenerPanel" class="card" style="margin:0 0 12px;padding:14px;border-color:${gs.mode === 'dislocated' ? '#ddd6fe' : '#99f6e4'};background:${gs.mode === 'dislocated' ? '#faf5ff' : '#f8fffe'};">
+          <div id="garpScreenerPanel" class="card" style="margin:0 0 12px;padding:14px;border-color:#99f6e4;background:#f8fffe;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-              <div>
-                <strong style="font-size:14px;color:${gs.mode === 'dislocated' ? '#6d28d9' : '#0f766e'};">${gs.mode === 'dislocated' ? '💎 Live Dislocated Compounders Screener' : gs.mode === 'portfolio' ? `📊 Live Portfolio Screener — ${esc(gs.title)}` : '⚡ Live GARP-15 Pure Tech Screener'} (Zero Tokens)</strong>
-                <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">
-                  ${gs.loading
-                    ? esc(gs.progress || 'Screening stocks...')
-                    : gs.mode === 'dislocated'
-                      ? `Found ${dispRows.length} stocks down ≥${gs.minDropPct || 15}% from 52W high with accelerating fundamentals out of ${gs.totalCount} Pure Tech leaders (CapEx-aware).`
-                      : gs.mode === 'portfolio'
-                        ? `Screened ${dispRows.length}/${gs.totalCount} active stocks (${gs.eligibleCount} pass strict GARP criteria) · Sort or prune before backtesting.`
-                        : `Ranked ${gs.eligibleCount} eligible stocks out of ${gs.totalCount} Pure Tech leaders (Trend + 100%-Capped PEG + Rev Confirm + Turnarounds).`}
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong style="font-size:14px;color:#0f766e;">Live Quant Screener (Zero Tokens)</strong>
+                <div class="sc-switch" role="tablist" aria-label="Screener lens">
+                  <button type="button" data-scr-lens="garp15" class="${gs.mode === 'garp15' ? 'active' : ''}">⚡ GARP-15</button>
+                  <button type="button" data-scr-lens="dislocated" class="${gs.mode === 'dislocated' ? 'active' : ''}">💎 Dislocated</button>
+                  <button type="button" data-scr-lens="portfolio" class="${gs.mode === 'portfolio' ? 'active' : ''}">📊 Active (${Math.min(25, pf.tickers.length)})</button>
                 </div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                ${dispRows.length ? `<button type="button" id="garpLoadIntoPfBtn" class="btn-primary" style="height:32px;padding:0 12px;font-size:12px;">✓ Keep These ${dispRows.length} in Portfolio</button>` : ''}
-                ${dispRows.length ? `<button type="button" id="garpRunBtFromScreenBtn" class="btn-subtle" style="height:32px;padding:0 10px;font-size:12px;">📈 1Y–5Y Backtest</button>` : ''}
-                <button type="button" id="garpRefreshBtn" class="btn-subtle" style="height:32px;padding:0 10px;font-size:12px;" ${gs.loading ? 'disabled' : ''}>↻ Refresh</button>
-                <button type="button" id="garpCloseBtn" class="btn-subtle" style="height:32px;padding:0 10px;font-size:12px;">✕ Close</button>
+                ${dispRows.length ? `<button type="button" id="garpLoadIntoPfBtn" class="btn-primary" style="height:30px;padding:0 12px;font-size:12px;">✓ Keep These ${dispRows.length} in Portfolio</button>` : ''}
+                ${dispRows.length ? `<button type="button" id="garpRunBtFromScreenBtn" class="btn-subtle" style="height:30px;padding:0 10px;font-size:12px;">📈 1Y–5Y Backtest</button>` : ''}
+                <button type="button" id="garpRefreshBtn" class="btn-subtle" style="height:30px;padding:0 10px;font-size:12px;" ${gs.loading ? 'disabled' : ''}>↻ Refresh</button>
+                <button type="button" id="garpCloseBtn" class="btn-subtle" style="height:30px;padding:0 10px;font-size:12px;">✕ Close</button>
               </div>
             </div>
-            ${!gs.loading && gs.mode === 'dislocated' && gs.allRanked.length ? `
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                <span style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);">52W Drop Filter:</span>
-                ${[15, 20, 25].map((d) => `<button type="button" class="btn-subtle" data-disl-drop="${d}" style="height:26px;padding:0 9px;font-size:11.5px;${(gs.minDropPct || 15) === d ? 'background:#6d28d9;color:#fff;border-color:#6d28d9;font-weight:700;' : ''}">≥ ${d}% Drop</button>`).join('')}
-                <button type="button" id="dislHideFallBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;${gs.hideFalling ? 'border-color:#0f766e;background:#ccfbf1;color:#0f766e;font-weight:700;' : ''}">${gs.hideFalling ? '✓' : '○'} Stabilizing Only (≥ 20DMA)</button>
-              </div>
-            ` : (!gs.loading && (gs.allRanked.length || gs.top15.length) ? `
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">
+              ${gs.loading
+                ? esc(gs.progress || 'Screening stocks...')
+                : gs.mode === 'dislocated'
+                  ? `Showing ${dispRows.length} dislocated compounders (accelerating fundamentals + MRQ Rev + CapEx-aware) from Top ${gs.totalCount} Pure Tech. Click any row to inspect.`
+                  : gs.mode === 'portfolio'
+                    ? `Screened ${dispRows.length}/${gs.totalCount} stocks in "${esc(gs.title)}" (${gs.eligibleCount} pass GARP). Click any row to inspect.`
+                    : `Showing ${dispRows.length} of ${gs.eligibleCount} eligible stocks from Top ${gs.totalCount} Pure Tech (100%-Capped PEG + Rev Confirm + Turnarounds). Click any row to inspect.`}
+            </div>
+            ${!gs.loading && (gs.allRanked.length || gs.top15.length) ? `
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
                 <span style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);">Sort:</span>
                 ${sortOpts.map(([k, lbl]) => `<button type="button" class="btn-subtle" data-scr-sort="${k}" style="height:26px;padding:0 9px;font-size:11.5px;${gs.sortBy === k ? 'background:#0f172a;color:#fff;border-color:#0f172a;font-weight:700;' : ''}">${lbl}</button>`).join('')}
-                <button type="button" id="scrHideExtBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;${gs.hideExtended ? 'border-color:#0f766e;background:#ccfbf1;color:#0f766e;font-weight:700;' : ''}">${gs.hideExtended ? '✓' : '○'} Hide Extended (&gt; +12% 50D)</button>
-                <button type="button" id="scrTuneGarpBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;border-style:dashed;" title="Click to tune GARP rules via Copilot prompt">💬 GARP Rules: ${esc(garpTags.join(' · '))}</button>
               </div>
-            ` : '')}
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);">Filter:</span>
+                ${[[0, 'Any Drop'], [15, '≥15% Drop'], [20, '≥20% Drop'], [25, '≥25% Drop']].map(([d, lbl]) => `<button type="button" class="btn-subtle" data-disl-drop="${d}" style="height:26px;padding:0 9px;font-size:11.5px;${(Number(gs.minDropPct) || 0) === d ? 'background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700;' : ''}">${lbl}</button>`).join('')}
+                <button type="button" id="dislHideFallBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;${gs.hideFalling ? 'border-color:#0f766e;background:#ccfbf1;color:#0f766e;font-weight:700;' : ''}">${gs.hideFalling ? '✓' : '○'} Stabilizing (≥20D)</button>
+                <button type="button" id="scrHideExtBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;${gs.hideExtended ? 'border-color:#0f766e;background:#ccfbf1;color:#0f766e;font-weight:700;' : ''}">${gs.hideExtended ? '✓' : '○'} Hide Extended</button>
+                <button type="button" id="scrTuneGarpBtn" class="btn-subtle" style="height:26px;padding:0 9px;font-size:11.5px;border-style:dashed;" title="Click to tune rules via Strategy Copilot">💬 Rules: ${esc(garpTags.join(' · '))}</button>
+              </div>
+            ` : ''}
             ${gs.error ? `<div style="color:#991b1b;font-size:12px;margin-bottom:8px;">⚠ ${esc(gs.error)}</div>` : ''}
-            ${dispRows.length && gs.mode === 'dislocated' ? `
+            ${dispRows.length ? `
               <div style="overflow-x:auto;">
                 <table class="data-table">
                   <thead>
@@ -6653,97 +6795,78 @@
                       <th class="num">Score</th>
                       <th class="num">Close</th>
                       <th class="num">52W Drop</th>
-                      <th class="num">vs 20D</th>
-                      <th class="num">EPS Accel (Δ)</th>
-                      <th class="num">Rev YoY</th>
-                      <th class="num">OpM Δ</th>
-                      <th class="num">PEG</th>
-                      <th>Cause</th>
+                      <th class="num">vs 50D · 20D</th>
+                      <th class="num">P/E · PEG</th>
+                      <th class="num">EPS YoY (Δ)</th>
+                      <th class="num">Rev YoY (MRQ)</th>
+                      <th>Tag / Cause</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${dispRows.map((r, i) => `
-                      <tr>
+                      <tr data-scr-open-stock="${esc(r.ticker)}" style="cursor:pointer;" title="Click to inspect ${esc(r.ticker)} in Stock Deep-Dive">
                         <td class="num">${i + 1}</td>
                         <td>
-                          <strong>${esc(r.ticker)}</strong>
-                          ${r.stabilizing
-                            ? `<span class="badge badge-pos" style="margin-left:4px;font-size:10px;" title="Price >= 20DMA — base forming / reclaiming trend">✓ Stabilizing</span>`
-                            : `<span class="badge badge-warn" style="margin-left:4px;font-size:10px;" title="Price < 20DMA — still falling, monitor for base">↓ Falling</span>`}
-                          ${r.capexPass ? `<span class="badge" style="margin-left:4px;font-size:10px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;" title="Operating margin dipped during strong ≥15% revenue acceleration (AI/Cloud CapEx growth investment)">⚡ CapEx Pass</span>` : ''}
+                          <strong style="color:var(--c-dir);text-decoration:underline;text-underline-offset:2px;">${esc(r.ticker)}</strong>
+                          ${r.isTurnaround ? `<span class="badge" style="margin-left:4px;font-size:10px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;">↻ Turnaround</span>` : ''}
+                          ${r.capexPass ? `<span class="badge" style="margin-left:4px;font-size:10px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;" title="Operating margin dipped during strong ≥15% revenue acceleration (CapEx growth investment)">⚡ CapEx Pass</span>` : ''}
+                          ${r.stretchedEntry ? `<span class="badge badge-warn" style="margin-left:4px;font-size:10px;">⚠ Extended</span>` : ''}
                         </td>
                         <td class="num"><strong>${r.score}</strong></td>
                         <td class="num">$${r.close.toFixed(2)}</td>
-                        <td class="num neg"><strong>${r.dd52Pct.toFixed(1)}%</strong></td>
-                        <td class="num ${r.ext20Pct >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.ext20Pct, '%')}</td>
-                        <td class="num ${r.epsDelta != null && r.epsDelta >= 0 ? 'pos' : ''}">
-                          ${r.epsDelta != null ? `${r.epsDelta >= 0 ? '+' : ''}${r.epsDelta.toFixed(0)}pp` : '—'}
-                          ${r.epsYoY != null ? `<div style="font-size:10px;color:var(--ink-muted);">EPS ${r.epsYoY >= 0 ? '+' : ''}${r.epsYoY.toFixed(0)}%</div>` : ''}
+                        <td class="num ${r.dd52Pct != null && r.dd52Pct <= -15 ? 'neg' : ''}">${r.dd52Pct != null ? `<strong>${r.dd52Pct.toFixed(1)}%</strong>` : '—'}</td>
+                        <td class="num">
+                          <span class="${r.stretchedEntry ? 'neg' : ''}">${r.ext50Pct != null ? fmtSigned(r.ext50Pct, '%') : '—'}</span>
+                          ${r.ext20Pct != null ? `<div style="font-size:10px;color:var(--ink-muted);">20D ${fmtSigned(r.ext20Pct, '%')}</div>` : ''}
                         </td>
-                        <td class="num pos">${r.salesYoY != null ? `+${r.salesYoY.toFixed(0)}%` : '—'}</td>
-                        <td class="num ${r.opMDelta != null ? (r.opMDelta >= 0 ? 'pos' : 'neg') : ''}">${r.opMDelta != null ? `${r.opMDelta >= 0 ? '+' : ''}${r.opMDelta.toFixed(1)}pp` : '—'}</td>
-                        <td class="num">${r.peg != null ? r.peg.toFixed(2) : '—'}</td>
-                        <td><span class="badge" style="font-size:10.5px;${r.cause === 'Valuation Reset' ? 'background:#fef3c7;color:#92400e;border:1px solid #fde68a;' : 'background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe;'}">${esc(r.cause)}</span></td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-            ` : (dispRows.length ? `
-              <div style="overflow-x:auto;">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th class="num">#</th>
-                      <th>Ticker</th>
-                      <th class="num">GARP</th>
-                      <th class="num">Close</th>
-                      <th class="num">6M Ret</th>
-                      <th class="num">vs 200D</th>
-                      <th class="num">vs 50D</th>
-                      <th class="num">P/E</th>
-                      <th class="num">PEG</th>
-                      <th class="num">EPS YoY</th>
-                      <th class="num">P/S %</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${dispRows.map((r, i) => `
-                      <tr>
-                        <td class="num">${i + 1}</td>
-                        <td>
-                          <strong>${esc(r.ticker)}</strong>
-                          ${r.isTurnaround ? `<span class="badge badge-pos" style="margin-left:4px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;" title="Negative-to-Positive EPS Turnaround (dedicated max 24-pt weighting; Sales YoY ≥ 5%)">↻ Turnaround</span>` : ''}
-                          ${r.stretchedEntry ? `<span class="badge badge-warn" style="margin-left:4px;font-size:10px;" title="Currently > +12% above 50DMA — wait for pullback">⚠ Extended</span>` : ''}
+                        <td class="num">
+                          <span>${r.pe != null ? `${r.pe.toFixed(1)}x` : (r.ticker === 'TSM' ? '~25x*' : '—')}</span>
+                          <div style="font-size:10px;color:var(--ink-muted);">${r.isTurnaround ? 'Turnaround' : (r.peg != null ? `PEG ${r.peg.toFixed(2)}` : 'PEG —')}</div>
                         </td>
-                        <td class="num"><strong>${r.score}</strong></td>
-                        <td class="num">$${r.close.toFixed(2)}</td>
-                        <td class="num ${r.ret6mPct >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.ret6mPct, '%')}</td>
-                        <td class="num">${fmtSigned(r.ext200Pct, '%')}</td>
-                        <td class="num ${r.stretchedEntry ? 'neg' : ''}">${fmtSigned(r.ext50Pct, '%')}</td>
-                        <td class="num">${r.pe != null ? `${r.pe.toFixed(1)}x` : (r.ticker === 'TSM' ? '~25x*' : '—')}</td>
-                        <td class="num">${r.isTurnaround ? `<span style="font-size:11px;color:#0369a1;font-weight:600;">Turnaround</span>` : (r.peg != null ? r.peg.toFixed(2) : '—')}</td>
                         <td class="num ${r.epsYoY != null ? (r.epsYoY >= 0 ? 'pos' : 'neg') : ''}">
                           ${r.isTurnaround ? `<span style="font-size:11px;color:#0369a1;">Neg → Pos</span>` : (r.epsYoY != null ? `${r.epsYoY >= 0 ? '+' : ''}${r.epsYoY.toFixed(0)}%` : '—')}
-                          ${r.salesYoY != null ? `<div style="font-size:10px;color:var(--ink-muted);">Rev ${r.salesYoY >= 0 ? '+' : ''}${r.salesYoY.toFixed(0)}%</div>` : ''}
+                          ${r.epsDelta != null ? `<div style="font-size:10px;color:${r.epsDelta >= 0 ? '#0f766e' : '#b45309'};">Δ ${r.epsDelta >= 0 ? '+' : ''}${r.epsDelta.toFixed(0)}pp</div>` : ''}
                         </td>
-                        <td class="num">${r.psPct != null ? `${r.psPct}%` : '—'}</td>
+                        <td class="num ${r.salesYoY != null ? (r.salesYoY >= 0 ? 'pos' : 'neg') : ''}">
+                          ${r.salesYoY != null ? `${r.salesYoY >= 0 ? '+' : ''}${r.salesYoY.toFixed(0)}%` : '—'}
+                          ${r.mrqSalesYoY != null ? `<div style="font-size:10px;color:var(--ink-muted);">MRQ ${r.mrqSalesYoY >= 0 ? '+' : ''}${r.mrqSalesYoY.toFixed(0)}%</div>` : ''}
+                        </td>
+                        <td>
+                          ${r.stabilizing === true ? `<span class="badge badge-pos" style="font-size:10px;">✓ Stabilizing</span>` : (r.stabilizing === false ? `<span class="badge badge-warn" style="font-size:10px;">↓ Falling</span>` : '')}
+                          ${r.cause ? `<div style="font-size:10px;color:var(--ink-secondary);margin-top:2px;">${esc(r.cause)}</div>` : (r.psPct != null ? `<div style="font-size:10px;color:var(--ink-muted);">P/S ${r.psPct}%</div>` : '')}
+                        </td>
                       </tr>
                     `).join('')}
                   </tbody>
                 </table>
               </div>
-            ` : '')}
+            ` : ''}
           </div>
           `;
         })() : ''}
 
+        ${!setupCollapsed ? `
         <div style="margin:0 0 12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;" aria-label="Analysis Window &amp; Signal Recipe">
           <div id="pfControlsSlot"></div>
           ${buildSignalRecipeHtml({ showBacktestLink: true, impactHtml: '' })}
         </div>
+        ` : `<div id="pfControlsSlot" style="display:none;"></div>`}
 
-        <div class="scorecard-bar">
+        ${!pf.running && validRows.length > 0 ? `
+          <div style="margin:0 0 12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+            <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:var(--ink);">${esc(verdictTitle)}</div>
+            <div style="font-size:13px;color:var(--ink-secondary);margin-top:3px;">${esc(verdictSub)}</div>
+            ${partialWarnHtml}
+          </div>
+        ` : ''}
+
+        ${pf.running ? `
+          <div style="margin:0 0 10px;padding:10px 14px;border-radius:10px;border:1px dashed var(--border-strong);background:#f8fafc;font-size:12.5px;color:var(--ink-secondary);">
+            <strong style="color:var(--ink);">Provisional, from ${validRows.length} of ${pf.tickers.length} stocks</strong> — numbers will move until the scan finishes. The verdict appears at ${pf.tickers.length} of ${pf.tickers.length}.
+          </div>
+        ` : ''}
+
+        <div class="scorecard-bar" style="${pf.running ? 'opacity:0.65;border-style:dashed;' : ''}">
           <div class="scorecard-top">
             <strong style="font-size:13px;">Portfolio Scorecard (Equal-Weight · Reactive to Signal Recipe &amp; Sliders)</strong>
             <span style="font-size:12px;color:var(--ink-secondary)">Edit Signal Recipe weights, triggers, or Mode to recalculate instantly.</span>
@@ -6869,13 +6992,43 @@
       container.querySelectorAll('[data-pf-preset]').forEach((b) => {
         b.addEventListener('click', () => buildPortfolioUniverse(b.dataset.pfPreset));
       });
+      const pfEditSetupBtn = document.getElementById('pfEditSetupBtn');
+      if (pfEditSetupBtn) pfEditSetupBtn.addEventListener('click', () => { pf.setupCollapsed = false; renderPortfolioPanel(); });
+      const pfScanAgainBtn = document.getElementById('pfScanAgainBtn');
+      if (pfScanAgainBtn) pfScanAgainBtn.addEventListener('click', () => runPortfolioScan());
+      const pfSeeCoverageLink = document.getElementById('pfSeeCoverageLink');
+      if (pfSeeCoverageLink) {
+        pfSeeCoverageLink.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const toggle = document.getElementById('agentStripToggle');
+          if (toggle) toggle.click();
+        });
+      }
+      container.querySelectorAll('[data-scr-lens]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const lens = b.dataset.scrLens;
+          if (lens === 'garp15') runGarp15Screener(false);
+          else if (lens === 'dislocated') runDislocatedScreener(false);
+          else if (lens === 'portfolio') runActivePortfolioScreener();
+        });
+      });
+      container.querySelectorAll('[data-scr-open-stock]').forEach((tr) => {
+        tr.addEventListener('click', () => {
+          const tk = tr.dataset.scrOpenStock;
+          if (pf.records[tk] && !pf.records[tk].error) inspectPortfolioStock(tk);
+          else {
+            document.getElementById('tickerInput').value = tk;
+            runAllAgents();
+          }
+        });
+      });
       const garpScreenBtn = document.getElementById('pfScreenGarpBtn');
       if (garpScreenBtn) garpScreenBtn.addEventListener('click', () => runGarp15Screener(false));
       const dislScreenBtn = document.getElementById('pfScreenDislocatedBtn');
       if (dislScreenBtn) dislScreenBtn.addEventListener('click', () => runDislocatedScreener(false));
       container.querySelectorAll('[data-disl-drop]').forEach((b) => {
         b.addEventListener('click', () => {
-          state.garpScreener.minDropPct = Number(b.dataset.dislDrop) || 15;
+          state.garpScreener.minDropPct = Number(b.dataset.dislDrop) || 0;
           renderPortfolioPanel();
         });
       });
