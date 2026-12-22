@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.00)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.01)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1542,6 +1542,8 @@
     .wb-live-subnav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .wb-board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .wb-sleeve-row { display: grid; grid-template-columns: 1fr 84px 32px; gap: 8px; align-items: center; }
+    .wb-step-dim { opacity: 0.52; pointer-events: none; }
+    .wb-step-note { font-size: 11.5px; color: var(--ink-secondary); background: #fff; border: 1px dashed var(--border-strong); border-radius: 6px; padding: 6px 8px; }
     @media (max-width: 820px) {
       .wb-steps-grid, .wb-kpi-grid, .wb-board-grid { grid-template-columns: 1fr; }
     }
@@ -1560,7 +1562,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.00</span>
+        <span class="version-badge" id="versionBadge">v13.01</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1640,11 +1642,11 @@
             </div>
           </div>
           <div class="wb-pills" id="wbPresetPills">
-            <button type="button" class="wb-pill active" data-wb-preset="pf-garp-15">⚡ GARP-15 Compounders</button>
-            <button type="button" class="wb-pill" data-wb-preset="pf-dislocated-15">💎 Dislocated (≥20% Drop)</button>
+            <button type="button" class="wb-pill active" data-wb-preset="pf-garp-15">⚡ GARP Compounders</button>
+            <button type="button" class="wb-pill" data-wb-preset="pf-dislocated-15">💎 Dislocated Compounders</button>
             <button type="button" class="wb-pill" data-wb-preset="pf-50-50-sleeves">⚖ 50/50 GARP + Dislocated Sleeves</button>
-            <button type="button" class="wb-pill" data-wb-preset="pf-combo-max-15">★ Combo Top-15 (Max Score)</button>
-            <button type="button" class="wb-pill" data-wb-preset="garp-bh-15">● GARP-15 Pure Buy &amp; Hold</button>
+            <button type="button" class="wb-pill" data-wb-preset="pf-combo-max-15">★ GARP + Dislocated (Max Score)</button>
+            <button type="button" class="wb-pill" data-wb-preset="garp-bh-15">● GARP Pure Buy &amp; Hold</button>
           </div>
           <div class="wb-pills" id="wbCustomSavedPills" style="margin-top:8px;"></div>
         </div>
@@ -1658,23 +1660,27 @@
                 <div class="wb-field full">
                   <label for="wbUniverse">Stock Universe</label>
                   <select id="wbUniverse">
-                    <option value="tech-pit">Top Pure Tech (PIT Zero-Survivorship — 151 stocks incl. fallen angels)</option>
-                    <option value="tech-150">Top 150 Pure Tech (Current)</option>
-                    <option value="tech-100">Top 100 Pure Tech (Current)</option>
-                    <option value="ndx-100">NASDAQ-100</option>
-                    <option value="ai-semis">AI Semiconductors (15)</option>
-                    <option value="cloud-cyber">Cloud &amp; Cybersecurity (12)</option>
-                    <option value="mag-7">Magnificent 7</option>
+                    <option value="tech-pit">Pure Tech PIT Pool (151 stocks incl. fallen angels)</option>
+                    <option value="tech-150">Current Top 150 Pure Tech</option>
+                    <option value="tech-100">Current Top 100 Pure Tech</option>
+                    <option value="ndx-100">NASDAQ-100 (100 stocks)</option>
+                    <option value="ai-semis">AI Semiconductors (15 stocks)</option>
+                    <option value="cloud-cyber">Cloud &amp; Cybersecurity (12 stocks)</option>
+                    <option value="mag-7">Magnificent 7 (7 stocks)</option>
                     <option value="custom">Custom Tickers</option>
                   </select>
                 </div>
-                <div class="wb-field">
-                  <label for="wbPitTopMcap">PIT Top-K by Market Cap (0 = All)</label>
-                  <input id="wbPitTopMcap" type="number" min="0" max="200" step="10" value="100" />
+                <div class="wb-field full" id="wbPitMcapWrap">
+                  <label for="wbPitTopMcap">PIT Market-Cap Cutoff at Each Start Date</label>
+                  <select id="wbPitTopMcap">
+                    <option value="100" selected>Top 100 by PIT Market Cap (zero survivorship)</option>
+                    <option value="50">Top 50 by PIT Market Cap (mega-cap focus)</option>
+                    <option value="150">Top 150 by PIT Market Cap (broad tech)</option>
+                    <option value="0">All Stocks in Universe (no cap cutoff)</option>
+                  </select>
                 </div>
-                <div class="wb-field">
-                  <label for="wbTopN">Portfolio Size (Top N Picks)</label>
-                  <input id="wbTopN" type="number" min="3" max="30" step="1" value="15" />
+                <div class="wb-field full" id="wbUniverseFixedNote" style="display:none;">
+                  <div class="wb-step-note" id="wbUniverseFixedNoteText">Fixed thematic universe — PIT market-cap cutoff does not apply.</div>
                 </div>
                 <div class="wb-field full" id="wbCustomTickersWrap" style="display:none;">
                   <label for="wbCustomTickers">Custom Tickers (comma-separated)</label>
@@ -1687,48 +1693,49 @@
             <div class="wb-step">
               <div class="wb-step-head"><span class="wb-step-num">2</span><span class="wb-step-title">Screen Criteria (Fundamental + Technical)</span></div>
               <div class="wb-fields">
-                <div class="wb-field">
+                <div class="wb-field full">
                   <label for="wbScreenType">Screen Archetype</label>
                   <select id="wbScreenType">
                     <option value="garp">GARP Compounders (Trend + PEG + EPS/MRQ)</option>
                     <option value="dislocated">Dislocated Compounders (52W Drop + Accel)</option>
-                    <option value="combo">Combo (Highest Score Across Both)</option>
+                    <option value="combo">GARP + Dislocated (Highest Score Across Both)</option>
                   </select>
                 </div>
-                <div class="wb-field">
+                <div class="wb-field" data-screen-for="garp,combo">
                   <label for="wbMinEpsYoY">Min EPS Growth YoY (%)</label>
                   <input id="wbMinEpsYoY" type="number" min="-50" max="200" step="5" value="10" />
                 </div>
-                <div class="wb-field">
+                <div class="wb-field" data-screen-for="garp,combo">
                   <label for="wbMaxPeg">Max Effective PEG</label>
                   <input id="wbMaxPeg" type="number" min="0.2" max="10" step="0.1" value="3.5" />
                 </div>
-                <div class="wb-field">
-                  <label for="wbMinDrop52">Min 52W Drop % (Dislocated)</label>
+                <div class="wb-field" data-screen-for="dislocated,combo">
+                  <label for="wbMinDrop52">Min 52W Drop %</label>
                   <input id="wbMinDrop52" type="number" min="5" max="60" step="5" value="20" />
                 </div>
-                <div class="wb-field">
+                <div class="wb-field" data-screen-for="garp,dislocated,combo">
                   <label for="wbMaxPe">Max TTM P/E (blank = any)</label>
                   <input id="wbMaxPe" type="number" min="5" max="200" step="5" placeholder="Any" />
                 </div>
-                <div class="wb-field">
+                <div class="wb-field" data-screen-for="garp,combo">
                   <label for="wbMaxExt50">Max 50DMA Stretch (%)</label>
                   <input id="wbMaxExt50" type="number" min="0" max="60" step="5" value="25" />
                 </div>
                 <div class="wb-field full">
                   <div class="wb-check-row">
-                    <label class="wb-check"><input type="checkbox" id="wbAbove200" checked /> Above 200DMA</label>
-                    <label class="wb-check"><input type="checkbox" id="wbCapexPass" checked /> CapEx Margin Pass</label>
-                    <label class="wb-check"><input type="checkbox" id="wbStabilizingOnly" /> Stabilizing Only (≥20D)</label>
+                    <label class="wb-check" data-screen-for="garp,combo"><input type="checkbox" id="wbAbove200" checked /> Above 200DMA</label>
+                    <label class="wb-check" data-screen-for="dislocated,combo"><input type="checkbox" id="wbCapexPass" checked /> CapEx Margin Pass</label>
+                    <label class="wb-check" data-screen-for="dislocated,combo"><input type="checkbox" id="wbStabilizingOnly" /> Stabilizing Only (≥20D)</label>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Step 3: Buy / Re-entry Recipe -->
-            <div class="wb-step">
+            <div class="wb-step" id="wbStep3Card">
               <div class="wb-step-head"><span class="wb-step-num">3</span><span class="wb-step-title">Buy &amp; Re-Entry Signal Recipe</span></div>
-              <div class="wb-fields">
+              <div class="wb-step-note" id="wbStep3BhNote" style="display:none;">Inactive in Pure Buy &amp; Hold mode — Day-0 picks are held without trims or re-entries.</div>
+              <div class="wb-fields" id="wbStep3Fields">
                 <div class="wb-field full">
                   <label for="wbBuyMode">Re-Entry Rule After a 50% Trim</label>
                   <select id="wbBuyMode">
@@ -1748,18 +1755,18 @@
             <div class="wb-step">
               <div class="wb-step-head"><span class="wb-step-num">4</span><span class="wb-step-title">Sell, Trim &amp; Exit Signal Recipe</span></div>
               <div class="wb-fields">
-                <div class="wb-field">
+                <div class="wb-field full">
                   <label for="wbSellMode">Active Trading Mode</label>
                   <select id="wbSellMode">
                     <option value="3-layer">3-Layer Trim (50% Parabolic + Fund Exit)</option>
                     <option value="buy-and-hold">Pure Buy &amp; Hold (No Active Trading)</option>
                   </select>
                 </div>
-                <div class="wb-field">
+                <div class="wb-field full" id="wbTrimStretchWrap">
                   <label for="wbTrimStretch">Arm 50% Trim Above 50DMA (%)</label>
                   <input id="wbTrimStretch" type="number" min="8" max="50" step="2" value="20" />
                 </div>
-                <div class="wb-field full">
+                <div class="wb-field full" id="wbSellGuardsWrap">
                   <div class="wb-check-row">
                     <label class="wb-check"><input type="checkbox" id="wbGarpExitGuard" checked /> GARP Criteria Exit Guard</label>
                     <label class="wb-check"><input type="checkbox" id="wbTaxTrimGuard" /> Tax-Aware Trim Guard</label>
@@ -1769,10 +1776,11 @@
             </div>
 
             <!-- Step 5: Cash Redeploy Rules -->
-            <div class="wb-step">
+            <div class="wb-step" id="wbStep5Card">
               <div class="wb-step-head"><span class="wb-step-num">5</span><span class="wb-step-title">Cash Redeployment Rules</span></div>
-              <div class="wb-fields">
-                <div class="wb-field">
+              <div class="wb-step-note" id="wbStep5BhNote" style="display:none;">Inactive in Pure Buy &amp; Hold mode — 100% invested from Day 0 with no trim/exit cash.</div>
+              <div class="wb-fields" id="wbStep5Fields">
+                <div class="wb-field full">
                   <label for="wbCashMode">Idle Trim / Exit Cash Deployment</label>
                   <select id="wbCashMode">
                     <option value="fresh-scan-60d">Fresh-Scan PIT Replacement (Re-run Screen)</option>
@@ -1780,35 +1788,39 @@
                     <option value="none">Hold Cash (Earn 5% T-Bill Yield)</option>
                   </select>
                 </div>
-                <div class="wb-field">
+                <div class="wb-field full" id="wbWaitDaysWrap">
                   <label for="wbWaitDays">Redeploy Wait Window (Trading Days)</label>
                   <input id="wbWaitDays" type="number" min="5" max="180" step="5" value="60" />
                 </div>
               </div>
             </div>
 
-            <!-- Step 6: Multi-Sleeve Portfolio Combiner & Save -->
+            <!-- Step 6: Position Sizing, Sleeves & Save -->
             <div class="wb-step">
-              <div class="wb-step-head"><span class="wb-step-num">6</span><span class="wb-step-title">Portfolio Sleeves &amp; Save Strategy</span></div>
+              <div class="wb-step-head"><span class="wb-step-num">6</span><span class="wb-step-title">Position Sizing, Sleeves &amp; Save</span></div>
               <div class="wb-fields">
-                <div class="wb-field full">
+                <div class="wb-field">
+                  <label for="wbTopN">Max Holdings (Equal Weight)</label>
+                  <input id="wbTopN" type="number" min="3" max="30" step="1" value="15" />
+                </div>
+                <div class="wb-field">
                   <label for="wbStrategyName">Strategy / Portfolio Name</label>
-                  <input id="wbStrategyName" type="text" value="GARP-15 Compounders" />
+                  <input id="wbStrategyName" type="text" value="GARP Compounders" />
                 </div>
                 <div class="wb-field full">
                   <div class="wb-check-row" style="justify-content:space-between;">
-                    <label class="wb-check"><input type="checkbox" id="wbEnableSleeves" /> Combine 2 Sleeves (e.g. 50% GARP + 50% Dislocated)</label>
+                    <label class="wb-check"><input type="checkbox" id="wbEnableSleeves" /> Combine 2 Sleeves (auto-balanced to 100%)</label>
                     <button type="button" class="wb-btn-secondary" id="wbSaveStrategyBtn" style="height:30px;font-size:11.5px;padding:0 10px;">✓ Save Strategy</button>
                   </div>
                 </div>
                 <div class="wb-field full" id="wbSleevesConfigWrap" style="display:none;">
                   <div class="wb-sleeve-row" style="margin-bottom:6px;">
-                    <select id="wbSleeveASelect"><option value="draft">Sleeve A: Current Builder Strategy</option><option value="garp-15">GARP-15 Compounders</option><option value="dislocated-15">Dislocated (≥20%)</option><option value="combo-max-15">Combo Top-15</option></select>
+                    <select id="wbSleeveASelect"><option value="draft">Sleeve A: Current Builder Strategy</option><option value="garp-15">GARP Compounders</option><option value="dislocated-15">Dislocated Compounders</option><option value="combo-max-15">GARP + Dislocated (Max Score)</option></select>
                     <input id="wbSleeveAWeight" type="number" min="10" max="90" step="5" value="50" title="Sleeve A Weight %" />
                     <span style="font-size:12px;color:var(--ink-secondary);">%</span>
                   </div>
                   <div class="wb-sleeve-row">
-                    <select id="wbSleeveBSelect"><option value="dislocated-15">Sleeve B: Dislocated (≥20%)</option><option value="garp-15">GARP-15 Compounders</option><option value="combo-max-15">Combo Top-15</option><option value="garp-bh-15">GARP-15 Pure B&amp;H</option></select>
+                    <select id="wbSleeveBSelect"><option value="dislocated-15">Sleeve B: Dislocated Compounders</option><option value="garp-15">GARP Compounders</option><option value="combo-max-15">GARP + Dislocated (Max Score)</option><option value="garp-bh-15">GARP Pure Buy &amp; Hold</option></select>
                     <input id="wbSleeveBWeight" type="number" min="10" max="90" step="5" value="50" title="Sleeve B Weight %" />
                     <span style="font-size:12px;color:var(--ink-secondary);">%</span>
                   </div>
@@ -1876,11 +1888,11 @@
               <label for="pitPortfolioSelect">Strategy / Sleeve Portfolio</label>
               <select id="pitPortfolioSelect">
                 <option value="draft">★ Current Strategy Builder Config</option>
-                <option value="pf-garp-15">GARP-15 Compounders</option>
-                <option value="pf-dislocated-15">Dislocated Compounders (≥20%)</option>
+                <option value="pf-garp-15">GARP Compounders</option>
+                <option value="pf-dislocated-15">Dislocated Compounders</option>
                 <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
-                <option value="pf-combo-max-15">Combo Top-15 (Max Score)</option>
-                <option value="garp-bh-15">GARP-15 Pure Buy &amp; Hold</option>
+                <option value="pf-combo-max-15">GARP + Dislocated (Max Score)</option>
+                <option value="garp-bh-15">GARP Pure Buy &amp; Hold</option>
               </select>
             </div>
             <div class="wb-field">
@@ -2026,10 +2038,10 @@
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="liveBoardPortfolioSelect" style="height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:#fff;">
                 <option value="draft">★ Current Strategy Builder Config</option>
-                <option value="pf-garp-15">GARP-15 Compounders</option>
-                <option value="pf-dislocated-15">Dislocated Compounders (≥20%)</option>
+                <option value="pf-garp-15">GARP Compounders</option>
+                <option value="pf-dislocated-15">Dislocated Compounders</option>
                 <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
-                <option value="pf-combo-max-15">Combo Top-15 (Max Score)</option>
+                <option value="pf-combo-max-15">GARP + Dislocated (Max Score)</option>
               </select>
               <button type="button" class="wb-btn-primary" id="liveBoardRefreshBtn">↻ Refresh Actions</button>
             </div>
@@ -2254,7 +2266,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.00</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.01</strong></div>
     </footer>
   </div>
 
@@ -2285,7 +2297,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.00";
+    const APP_VERSION = "v13.01";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8825,6 +8837,64 @@
       return readPortfolioConfigFromForm();
     }
 
+    const FIXED_UNIVERSE_CAPS = { 'ai-semis': 15, 'cloud-cyber': 12, 'mag-7': 7 };
+
+    function syncBuilderControlsVisibility() {
+      const univ = document.getElementById('wbUniverse')?.value || 'tech-pit';
+      const screenType = document.getElementById('wbScreenType')?.value || 'garp';
+      const sellMode = document.getElementById('wbSellMode')?.value || '3-layer';
+      const cashMode = document.getElementById('wbCashMode')?.value || 'fresh-scan-60d';
+      const isFixedUniv = univ === 'custom' || Object.prototype.hasOwnProperty.call(FIXED_UNIVERSE_CAPS, univ);
+
+      // Step 1: Hide PIT Market-Cap Cutoff on fixed thematic/custom universes (prevents conflicting scope)
+      const mcapWrap = document.getElementById('wbPitMcapWrap');
+      const fixedNote = document.getElementById('wbUniverseFixedNote');
+      const fixedNoteTxt = document.getElementById('wbUniverseFixedNoteText');
+      const customWrap = document.getElementById('wbCustomTickersWrap');
+      if (mcapWrap) mcapWrap.style.display = isFixedUniv ? 'none' : '';
+      if (fixedNote) fixedNote.style.display = isFixedUniv ? '' : 'none';
+      if (fixedNoteTxt && isFixedUniv) {
+        fixedNoteTxt.textContent = univ === 'custom'
+          ? 'Custom ticker list — screens all entered tickers directly.'
+          : `Fixed ${FIXED_UNIVERSE_CAPS[univ]}-stock universe — PIT market-cap cutoff does not apply.`;
+      }
+      if (customWrap) customWrap.style.display = univ === 'custom' ? '' : 'none';
+
+      // Clamp Max Holdings (Top N) so it never conflicts with universe size or PIT Top-K
+      const topNEl = document.getElementById('wbTopN');
+      if (topNEl) {
+        const pitCap = isFixedUniv ? (FIXED_UNIVERSE_CAPS[univ] || 30) : Number(document.getElementById('wbPitTopMcap')?.value || 100);
+        const maxHoldings = pitCap > 0 ? Math.min(30, pitCap) : 30;
+        topNEl.max = String(maxHoldings);
+        if (Number(topNEl.value) > maxHoldings) topNEl.value = String(maxHoldings);
+      }
+
+      // Step 2: Show only criteria that apply to the selected Screen Archetype
+      document.querySelectorAll('[data-screen-for]').forEach((el) => {
+        const allowed = String(el.dataset.screenFor || '').split(',');
+        el.style.display = allowed.includes(screenType) ? '' : 'none';
+      });
+
+      // Steps 3, 4, 5: Dim/hide active-trading rules when Pure Buy & Hold is selected
+      const isBH = sellMode === 'buy-and-hold';
+      const s3Note = document.getElementById('wbStep3BhNote');
+      const s3Fields = document.getElementById('wbStep3Fields');
+      const s5Note = document.getElementById('wbStep5BhNote');
+      const s5Fields = document.getElementById('wbStep5Fields');
+      const trimWrap = document.getElementById('wbTrimStretchWrap');
+      const guardsWrap = document.getElementById('wbSellGuardsWrap');
+      if (s3Note) s3Note.style.display = isBH ? '' : 'none';
+      if (s3Fields) s3Fields.classList.toggle('wb-step-dim', isBH);
+      if (s5Note) s5Note.style.display = isBH ? '' : 'none';
+      if (s5Fields) s5Fields.classList.toggle('wb-step-dim', isBH);
+      if (trimWrap) trimWrap.style.display = isBH ? 'none' : '';
+      if (guardsWrap) guardsWrap.style.display = isBH ? 'none' : '';
+
+      // Step 5: Hide Redeploy Wait Window when Hold Cash is chosen
+      const waitWrap = document.getElementById('wbWaitDaysWrap');
+      if (waitWrap) waitWrap.style.display = (!isBH && cashMode !== 'none') ? '' : 'none';
+    }
+
     function populateFormFromPortfolio(pf) {
       const isMulti = Array.isArray(pf?.sleeves) && pf.sleeves.length > 1;
       const st = (Array.isArray(pf?.sleeves) ? pf.sleeves[0]?.strategy : pf) || {};
@@ -8874,6 +8944,7 @@
         setVal('wbSleeveBSelect', pf.sleeves[1]?.strategy?.id || 'dislocated-15');
         setVal('wbSleeveBWeight', Math.round((pf.sleeves[1]?.weight || 0.5) * 100));
       }
+      syncBuilderControlsVisibility();
     }
 
     function applyCopilotPitStrategy(act) {
@@ -8888,6 +8959,7 @@
       if (act.sellMode) document.getElementById('wbSellMode').value = act.sellMode;
       if (act.cashMode) document.getElementById('wbCashMode').value = act.cashMode;
       if (typeof act.taxAwareTrimGuard === 'boolean') document.getElementById('wbTaxTrimGuard').checked = act.taxAwareTrimGuard;
+      syncBuilderControlsVisibility();
       previewBuilderScreen();
     }
 
@@ -9178,14 +9250,27 @@
       loadCustomSavedStrategies();
       renderCustomSavedPillsAndSelects();
 
-      document.getElementById('wbUniverse')?.addEventListener('change', (e) => {
-        const wrap = document.getElementById('wbCustomTickersWrap');
-        if (wrap) wrap.style.display = e.target.value === 'custom' ? '' : 'none';
+      document.getElementById('wbUniverse')?.addEventListener('change', syncBuilderControlsVisibility);
+      document.getElementById('wbPitTopMcap')?.addEventListener('change', syncBuilderControlsVisibility);
+      document.getElementById('wbScreenType')?.addEventListener('change', syncBuilderControlsVisibility);
+      document.getElementById('wbSellMode')?.addEventListener('change', syncBuilderControlsVisibility);
+      document.getElementById('wbCashMode')?.addEventListener('change', syncBuilderControlsVisibility);
+      document.getElementById('wbTopN')?.addEventListener('change', syncBuilderControlsVisibility);
+      document.getElementById('wbSleeveAWeight')?.addEventListener('input', (e) => {
+        const a = Math.max(10, Math.min(90, Number(e.target.value) || 50));
+        const bEl = document.getElementById('wbSleeveBWeight');
+        if (bEl) bEl.value = String(100 - a);
+      });
+      document.getElementById('wbSleeveBWeight')?.addEventListener('input', (e) => {
+        const b = Math.max(10, Math.min(90, Number(e.target.value) || 50));
+        const aEl = document.getElementById('wbSleeveAWeight');
+        if (aEl) aEl.value = String(100 - b);
       });
       document.getElementById('wbEnableSleeves')?.addEventListener('change', (e) => {
         const wrap = document.getElementById('wbSleevesConfigWrap');
         if (wrap) wrap.style.display = e.target.checked ? '' : 'none';
       });
+      syncBuilderControlsVisibility();
       document.getElementById('wbPreviewScreenBtn')?.addEventListener('click', previewBuilderScreen);
       const goToPit = () => {
         const sel = document.getElementById('pitPortfolioSelect');
