@@ -1491,6 +1491,64 @@
       .pf-mcard-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
       .pf-mcard-bars { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-secondary); }
     }
+    /* ── v13.00 Strategy Workbench & PIT Lab (Editorial Light Theme) ───────── */
+    .wb-stack { display: flex; flex-direction: column; gap: 16px; }
+    .wb-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+    .wb-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .wb-card-title { font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+    .wb-card-sub { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+    .wb-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .wb-pill { padding: 6px 11px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.12s; }
+    .wb-pill:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .wb-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .wb-steps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .wb-step { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .wb-step-head { display: flex; align-items: center; gap: 8px; }
+    .wb-step-num { width: 22px; height: 22px; border-radius: 6px; background: #0f172a; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .wb-step-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .wb-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .wb-field { display: flex; flex-direction: column; gap: 4px; }
+    .wb-field.full { grid-column: 1 / -1; }
+    .wb-field label { font-size: 11px; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
+    .wb-field input[type="number"], .wb-field input[type="text"], .wb-field select { height: 34px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--ink); font-size: 12.5px; font-family: inherit; width: 100%; box-sizing: border-box; }
+    .wb-check-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 2px; }
+    .wb-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink); cursor: pointer; font-weight: 500; }
+    .wb-actions-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); }
+    .wb-btn-primary { height: 36px; padding: 0 16px; border: none; border-radius: 8px; background: #0f172a; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .wb-btn-primary:hover { background: #1e293b; }
+    .wb-btn-secondary { height: 36px; padding: 0 13px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .wb-btn-secondary:hover { background: #f1f5f9; }
+    .wb-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .wb-kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .wb-kpi-label { font-size: 11px; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
+    .wb-kpi-val { font-size: 22px; font-weight: 800; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .wb-kpi-sub { font-size: 11.5px; color: var(--ink-secondary); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .wb-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .wb-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .wb-table th { text-align: right; font-size: 11px; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+    .wb-table th:first-child, .wb-table td:first-child { text-align: left; }
+    .wb-table td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .wb-table tbody tr { cursor: pointer; transition: background 0.1s; }
+    .wb-table tbody tr:hover { background: #f1f5f9; }
+    .wb-table tbody tr.wb-row-selected { background: #eff6ff; font-weight: 600; }
+    .wb-pos { color: #15803d; font-weight: 700; }
+    .wb-neg { color: #b91c1c; font-weight: 700; }
+    .wb-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
+    .wb-badge-buy { background: #ecfdf5; color: #15803d; border-color: #86efac; }
+    .wb-badge-trim { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+    .wb-badge-exit { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    .wb-badge-hold { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .wb-provenance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); font-size: 12px; color: var(--ink-secondary); }
+    .wb-live-subnav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .wb-board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .wb-sleeve-row { display: grid; grid-template-columns: 1fr 84px 32px; gap: 8px; align-items: center; }
+    @media (max-width: 820px) {
+      .wb-steps-grid, .wb-kpi-grid, .wb-board-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .wb-fields { grid-template-columns: 1fr; }
+      .wb-card { padding: 13px 12px; }
+    }
   </style>
 </head>
 <body>
@@ -1499,10 +1557,10 @@
     <header class="topbar">
       <div class="brand">
         <div>
-          <h1 class="brand-title">Narrative &amp; Fundamentals Lab</h1>
-          <p class="brand-sub">Multi-agent overlay: Credible Direction, Broad Media Quality &amp; Fundamentals vs. Price</p>
+          <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
+          <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v12.13</span>
+        <span class="version-badge" id="versionBadge">v13.00</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1517,15 +1575,15 @@
       </div>
     </header>
 
-    <!-- Primary Workspace Navigation (Portfolio-First -> Stock Deep-Dive + Shared Backtest) -->
+    <!-- Primary 3-Tab Strategy Workbench Navigation -->
     <nav class="workspace-nav" aria-label="Primary Workspace">
       <div class="workspace-tabs" id="workspaceTabs" role="tablist">
-        <button type="button" class="ws-btn active" data-ws-view="portfolio" role="tab">Portfolio Radar</button>
-        <button type="button" class="ws-btn" data-ws-view="stock" id="wsStockBtn" role="tab">Stock Deep-Dive</button>
-        <button type="button" class="ws-btn" data-ws-view="backtest" role="tab">Backtest &amp; Signals</button>
+        <button type="button" class="ws-btn active" data-ws-view="builder" role="tab">1. Strategy Builder</button>
+        <button type="button" class="ws-btn" data-ws-view="pit" role="tab">2. PIT Backtest Lab</button>
+        <button type="button" class="ws-btn" data-ws-view="live" id="wsLiveBtn" role="tab">3. Live Monitor &amp; Deep-Dive</button>
       </div>
       <div id="wsContextHint" style="font-size:12px;color:var(--ink-secondary);padding-bottom:8px;">
-        Start in Portfolio Radar, click any stock to inspect its 5-agent chart, or run Backtest on either.
+        Build a strategy or sleeve portfolio -> Backtest zero-survivorship PIT (1Y–5Y + 2022–2026) -> Check today's actions &amp; 5-Agent Deep-Dive.
       </div>
     </nav>
 
@@ -1567,7 +1625,424 @@
     </div>
 
     <!-- VIEW 1: PORTFOLIO RADAR (DEFAULT LANDING VIEW) -->
-    <main class="ws-view active" id="view-portfolio">
+    <!-- ═══════════════ TAB 1: STRATEGY & SLEEVE BUILDER ═══════════════ -->
+    <section class="ws-view active" id="view-builder">
+      <div class="wb-stack">
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <div>
+              <div class="wb-card-title">Saved Strategies &amp; Multi-Sleeve Portfolios</div>
+              <div class="wb-card-sub">Load a built-in blueprint or customize all 6 steps below, then run an unbiased zero-survivorship PIT backtest.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="wb-btn-secondary" id="wbPreviewScreenBtn">⚡ Preview Today's Screen</button>
+              <button type="button" class="wb-btn-primary" id="wbRunPitFromBuilderBtn">▶ Run PIT Backtest →</button>
+            </div>
+          </div>
+          <div class="wb-pills" id="wbPresetPills">
+            <button type="button" class="wb-pill active" data-wb-preset="pf-garp-15">⚡ GARP-15 Compounders</button>
+            <button type="button" class="wb-pill" data-wb-preset="pf-dislocated-15">💎 Dislocated (≥20% Drop)</button>
+            <button type="button" class="wb-pill" data-wb-preset="pf-50-50-sleeves">⚖ 50/50 GARP + Dislocated Sleeves</button>
+            <button type="button" class="wb-pill" data-wb-preset="pf-combo-max-15">★ Combo Top-15 (Max Score)</button>
+            <button type="button" class="wb-pill" data-wb-preset="garp-bh-15">● GARP-15 Pure Buy &amp; Hold</button>
+          </div>
+          <div class="wb-pills" id="wbCustomSavedPills" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="wb-card">
+          <div class="wb-steps-grid">
+            <!-- Step 1: Universe -->
+            <div class="wb-step">
+              <div class="wb-step-head"><span class="wb-step-num">1</span><span class="wb-step-title">Universe &amp; Point-in-Time Scope</span></div>
+              <div class="wb-fields">
+                <div class="wb-field full">
+                  <label for="wbUniverse">Stock Universe</label>
+                  <select id="wbUniverse">
+                    <option value="tech-pit">Top Pure Tech (PIT Zero-Survivorship — 151 stocks incl. fallen angels)</option>
+                    <option value="tech-150">Top 150 Pure Tech (Current)</option>
+                    <option value="tech-100">Top 100 Pure Tech (Current)</option>
+                    <option value="ndx-100">NASDAQ-100</option>
+                    <option value="ai-semis">AI Semiconductors (15)</option>
+                    <option value="cloud-cyber">Cloud &amp; Cybersecurity (12)</option>
+                    <option value="mag-7">Magnificent 7</option>
+                    <option value="custom">Custom Tickers</option>
+                  </select>
+                </div>
+                <div class="wb-field">
+                  <label for="wbPitTopMcap">PIT Top-K by Market Cap (0 = All)</label>
+                  <input id="wbPitTopMcap" type="number" min="0" max="200" step="10" value="100" />
+                </div>
+                <div class="wb-field">
+                  <label for="wbTopN">Portfolio Size (Top N Picks)</label>
+                  <input id="wbTopN" type="number" min="3" max="30" step="1" value="15" />
+                </div>
+                <div class="wb-field full" id="wbCustomTickersWrap" style="display:none;">
+                  <label for="wbCustomTickers">Custom Tickers (comma-separated)</label>
+                  <input id="wbCustomTickers" type="text" placeholder="NVDA, AMD, AVGO, MSFT, META, CRWD..." />
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Screen Criteria -->
+            <div class="wb-step">
+              <div class="wb-step-head"><span class="wb-step-num">2</span><span class="wb-step-title">Screen Criteria (Fundamental + Technical)</span></div>
+              <div class="wb-fields">
+                <div class="wb-field">
+                  <label for="wbScreenType">Screen Archetype</label>
+                  <select id="wbScreenType">
+                    <option value="garp">GARP Compounders (Trend + PEG + EPS/MRQ)</option>
+                    <option value="dislocated">Dislocated Compounders (52W Drop + Accel)</option>
+                    <option value="combo">Combo (Highest Score Across Both)</option>
+                  </select>
+                </div>
+                <div class="wb-field">
+                  <label for="wbMinEpsYoY">Min EPS Growth YoY (%)</label>
+                  <input id="wbMinEpsYoY" type="number" min="-50" max="200" step="5" value="10" />
+                </div>
+                <div class="wb-field">
+                  <label for="wbMaxPeg">Max Effective PEG</label>
+                  <input id="wbMaxPeg" type="number" min="0.2" max="10" step="0.1" value="3.5" />
+                </div>
+                <div class="wb-field">
+                  <label for="wbMinDrop52">Min 52W Drop % (Dislocated)</label>
+                  <input id="wbMinDrop52" type="number" min="5" max="60" step="5" value="20" />
+                </div>
+                <div class="wb-field">
+                  <label for="wbMaxPe">Max TTM P/E (blank = any)</label>
+                  <input id="wbMaxPe" type="number" min="5" max="200" step="5" placeholder="Any" />
+                </div>
+                <div class="wb-field">
+                  <label for="wbMaxExt50">Max 50DMA Stretch (%)</label>
+                  <input id="wbMaxExt50" type="number" min="0" max="60" step="5" value="25" />
+                </div>
+                <div class="wb-field full">
+                  <div class="wb-check-row">
+                    <label class="wb-check"><input type="checkbox" id="wbAbove200" checked /> Above 200DMA</label>
+                    <label class="wb-check"><input type="checkbox" id="wbCapexPass" checked /> CapEx Margin Pass</label>
+                    <label class="wb-check"><input type="checkbox" id="wbStabilizingOnly" /> Stabilizing Only (≥20D)</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Buy / Re-entry Recipe -->
+            <div class="wb-step">
+              <div class="wb-step-head"><span class="wb-step-num">3</span><span class="wb-step-title">Buy &amp; Re-Entry Signal Recipe</span></div>
+              <div class="wb-fields">
+                <div class="wb-field full">
+                  <label for="wbBuyMode">Re-Entry Rule After a 50% Trim</label>
+                  <select id="wbBuyMode">
+                    <option value="cooldown-reclaim">Cooldown ≤ +5% vs 50DMA &amp; Reclaim 20DMA</option>
+                    <option value="day0-only">Day-0 Entry Only (No Re-Adds)</option>
+                  </select>
+                </div>
+                <div class="wb-field full">
+                  <div class="wb-check-row">
+                    <label class="wb-check"><input type="checkbox" id="wbNeverRebuyHigher" checked /> Never Rebuy Above Last Trim Price</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4: Sell / Trim / Exit Recipe -->
+            <div class="wb-step">
+              <div class="wb-step-head"><span class="wb-step-num">4</span><span class="wb-step-title">Sell, Trim &amp; Exit Signal Recipe</span></div>
+              <div class="wb-fields">
+                <div class="wb-field">
+                  <label for="wbSellMode">Active Trading Mode</label>
+                  <select id="wbSellMode">
+                    <option value="3-layer">3-Layer Trim (50% Parabolic + Fund Exit)</option>
+                    <option value="buy-and-hold">Pure Buy &amp; Hold (No Active Trading)</option>
+                  </select>
+                </div>
+                <div class="wb-field">
+                  <label for="wbTrimStretch">Arm 50% Trim Above 50DMA (%)</label>
+                  <input id="wbTrimStretch" type="number" min="8" max="50" step="2" value="20" />
+                </div>
+                <div class="wb-field full">
+                  <div class="wb-check-row">
+                    <label class="wb-check"><input type="checkbox" id="wbGarpExitGuard" checked /> GARP Criteria Exit Guard</label>
+                    <label class="wb-check"><input type="checkbox" id="wbTaxTrimGuard" /> Tax-Aware Trim Guard</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 5: Cash Redeploy Rules -->
+            <div class="wb-step">
+              <div class="wb-step-head"><span class="wb-step-num">5</span><span class="wb-step-title">Cash Redeployment Rules</span></div>
+              <div class="wb-fields">
+                <div class="wb-field">
+                  <label for="wbCashMode">Idle Trim / Exit Cash Deployment</label>
+                  <select id="wbCashMode">
+                    <option value="fresh-scan-60d">Fresh-Scan PIT Replacement (Re-run Screen)</option>
+                    <option value="same-basket-60d">Same-Basket Rebuy (Add to Active Holdings)</option>
+                    <option value="none">Hold Cash (Earn 5% T-Bill Yield)</option>
+                  </select>
+                </div>
+                <div class="wb-field">
+                  <label for="wbWaitDays">Redeploy Wait Window (Trading Days)</label>
+                  <input id="wbWaitDays" type="number" min="5" max="180" step="5" value="60" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 6: Multi-Sleeve Portfolio Combiner & Save -->
+            <div class="wb-step">
+              <div class="wb-step-head"><span class="wb-step-num">6</span><span class="wb-step-title">Portfolio Sleeves &amp; Save Strategy</span></div>
+              <div class="wb-fields">
+                <div class="wb-field full">
+                  <label for="wbStrategyName">Strategy / Portfolio Name</label>
+                  <input id="wbStrategyName" type="text" value="GARP-15 Compounders" />
+                </div>
+                <div class="wb-field full">
+                  <div class="wb-check-row" style="justify-content:space-between;">
+                    <label class="wb-check"><input type="checkbox" id="wbEnableSleeves" /> Combine 2 Sleeves (e.g. 50% GARP + 50% Dislocated)</label>
+                    <button type="button" class="wb-btn-secondary" id="wbSaveStrategyBtn" style="height:30px;font-size:11.5px;padding:0 10px;">✓ Save Strategy</button>
+                  </div>
+                </div>
+                <div class="wb-field full" id="wbSleevesConfigWrap" style="display:none;">
+                  <div class="wb-sleeve-row" style="margin-bottom:6px;">
+                    <select id="wbSleeveASelect"><option value="draft">Sleeve A: Current Builder Strategy</option><option value="garp-15">GARP-15 Compounders</option><option value="dislocated-15">Dislocated (≥20%)</option><option value="combo-max-15">Combo Top-15</option></select>
+                    <input id="wbSleeveAWeight" type="number" min="10" max="90" step="5" value="50" title="Sleeve A Weight %" />
+                    <span style="font-size:12px;color:var(--ink-secondary);">%</span>
+                  </div>
+                  <div class="wb-sleeve-row">
+                    <select id="wbSleeveBSelect"><option value="dislocated-15">Sleeve B: Dislocated (≥20%)</option><option value="garp-15">GARP-15 Compounders</option><option value="combo-max-15">Combo Top-15</option><option value="garp-bh-15">GARP-15 Pure B&amp;H</option></select>
+                    <input id="wbSleeveBWeight" type="number" min="10" max="90" step="5" value="50" title="Sleeve B Weight %" />
+                    <span style="font-size:12px;color:var(--ink-secondary);">%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-actions-bar" style="margin-top:14px;">
+            <span id="wbBuilderStatus" style="font-size:12px;color:var(--ink-secondary);">Ready — zero LLM tokens for PIT screening &amp; backtesting.</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="wb-btn-secondary" id="wbOpenLiveBoardBtn">📋 Check Today's Actions</button>
+              <button type="button" class="wb-btn-primary" id="wbRunPitBtn2">▶ Run Unbiased PIT Backtest →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Screen Preview Table -->
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <div>
+              <div class="wb-card-title" id="wbScreenPreviewTitle">Today's Live Screen Preview</div>
+              <div class="wb-card-sub" id="wbScreenPreviewSub">Click any stock row to open its 5-Agent Narrative &amp; Fundamentals Deep-Dive.</div>
+            </div>
+            <span class="wb-badge wb-badge-hold" id="wbScreenCountBadge">Loading...</span>
+          </div>
+          <div class="wb-table-wrap">
+            <table class="wb-table" id="wbScreenPreviewTable">
+              <thead>
+                <tr>
+                  <th># · Ticker</th>
+                  <th>Score</th>
+                  <th>Close</th>
+                  <th>52W Drop</th>
+                  <th>vs 50D</th>
+                  <th>P/E</th>
+                  <th>PEG</th>
+                  <th>EPS YoY</th>
+                  <th>MRQ Rev</th>
+                  <th>Tag</th>
+                </tr>
+              </thead>
+              <tbody id="wbScreenPreviewBody">
+                <tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Loading live PIT screen...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TAB 2: ZERO-SURVIVORSHIP PIT BACKTEST LAB ═══════════════ -->
+    <section class="ws-view" id="view-pit">
+      <div class="wb-stack">
+        <div class="wb-card">
+          <div class="wb-card-head" style="margin-bottom:10px;">
+            <div>
+              <div class="wb-card-title">Zero-Survivorship Point-in-Time (PIT) Backtest Lab</div>
+              <div class="wb-card-sub">Tests your exact Strategy or Multi-Sleeve Portfolio across cumulative 1Y–5Y AND every individual 1Y window (2022–2026).</div>
+            </div>
+            <button type="button" class="wb-btn-primary" id="pitRunBtn">▶ Run PIT Backtest</button>
+          </div>
+          <div class="wb-fields" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
+            <div class="wb-field">
+              <label for="pitPortfolioSelect">Strategy / Sleeve Portfolio</label>
+              <select id="pitPortfolioSelect">
+                <option value="draft">★ Current Strategy Builder Config</option>
+                <option value="pf-garp-15">GARP-15 Compounders</option>
+                <option value="pf-dislocated-15">Dislocated Compounders (≥20%)</option>
+                <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
+                <option value="pf-combo-max-15">Combo Top-15 (Max Score)</option>
+                <option value="garp-bh-15">GARP-15 Pure Buy &amp; Hold</option>
+              </select>
+            </div>
+            <div class="wb-field">
+              <label for="pitTaxSelect">Tax Regime (FIFO Lots)</label>
+              <select id="pitTaxSelect">
+                <option value="us">US Tax (37% ST / 23.8% LT · 12M)</option>
+                <option value="india">India Tax (30% ST / 12.5% LT · 24M)</option>
+                <option value="none">Pre-Tax (0%)</option>
+              </select>
+            </div>
+            <div class="wb-field">
+              <label for="pitBenchmarkSelect">ETF Benchmark</label>
+              <select id="pitBenchmarkSelect">
+                <option value="XLK">XLK (Tech Select Sector)</option>
+                <option value="QQQ">QQQ (NASDAQ-100)</option>
+                <option value="SPY">SPY (S&amp;P 500)</option>
+                <option value="^NDX">^NDX (NASDAQ-100 Index)</option>
+              </select>
+            </div>
+          </div>
+          <div class="wb-provenance" id="pitProvenanceBar" style="margin-top:12px;">
+            <span>✓ Zero-Survivorship PIT Dataset · Loading coverage metadata...</span>
+            <span id="pitRunTiming"></span>
+          </div>
+        </div>
+
+        <!-- Hero 4-KPI Row (selected horizon) -->
+        <div class="wb-kpi-grid" id="pitKpiGrid">
+          <div class="wb-kpi">
+            <div class="wb-kpi-label" id="pitKpi1Label">Strategy Net Return</div>
+            <div class="wb-kpi-val" id="pitKpi1Val">—</div>
+            <div class="wb-kpi-sub" id="pitKpi1Sub">Run PIT backtest to compute</div>
+          </div>
+          <div class="wb-kpi">
+            <div class="wb-kpi-label">Same-Stocks Buy &amp; Hold</div>
+            <div class="wb-kpi-val" id="pitKpi2Val">—</div>
+            <div class="wb-kpi-sub" id="pitKpi2Sub">Isolates active trading edge</div>
+          </div>
+          <div class="wb-kpi">
+            <div class="wb-kpi-label">Max Drawdown (Strat vs B&amp;H)</div>
+            <div class="wb-kpi-val" id="pitKpi3Val">—</div>
+            <div class="wb-kpi-sub" id="pitKpi3Sub">Peak-to-trough risk</div>
+          </div>
+          <div class="wb-kpi">
+            <div class="wb-kpi-label">Sharpe · Calmar · Taxes</div>
+            <div class="wb-kpi-val" id="pitKpi4Val">—</div>
+            <div class="wb-kpi-sub" id="pitKpi4Sub">Risk-adjusted + FIFO tax paid</div>
+          </div>
+        </div>
+
+        <!-- Equity Curve Chart -->
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <div>
+              <div class="wb-card-title" id="pitChartTitle">Equity Curve — Select any row below to inspect</div>
+              <div class="wb-card-sub" id="pitChartSub">Strategy vs. Same-Stocks Buy &amp; Hold vs. ETF Benchmark (click any cumulative or calendar-year row).</div>
+            </div>
+            <span class="wb-badge wb-badge-hold" id="pitDay0PicksBadge">—</span>
+          </div>
+          <div style="height:260px;position:relative;"><canvas id="pitEquityChart"></canvas></div>
+        </div>
+
+        <!-- Table A: Cumulative 1Y-5Y -->
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <div>
+              <div class="wb-card-title">Cumulative Horizons (1Y – 5Y, Zero-Survivorship PIT)</div>
+              <div class="wb-card-sub">Same-Stocks B&amp;H tests trading rules; PIT Universe EW &amp; ETF test stock selection.</div>
+            </div>
+          </div>
+          <div class="wb-table-wrap">
+            <table class="wb-table">
+              <thead>
+                <tr>
+                  <th>Horizon</th>
+                  <th>Window</th>
+                  <th>Strategy Net</th>
+                  <th>Same-Stocks B&amp;H</th>
+                  <th>Edge vs B&amp;H</th>
+                  <th>PIT Tech EW</th>
+                  <th id="pitBmColHdr1">XLK</th>
+                  <th>Max DD (vs B&amp;H)</th>
+                  <th>Sharpe / Calmar</th>
+                  <th>ST / LT Tax</th>
+                </tr>
+              </thead>
+              <tbody id="pitCumTableBody">
+                <tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Click "▶ Run PIT Backtest" to evaluate 1Y–5Y horizons.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table B: Individual 1Y Calendar Windows -->
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <div>
+              <div class="wb-card-title">Individual 1-Year Regimes (2022 – 2026 YTD)</div>
+              <div class="wb-card-sub">Standalone 1Y PIT windows starting Jan 1 of each year so one bull year never masks a bear-market flaw.</div>
+            </div>
+          </div>
+          <div class="wb-table-wrap">
+            <table class="wb-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Window</th>
+                  <th>Strategy Net</th>
+                  <th>Same-Stocks B&amp;H</th>
+                  <th>Edge vs B&amp;H</th>
+                  <th>PIT Tech EW</th>
+                  <th id="pitBmColHdr2">XLK</th>
+                  <th>Max DD (vs B&amp;H)</th>
+                  <th>Sharpe / Calmar</th>
+                  <th>ST / LT Tax</th>
+                </tr>
+              </thead>
+              <tbody id="pitCalTableBody">
+                <tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Click "▶ Run PIT Backtest" to evaluate each individual calendar year.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TAB 3: LIVE MONITOR & 5-AGENT DEEP-DIVE ═══════════════ -->
+    <section class="ws-view" id="view-live">
+      <div class="wb-live-subnav" role="tablist" aria-label="Live Monitor &amp; Deep-Dive Modes">
+        <button type="button" class="wb-pill active" data-live-sub="board">📋 Today's Action Board</button>
+        <button type="button" class="wb-pill" data-live-sub="stock" id="wsStockBtn">🔬 5-Agent Stock Deep-Dive</button>
+        <button type="button" class="wb-pill" data-live-sub="radar">📡 5-Agent Portfolio Radar</button>
+        <button type="button" class="wb-pill" data-live-sub="signallab">🧪 5-Agent Signal Lab (3M–12M)</button>
+      </div>
+
+      <div id="liveSub-board" class="wb-stack">
+        <div class="wb-card">
+          <div class="wb-card-head" style="margin-bottom:0;">
+            <div>
+              <div class="wb-card-title" id="liveBoardTitle">Today's Action Board — What to Do Today</div>
+              <div class="wb-card-sub" id="liveBoardSub">Zero-token daily triggers for your active Strategy / Multi-Sleeve Portfolio. Click any stock for 5-Agent Deep-Dive verification.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="liveBoardPortfolioSelect" style="height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:#fff;">
+                <option value="draft">★ Current Strategy Builder Config</option>
+                <option value="pf-garp-15">GARP-15 Compounders</option>
+                <option value="pf-dislocated-15">Dislocated Compounders (≥20%)</option>
+                <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
+                <option value="pf-combo-max-15">Combo Top-15 (Max Score)</option>
+              </select>
+              <button type="button" class="wb-btn-primary" id="liveBoardRefreshBtn">↻ Refresh Actions</button>
+            </div>
+          </div>
+        </div>
+        <div class="wb-board-grid" id="liveBoardGrid">
+          <div class="wb-card"><div class="wb-card-sub">Loading today's action board...</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legacy 5-Agent Views (mounted seamlessly inside Tab 3 sub-views) -->
+    <main class="ws-view" id="view-portfolio">
       <div class="panel-surface" id="panelPfContent"></div>
     </main>
 
@@ -1810,7 +2285,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v12.13";
+    const APP_VERSION = "v13.00";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -1886,7 +2361,8 @@
         chartMode: 'price', // 'price' | 'layers'
         scope: 'portfolio', // 'portfolio' | 'stock'
       },
-      activeView: 'portfolio', // 'portfolio' | 'stock' | 'backtest'
+      activeView: 'builder', // 'builder' | 'pit' | 'live' | 'portfolio' | 'stock' | 'backtest'
+      liveSubView: 'board', // 'board' | 'stock' | 'radar' | 'signallab'
       savedTicker: '',
       portfolio: {
         title: 'AI Semiconductors',
@@ -6036,9 +6512,9 @@
             syncAgentPillsFromState();
             recomputeInflections();
             renderMarketKPI();
-            renderAgent1Panel();
-            renderAgent2Panel();
-            renderAgent3Panel();
+            renderDirPanel();
+            renderQualPanel();
+            renderFundPanel();
             renderRetailPanel();
             renderDivergencePanel();
             renderCharts();
@@ -6302,8 +6778,12 @@
       const topHost = document.getElementById('topControlsHost');
       const pfSlot = document.getElementById('pfControlsSlot');
       if (!bar || !topHost) return;
-      // Hide the 3M/6M/12M Anchor Date bar when viewing the Multi-Year (1Y-5Y) Portfolio Backtest
-      if (state.activeView === 'backtest' && (state.backtestSubView || 'multiyear') === 'multiyear') {
+      const showAnchorBar = (
+        state.activeView === 'stock'
+        || state.activeView === 'portfolio'
+        || (state.activeView === 'backtest' && (state.backtestSubView || 'multiyear') !== 'multiyear')
+      );
+      if (!showAnchorBar) {
         bar.style.display = 'none';
         return;
       }
@@ -6322,33 +6802,61 @@
     }
 
     function setActiveView(view) {
+      const isLegacySub = (view === 'stock' || view === 'portfolio' || view === 'backtest');
+      const topTab = isLegacySub ? 'live' : view;
+      if (view === 'stock') state.liveSubView = 'stock';
+      else if (view === 'portfolio') state.liveSubView = 'radar';
+      else if (view === 'backtest') { state.liveSubView = 'signallab'; state.backtestSubView = 'signallab'; }
+      else if (view === 'live' && !state.liveSubView) state.liveSubView = 'board';
+
       state.activeView = view;
       saveUiState();
       mountSharedControlsBar();
       syncPeriodRescanSlot();
       syncAgentPillsFromState();
+
       document.querySelectorAll('[data-ws-view]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.wsView === view);
+        b.classList.toggle('active', b.dataset.wsView === topTab);
       });
-      document.querySelectorAll('.ws-view').forEach((v) => {
-        v.classList.toggle('active', v.id === `view-${view}`);
+
+      const liveSub = state.liveSubView || 'board';
+      document.querySelectorAll('.ws-view').forEach((v) => v.classList.remove('active'));
+      if (topTab === 'builder') {
+        document.getElementById('view-builder')?.classList.add('active');
+      } else if (topTab === 'pit') {
+        document.getElementById('view-pit')?.classList.add('active');
+        if (!window._pitLastResult && typeof runPitBacktestUI === 'function') runPitBacktestUI();
+      } else {
+        document.getElementById('view-live')?.classList.add('active');
+        const boardEl = document.getElementById('liveSub-board');
+        if (boardEl) boardEl.style.display = liveSub === 'board' ? '' : 'none';
+        if (liveSub === 'stock') document.getElementById('view-stock')?.classList.add('active');
+        else if (liveSub === 'radar') document.getElementById('view-portfolio')?.classList.add('active');
+        else if (liveSub === 'signallab') document.getElementById('view-backtest')?.classList.add('active');
+        else if (typeof runLiveBoardUI === 'function' && !window._liveBoardLoaded) runLiveBoardUI();
+      }
+
+      document.querySelectorAll('[data-live-sub]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.liveSub === liveSub);
       });
+
       const stockBtn = document.getElementById('wsStockBtn');
       if (stockBtn) {
-        stockBtn.textContent = state.market?.ticker ? `Stock Deep-Dive · ${state.market.ticker}` : 'Stock Deep-Dive';
+        stockBtn.textContent = state.market?.ticker ? `🔬 5-Agent Deep-Dive · ${state.market.ticker}` : '🔬 5-Agent Stock Deep-Dive';
       }
-      if (view === 'stock' && state.market) {
+      if ((view === 'stock' || (topTab === 'live' && liveSub === 'stock')) && state.market) {
         setTimeout(() => renderCharts(), 30);
       }
-      if (view === 'backtest') {
+      if (view === 'backtest' || (topTab === 'live' && liveSub === 'signallab')) {
         renderBacktestPanel();
       }
-      // Sync URL hash for Back/Forward navigation and shareable deep links
       const targetHash = view === 'stock' && state.market?.ticker
         ? `#stock/${encodeURIComponent(state.market.ticker)}`
-        : view === 'backtest'
-          ? '#backtest'
-          : '#radar';
+        : topTab === 'pit'
+          ? '#pit'
+          : topTab === 'live'
+            ? '#live'
+            : '#builder';
       if (window.location.hash !== targetHash && !uiHydrating) {
         try { window.history.pushState(null, '', targetHash); } catch {}
       }
@@ -8046,10 +8554,27 @@
             }
           }
         } else if (act.type === 'inspect_stock' && act.ticker) {
-          document.getElementById('tickerInput').value = act.ticker;
-          setActiveView('stock');
-          runAllAgents();
+          openStockDeepDive(act.ticker);
           badges.push(`✓ Inspecting ${act.ticker}`);
+        } else if (act.type === 'set_pit_strategy') {
+          if (typeof applyCopilotPitStrategy === 'function') applyCopilotPitStrategy(act);
+          badges.push('✓ Updated Strategy Builder');
+        } else if (act.type === 'run_pit_backtest') {
+          if (act.portfolioId) {
+            const sel = document.getElementById('pitPortfolioSelect');
+            if (sel) sel.value = act.portfolioId;
+          }
+          if (act.taxRegime) {
+            const sel = document.getElementById('pitTaxSelect');
+            if (sel) sel.value = act.taxRegime;
+          }
+          if (act.benchmark) {
+            const sel = document.getElementById('pitBenchmarkSelect');
+            if (sel) sel.value = act.benchmark;
+          }
+          setActiveView('pit');
+          if (typeof runPitBacktestUI === 'function') await runPitBacktestUI();
+          badges.push('✓ Ran Zero-Survivorship PIT Backtest');
         }
       }
       return { badges, compareTable };
@@ -8135,26 +8660,596 @@
 
     function applyHashRoute() {
       const h = String(window.location.hash || '').trim();
-      if (!h || h === '#radar') {
-        if (state.activeView !== 'portfolio') setActiveView('portfolio');
+      if (!h || h === '#builder') {
+        if (state.activeView !== 'builder') setActiveView('builder');
+      } else if (h === '#pit') {
+        if (state.activeView !== 'pit') setActiveView('pit');
+      } else if (h === '#live') {
+        state.liveSubView = 'board';
+        setActiveView('live');
+      } else if (h === '#radar') {
+        state.liveSubView = 'radar';
+        setActiveView('portfolio');
       } else if (h === '#backtest') {
-        if (state.activeView !== 'backtest') setActiveView('backtest');
+        state.liveSubView = 'signallab';
+        setActiveView('backtest');
       } else if (h.startsWith('#stock/')) {
         const tk = decodeURIComponent(h.slice(7)).toUpperCase();
-        if (tk && state.market?.ticker !== tk) {
-          if (state.portfolio?.records?.[tk] && !state.portfolio.records[tk].error) {
-            inspectPortfolioStock(tk);
-          } else {
-            document.getElementById('tickerInput').value = tk;
-            runAllAgents();
-          }
-        } else if (state.activeView !== 'stock') {
-          setActiveView('stock');
-        }
+        if (tk) openStockDeepDive(tk);
       }
     }
     window.addEventListener('hashchange', applyHashRoute);
-    if (window.location.hash) setTimeout(applyHashRoute, 60);
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // v13.00 STRATEGY WORKBENCH & ZERO-SURVIVORSHIP PIT LAB CONTROLLER
+    // ═══════════════════════════════════════════════════════════════════════════
+    const PIT_STORAGE_KEY = 'stock_analysis_pit_strategies_v1';
+    const wbState = {
+      meta: null,
+      builtinStrategies: [],
+      builtinPortfolios: [],
+      customSaved: [],
+      activePresetId: 'pf-garp-15',
+      pitResult: null,
+      selectedRowKey: null,
+      equityChart: null,
+    };
+
+    function loadCustomSavedStrategies() {
+      try {
+        const raw = localStorage.getItem(PIT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        wbState.customSaved = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        wbState.customSaved = [];
+      }
+    }
+
+    function persistCustomSavedStrategies() {
+      try { localStorage.setItem(PIT_STORAGE_KEY, JSON.stringify(wbState.customSaved.slice(0, 20))); } catch {}
+    }
+
+    function openStockDeepDive(ticker) {
+      const tk = String(ticker || '').trim().toUpperCase();
+      if (!tk) return;
+      state.liveSubView = 'stock';
+      if (state.portfolio?.records?.[tk] && !state.portfolio.records[tk].error) {
+        inspectPortfolioStock(tk);
+      } else {
+        const inp = document.getElementById('tickerInput');
+        if (inp) inp.value = tk;
+        setActiveView('stock');
+        runAllAgents();
+      }
+    }
+
+    function fmtPctSigned(v) {
+      if (v == null || !Number.isFinite(Number(v))) return '—';
+      const n = Number(v);
+      return `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
+    }
+
+    function pctClass(v) {
+      if (v == null || !Number.isFinite(Number(v))) return '';
+      return Number(v) >= 0 ? 'wb-pos' : 'wb-neg';
+    }
+
+    function fmtTaxCompact(st, lt) {
+      const f = (n) => (n >= 1000 ? `$${(n / 1000).toFixed(1)}k` : `$${Math.round(n || 0)}`);
+      return `${f(st)} / ${f(lt)}`;
+    }
+
+    function readStrategyFromForm() {
+      const customRaw = document.getElementById('wbCustomTickers')?.value || '';
+      const customTickers = customRaw.split(/[,\s]+/).map((s) => s.trim().toUpperCase()).filter(Boolean);
+      const maxPeRaw = document.getElementById('wbMaxPe')?.value;
+      return {
+        id: 'draft',
+        name: (document.getElementById('wbStrategyName')?.value || 'Custom Strategy').trim(),
+        universe: document.getElementById('wbUniverse')?.value || 'tech-pit',
+        pitTopMcap: Number(document.getElementById('wbPitTopMcap')?.value || 100),
+        customTickers,
+        screen: {
+          type: document.getElementById('wbScreenType')?.value || 'garp',
+          topN: Number(document.getElementById('wbTopN')?.value || 15),
+          minEpsYoY: Number(document.getElementById('wbMinEpsYoY')?.value || 10),
+          maxPeg: Number(document.getElementById('wbMaxPeg')?.value || 3.5),
+          maxPe: maxPeRaw !== '' && maxPeRaw != null ? Number(maxPeRaw) : null,
+          minDrop52Pct: Number(document.getElementById('wbMinDrop52')?.value || 20),
+          maxExt50Pct: Number(document.getElementById('wbMaxExt50')?.value || 25),
+          above200Only: Boolean(document.getElementById('wbAbove200')?.checked),
+          capexMarginPass: Boolean(document.getElementById('wbCapexPass')?.checked),
+          stabilizingOnly: Boolean(document.getElementById('wbStabilizingOnly')?.checked),
+          maxSalesDecelPp: -10,
+        },
+        buyRule: {
+          mode: document.getElementById('wbBuyMode')?.value || 'cooldown-reclaim',
+          neverRebuyHigher: Boolean(document.getElementById('wbNeverRebuyHigher')?.checked),
+        },
+        sellRule: {
+          mode: document.getElementById('wbSellMode')?.value || '3-layer',
+          trimStretch50Pct: Number(document.getElementById('wbTrimStretch')?.value || 20),
+          garpExitGuard: Boolean(document.getElementById('wbGarpExitGuard')?.checked),
+          taxAwareTrimGuard: Boolean(document.getElementById('wbTaxTrimGuard')?.checked),
+        },
+        cashRule: {
+          mode: document.getElementById('wbCashMode')?.value || 'fresh-scan-60d',
+          waitDays: Number(document.getElementById('wbWaitDays')?.value || 60),
+          cashYieldAnnual: 0.05,
+        },
+      };
+    }
+
+    function resolveStrategyById(id) {
+      if (id === 'draft') return readStrategyFromForm();
+      const custom = wbState.customSaved.find((x) => x.id === id);
+      if (custom?.sleeves?.length) return custom.sleeves[0].strategy;
+      if (custom) return custom;
+      const bi = wbState.builtinStrategies.find((s) => s.id === id);
+      if (bi) return bi;
+      return readStrategyFromForm();
+    }
+
+    function readPortfolioConfigFromForm() {
+      const draft = readStrategyFromForm();
+      const useSleeves = Boolean(document.getElementById('wbEnableSleeves')?.checked);
+      if (!useSleeves) {
+        return { id: 'draft', name: draft.name, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: draft }] };
+      }
+      const aId = document.getElementById('wbSleeveASelect')?.value || 'draft';
+      const bId = document.getElementById('wbSleeveBSelect')?.value || 'dislocated-15';
+      const aW = Math.max(10, Math.min(90, Number(document.getElementById('wbSleeveAWeight')?.value || 50)));
+      const bW = Math.max(10, Math.min(90, Number(document.getElementById('wbSleeveBWeight')?.value || 50)));
+      return {
+        id: 'draft-sleeves',
+        name: draft.name || 'Multi-Sleeve Portfolio',
+        cashMode: 'siloed',
+        sleeves: [
+          { weight: aW / (aW + bW), strategy: resolveStrategyById(aId) },
+          { weight: bW / (aW + bW), strategy: resolveStrategyById(bId) },
+        ],
+      };
+    }
+
+    function resolvePortfolioById(id) {
+      if (!id || id === 'draft') return readPortfolioConfigFromForm();
+      const pf = wbState.builtinPortfolios.find((p) => p.id === id);
+      if (pf) return pf;
+      const st = wbState.builtinStrategies.find((s) => s.id === id);
+      if (st) return { id: st.id, name: st.name, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: st }] };
+      const cu = wbState.customSaved.find((c) => c.id === id);
+      if (cu) return cu.sleeves ? cu : { id: cu.id, name: cu.name, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: cu }] };
+      return readPortfolioConfigFromForm();
+    }
+
+    function populateFormFromPortfolio(pf) {
+      const isMulti = Array.isArray(pf?.sleeves) && pf.sleeves.length > 1;
+      const st = (Array.isArray(pf?.sleeves) ? pf.sleeves[0]?.strategy : pf) || {};
+      const sc = st.screen || {};
+      const bu = st.buyRule || {};
+      const se = st.sellRule || {};
+      const ca = st.cashRule || {};
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = String(v); };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+      setVal('wbStrategyName', pf?.name || st.name || 'Custom Strategy');
+      setVal('wbUniverse', st.universe || 'tech-pit');
+      setVal('wbPitTopMcap', st.pitTopMcap ?? 100);
+      setVal('wbTopN', sc.topN ?? 15);
+      setVal('wbCustomTickers', (st.customTickers || []).join(', '));
+      const cWrap = document.getElementById('wbCustomTickersWrap');
+      if (cWrap) cWrap.style.display = (st.universe === 'custom') ? '' : 'none';
+
+      setVal('wbScreenType', sc.type || 'garp');
+      setVal('wbMinEpsYoY', sc.minEpsYoY ?? 10);
+      setVal('wbMaxPeg', sc.maxPeg ?? 3.5);
+      setVal('wbMinDrop52', sc.minDrop52Pct ?? 20);
+      setVal('wbMaxPe', sc.maxPe != null ? sc.maxPe : '');
+      setVal('wbMaxExt50', sc.maxExt50Pct ?? 25);
+      setChk('wbAbove200', sc.above200Only !== false);
+      setChk('wbCapexPass', sc.capexMarginPass !== false);
+      setChk('wbStabilizingOnly', Boolean(sc.stabilizingOnly));
+
+      setVal('wbBuyMode', bu.mode || 'cooldown-reclaim');
+      setChk('wbNeverRebuyHigher', bu.neverRebuyHigher !== false);
+
+      setVal('wbSellMode', se.mode || '3-layer');
+      setVal('wbTrimStretch', se.trimStretch50Pct ?? 20);
+      setChk('wbGarpExitGuard', se.garpExitGuard !== false);
+      setChk('wbTaxTrimGuard', Boolean(se.taxAwareTrimGuard));
+
+      setVal('wbCashMode', ca.mode || 'fresh-scan-60d');
+      setVal('wbWaitDays', ca.waitDays ?? 60);
+
+      setChk('wbEnableSleeves', isMulti);
+      const slWrap = document.getElementById('wbSleevesConfigWrap');
+      if (slWrap) slWrap.style.display = isMulti ? '' : 'none';
+      if (isMulti) {
+        setVal('wbSleeveASelect', pf.sleeves[0]?.strategy?.id || 'garp-15');
+        setVal('wbSleeveAWeight', Math.round((pf.sleeves[0]?.weight || 0.5) * 100));
+        setVal('wbSleeveBSelect', pf.sleeves[1]?.strategy?.id || 'dislocated-15');
+        setVal('wbSleeveBWeight', Math.round((pf.sleeves[1]?.weight || 0.5) * 100));
+      }
+    }
+
+    function applyCopilotPitStrategy(act) {
+      if (act.universe) document.getElementById('wbUniverse').value = act.universe;
+      if (act.screenType) document.getElementById('wbScreenType').value = act.screenType;
+      if (act.topN != null) document.getElementById('wbTopN').value = act.topN;
+      if (act.minEpsYoY != null) document.getElementById('wbMinEpsYoY').value = act.minEpsYoY;
+      if (act.maxPeg != null) document.getElementById('wbMaxPeg').value = act.maxPeg;
+      if (act.minDrop52Pct != null) document.getElementById('wbMinDrop52').value = act.minDrop52Pct;
+      if (typeof act.above200Only === 'boolean') document.getElementById('wbAbove200').checked = act.above200Only;
+      if (typeof act.stabilizingOnly === 'boolean') document.getElementById('wbStabilizingOnly').checked = act.stabilizingOnly;
+      if (act.sellMode) document.getElementById('wbSellMode').value = act.sellMode;
+      if (act.cashMode) document.getElementById('wbCashMode').value = act.cashMode;
+      if (typeof act.taxAwareTrimGuard === 'boolean') document.getElementById('wbTaxTrimGuard').checked = act.taxAwareTrimGuard;
+      previewBuilderScreen();
+    }
+
+    function renderCustomSavedPillsAndSelects() {
+      const host = document.getElementById('wbCustomSavedPills');
+      if (host) {
+        host.innerHTML = wbState.customSaved.length
+          ? `<span style="font-size:11px;font-weight:700;color:var(--ink-secondary);margin-right:4px;">SAVED:</span>` + wbState.customSaved.map((s) =>
+            `<button type="button" class="wb-pill" data-wb-custom="${escapeHtml(s.id)}">★ ${escapeHtml(s.name)}</button>`
+          ).join('')
+          : '';
+        host.querySelectorAll('[data-wb-custom]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = wbState.customSaved.find((x) => x.id === btn.dataset.wbCustom);
+            if (!found) return;
+            populateFormFromPortfolio(found);
+            previewBuilderScreen();
+          });
+        });
+      }
+      for (const selId of ['pitPortfolioSelect', 'liveBoardPortfolioSelect']) {
+        const sel = document.getElementById(selId);
+        if (!sel) continue;
+        sel.querySelectorAll('option[data-custom-opt]').forEach((o) => o.remove());
+        for (const s of wbState.customSaved) {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.dataset.customOpt = '1';
+          opt.textContent = `★ ${s.name}`;
+          sel.appendChild(opt);
+        }
+      }
+    }
+
+    async function previewBuilderScreen() {
+      const bodyEl = document.getElementById('wbScreenPreviewBody');
+      const badgeEl = document.getElementById('wbScreenCountBadge');
+      const statusEl = document.getElementById('wbBuilderStatus');
+      if (!bodyEl) return;
+      const strat = readStrategyFromForm();
+      if (badgeEl) badgeEl.textContent = '⟳ Screening...';
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/screen`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ strategy: strat }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const picks = data.picks || [];
+        if (badgeEl) badgeEl.textContent = `✓ ${picks.length} picks (${data.eligibleCount} eligible / ${data.universeCount} scanned · ${data.asOfDate})`;
+        if (statusEl) statusEl.textContent = `✓ Live PIT screen ready as of ${data.asOfDate} (zero LLM tokens).`;
+        if (!picks.length) {
+          bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">No stocks matched these criteria on ${escapeHtml(data.asOfDate)}. Try relaxing Min EPS YoY, Max PEG, or Min 52W Drop.</td></tr>`;
+          return;
+        }
+        bodyEl.innerHTML = picks.map((r, i) => `
+          <tr data-pit-ticker="${escapeHtml(r.ticker)}" title="Click to inspect ${escapeHtml(r.ticker)} in 5-Agent Deep-Dive">
+            <td><strong>${i + 1}. ${escapeHtml(r.ticker)}</strong></td>
+            <td><strong>${r.score}</strong></td>
+            <td>$${r.close != null ? Number(r.close).toFixed(2) : '—'}</td>
+            <td class="${r.dd52Pct <= -20 ? 'wb-neg' : ''}">${fmtPctSigned(r.dd52Pct)}</td>
+            <td class="${r.ext50Pct >= 20 ? 'wb-neg' : r.ext50Pct <= 5 ? 'wb-pos' : ''}">${fmtPctSigned(r.ext50Pct)}</td>
+            <td>${r.peTTM != null ? `${r.peTTM}x` : '—'}</td>
+            <td>${r.peg != null ? r.peg : '—'}</td>
+            <td class="${pctClass(r.epsYoY)}">${fmtPctSigned(r.epsYoY)}</td>
+            <td class="${pctClass(r.mrqSalesYoY)}">${fmtPctSigned(r.mrqSalesYoY)}</td>
+            <td><span class="wb-badge ${r.stabilizing ? 'wb-badge-buy' : 'wb-badge-hold'}">${escapeHtml(r.capexPass ? '⚡ CapEx Pass' : r.tag || r.lens)}</span></td>
+          </tr>
+        `).join('');
+        bodyEl.querySelectorAll('tr[data-pit-ticker]').forEach((tr) => {
+          tr.addEventListener('click', () => openStockDeepDive(tr.dataset.pitTicker));
+        });
+      } catch (err) {
+        if (badgeEl) badgeEl.textContent = '✕ Screen error';
+        bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#b91c1c;padding:16px;">${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderPitRowHtml(row, key, bmLabel, isSelected) {
+      const ddStr = `${row.maxDdPct}% / ${row.bhMaxDdPct}%`;
+      const shpCal = `${row.sharpe} / ${row.calmar}`;
+      return `
+        <tr data-pit-row="${escapeHtml(key)}" class="${isSelected ? 'wb-row-selected' : ''}" title="Click to plot ${escapeHtml(row.label)} equity curve">
+          <td><strong>${escapeHtml(row.label)}</strong></td>
+          <td style="color:var(--ink-secondary);font-size:11.5px;">${escapeHtml(row.startDate)} → ${escapeHtml(row.endDate)}</td>
+          <td class="${pctClass(row.netReturnPct)}">${fmtPctSigned(row.netReturnPct)}</td>
+          <td class="${pctClass(row.sameStocksBhPct)}">${fmtPctSigned(row.sameStocksBhPct)}</td>
+          <td class="${pctClass(row.edgeVsSameStocksPct)}">${fmtPctSigned(row.edgeVsSameStocksPct)}</td>
+          <td class="${pctClass(row.universeEwPct)}">${fmtPctSigned(row.universeEwPct)}</td>
+          <td class="${pctClass(row.benchmarkPct)}">${fmtPctSigned(row.benchmarkPct)}</td>
+          <td>${escapeHtml(ddStr)}</td>
+          <td>${escapeHtml(shpCal)}</td>
+          <td style="font-size:11.5px;color:var(--ink-secondary);">${escapeHtml(fmtTaxCompact(row.stTaxPaid, row.ltTaxPaid))}</td>
+        </tr>
+      `;
+    }
+
+    function selectPitWindow(key) {
+      const data = wbState.pitResult;
+      if (!data) return;
+      wbState.selectedRowKey = key;
+      const all = [
+        ...(data.cumulative || []).map((r) => ({ key: `cum:${r.label}`, row: r })),
+        ...(data.calendarYears || []).map((r) => ({ key: `cal:${r.label}`, row: r })),
+      ];
+      const found = all.find((x) => x.key === key) || all[all.length - 1];
+      if (!found) return;
+      const r = found.row;
+      const bm = data.meta?.benchmark || 'XLK';
+
+      document.querySelectorAll('tr[data-pit-row]').forEach((tr) => {
+        tr.classList.toggle('wb-row-selected', tr.dataset.pitRow === found.key);
+      });
+
+      document.getElementById('pitKpi1Label').textContent = `Strategy Net (${r.label})`;
+      document.getElementById('pitKpi1Val').innerHTML = `<span class="${pctClass(r.netReturnPct)}">${fmtPctSigned(r.netReturnPct)}</span>`;
+      document.getElementById('pitKpi1Sub').textContent = `Pre-Tax: ${fmtPctSigned(r.preTaxReturnPct)} · ${r.redeployCount || 0} redeploys`;
+
+      document.getElementById('pitKpi2Val').innerHTML = `<span class="${pctClass(r.sameStocksBhPct)}">${fmtPctSigned(r.sameStocksBhPct)}</span>`;
+      document.getElementById('pitKpi2Sub').innerHTML = `Trading Edge: <strong class="${pctClass(r.edgeVsSameStocksPct)}">${fmtPctSigned(r.edgeVsSameStocksPct)}</strong> · PIT Tech EW: ${fmtPctSigned(r.universeEwPct)}`;
+
+      document.getElementById('pitKpi3Val').textContent = `${r.maxDdPct}%`;
+      document.getElementById('pitKpi3Sub').textContent = `Same-Stocks B&H Max DD: ${r.bhMaxDdPct}%`;
+
+      document.getElementById('pitKpi4Val').textContent = `${r.sharpe} · ${r.calmar}`;
+      document.getElementById('pitKpi4Sub').textContent = `Tax Paid (ST/LT): ${fmtTaxCompact(r.stTaxPaid, r.ltTaxPaid)}`;
+
+      document.getElementById('pitChartTitle').textContent = `${data.portfolio?.name} — ${r.label} Equity Curve (${r.startDate} → ${r.endDate})`;
+      document.getElementById('pitChartSub').textContent = `${data.meta?.taxLabel} · ${r.pitUniverseSize} PIT stocks ranked at start date · ${r.tradeCount} total trades.`;
+      const picksBadge = document.getElementById('pitDay0PicksBadge');
+      if (picksBadge) {
+        const list = (r.day0Tickers || []).slice(0, 8).join(', ');
+        const more = (r.day0Tickers || []).length > 8 ? ` +${r.day0Tickers.length - 8}` : '';
+        picksBadge.textContent = `Day-0 PIT Picks (${(r.day0Tickers || []).length}): ${list}${more}`;
+      }
+
+      const canvas = document.getElementById('pitEquityChart');
+      if (canvas && typeof Chart !== 'undefined' && Array.isArray(r.curve)) {
+        if (wbState.equityChart) { wbState.equityChart.destroy(); wbState.equityChart = null; }
+        wbState.equityChart = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: r.curve.map((pt) => pt.date),
+            datasets: [
+              { label: 'Strategy Net %', data: r.curve.map((pt) => pt.stratPct), borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.06)', borderWidth: 2.2, pointRadius: 0, fill: true, tension: 0.15 },
+              { label: 'Same-Stocks B&H %', data: r.curve.map((pt) => pt.bhPct), borderColor: '#2563eb', borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0, fill: false, tension: 0.15 },
+              { label: `${bm} Benchmark %`, data: r.curve.map((pt) => pt.bmPct), borderColor: '#94a3b8', borderDash: [2, 3], borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.15 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'top', labels: { boxWidth: 14, font: { size: 11.5 } } } },
+            scales: {
+              x: { ticks: { maxTicksLimit: 7, font: { size: 11 } }, grid: { display: false } },
+              y: { ticks: { callback: (v) => `${v > 0 ? '+' : ''}${v}%`, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+            },
+          },
+        });
+      }
+    }
+
+    async function runPitBacktestUI() {
+      const btn = document.getElementById('pitRunBtn');
+      const cumBody = document.getElementById('pitCumTableBody');
+      const calBody = document.getElementById('pitCalTableBody');
+      const provBar = document.getElementById('pitProvenanceBar');
+      const timingEl = document.getElementById('pitRunTiming');
+      const pfId = document.getElementById('pitPortfolioSelect')?.value || 'draft';
+      const taxRegime = document.getElementById('pitTaxSelect')?.value || 'us';
+      const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
+      const portfolio = resolvePortfolioById(pfId);
+
+      if (btn) { btn.disabled = true; btn.textContent = '⟳ Running PIT...'; }
+      if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Running zero-survivorship PIT across 1Y–5Y + 2022–2026...</td></tr>`;
+      const t0 = performance.now();
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/backtest`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ portfolio, taxRegime, benchmark }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        wbState.pitResult = data;
+        window._pitLastResult = data;
+
+        const hdr1 = document.getElementById('pitBmColHdr1');
+        const hdr2 = document.getElementById('pitBmColHdr2');
+        if (hdr1) hdr1.textContent = benchmark;
+        if (hdr2) hdr2.textContent = benchmark;
+
+        if (provBar) {
+          provBar.firstElementChild.textContent = `✓ Zero-Survivorship PIT · ${data.meta.stockCount} stocks (${data.meta.techPitCount} Pure Tech incl. ${data.meta.fallenAngelCount} fallen angels) · As of ${data.meta.asOfDate} · ${data.meta.taxLabel}`;
+        }
+        if (timingEl) timingEl.textContent = `Computed in ${Math.round(performance.now() - t0)}ms · 0 LLM tokens`;
+
+        const defaultKey = data.cumulative?.length ? `cum:${data.cumulative[data.cumulative.length - 1].label}` : null;
+        if (cumBody) {
+          cumBody.innerHTML = (data.cumulative || []).map((r) =>
+            renderPitRowHtml(r, `cum:${r.label}`, benchmark, `cum:${r.label}` === defaultKey)
+          ).join('');
+        }
+        if (calBody) {
+          calBody.innerHTML = (data.calendarYears || []).map((r) =>
+            renderPitRowHtml(r, `cal:${r.label}`, benchmark, false)
+          ).join('');
+        }
+        document.querySelectorAll('tr[data-pit-row]').forEach((tr) => {
+          tr.addEventListener('click', () => selectPitWindow(tr.dataset.pitRow));
+        });
+        if (defaultKey) selectPitWindow(defaultKey);
+      } catch (err) {
+        if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#b91c1c;padding:18px;">PIT Backtest failed: ${escapeHtml(err.message)}</td></tr>`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '▶ Run PIT Backtest'; }
+      }
+    }
+
+    async function runLiveBoardUI() {
+      const grid = document.getElementById('liveBoardGrid');
+      const titleEl = document.getElementById('liveBoardTitle');
+      const subEl = document.getElementById('liveBoardSub');
+      const pfId = document.getElementById('liveBoardPortfolioSelect')?.value || 'draft';
+      const portfolio = resolvePortfolioById(pfId);
+      if (!grid) return;
+      grid.innerHTML = `<div class="wb-card"><div class="wb-card-sub">⟳ Evaluating today's live triggers...</div></div>`;
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/live-board`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ portfolio }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        window._liveBoardLoaded = true;
+        if (titleEl) titleEl.textContent = `Today's Action Board — ${data.portfolioName} (${data.asOfDate})`;
+        if (subEl) subEl.textContent = `${data.counts.buys} Fresh Buys · ${data.counts.trims} Trims · ${data.counts.exits} Exits · ${data.counts.holds} Hold/Intact. Click any ticker for 5-Agent Deep-Dive.`;
+
+        const renderBucket = (title, badgeCls, icon, items, emptyMsg) => `
+          <div class="wb-card">
+            <div class="wb-card-head" style="margin-bottom:8px;">
+              <span class="wb-badge ${badgeCls}">${icon} ${title} (${items.length})</span>
+            </div>
+            ${items.length ? `<div class="wb-table-wrap"><table class="wb-table">
+              <thead><tr><th>Ticker</th><th>Score</th><th>Close</th><th>vs 50D</th><th>Reason</th></tr></thead>
+              <tbody>
+                ${items.map((x) => `
+                  <tr data-live-ticker="${escapeHtml(x.ticker)}">
+                    <td><strong>${escapeHtml(x.ticker)}</strong></td>
+                    <td>${x.score}</td>
+                    <td>$${x.close != null ? Number(x.close).toFixed(2) : '—'}</td>
+                    <td class="${pctClass(x.ext50Pct)}">${fmtPctSigned(x.ext50Pct)}</td>
+                    <td style="text-align:left;white-space:normal;font-size:11.5px;color:var(--ink-secondary);">${escapeHtml(x.reason)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table></div>` : `<div style="font-size:12px;color:var(--ink-secondary);padding:8px 0;">${emptyMsg}</div>`}
+          </div>
+        `;
+        grid.innerHTML = [
+          renderBucket('Fresh Buys / Clean Entries', 'wb-badge-buy', '▲', data.buys || [], 'No fresh cooldown entries today.'),
+          renderBucket('Tactical Trims (50% / Armed)', 'wb-badge-trim', '▼', data.trims || [], 'No stocks stretched into tactical trim zone today.'),
+          renderBucket('Fundamental Exits', 'wb-badge-exit', '✕', data.exits || [], 'Zero fundamental exits triggered today.'),
+          renderBucket('Hold / Intact Trend', 'wb-badge-hold', '●', data.holds || [], 'No intact hold positions.'),
+        ].join('');
+
+        grid.querySelectorAll('tr[data-live-ticker]').forEach((tr) => {
+          tr.addEventListener('click', () => openStockDeepDive(tr.dataset.liveTicker));
+        });
+      } catch (err) {
+        grid.innerHTML = `<div class="wb-card" style="color:#b91c1c;">Live Action Board error: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function initStrategyWorkbench() {
+      loadCustomSavedStrategies();
+      renderCustomSavedPillsAndSelects();
+
+      document.getElementById('wbUniverse')?.addEventListener('change', (e) => {
+        const wrap = document.getElementById('wbCustomTickersWrap');
+        if (wrap) wrap.style.display = e.target.value === 'custom' ? '' : 'none';
+      });
+      document.getElementById('wbEnableSleeves')?.addEventListener('change', (e) => {
+        const wrap = document.getElementById('wbSleevesConfigWrap');
+        if (wrap) wrap.style.display = e.target.checked ? '' : 'none';
+      });
+      document.getElementById('wbPreviewScreenBtn')?.addEventListener('click', previewBuilderScreen);
+      const goToPit = () => {
+        const sel = document.getElementById('pitPortfolioSelect');
+        if (sel) sel.value = 'draft';
+        setActiveView('pit');
+        runPitBacktestUI();
+      };
+      document.getElementById('wbRunPitFromBuilderBtn')?.addEventListener('click', goToPit);
+      document.getElementById('wbRunPitBtn2')?.addEventListener('click', goToPit);
+      document.getElementById('wbOpenLiveBoardBtn')?.addEventListener('click', () => {
+        const sel = document.getElementById('liveBoardPortfolioSelect');
+        if (sel) sel.value = 'draft';
+        state.liveSubView = 'board';
+        setActiveView('live');
+        runLiveBoardUI();
+      });
+      document.getElementById('wbSaveStrategyBtn')?.addEventListener('click', () => {
+        const pf = readPortfolioConfigFromForm();
+        const slug = `custom-${Date.now().toString(36)}`;
+        wbState.customSaved.unshift({ ...pf, id: slug });
+        persistCustomSavedStrategies();
+        renderCustomSavedPillsAndSelects();
+        const stEl = document.getElementById('wbBuilderStatus');
+        if (stEl) stEl.textContent = `✓ Saved "${pf.name}" to your strategies.`;
+      });
+
+      document.querySelectorAll('[data-wb-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-wb-preset]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          wbState.activePresetId = btn.dataset.wbPreset;
+          const pf = resolvePortfolioById(btn.dataset.wbPreset);
+          populateFormFromPortfolio(pf);
+          previewBuilderScreen();
+        });
+      });
+
+      document.getElementById('pitRunBtn')?.addEventListener('click', runPitBacktestUI);
+      document.getElementById('pitTaxSelect')?.addEventListener('change', () => { if (wbState.pitResult) runPitBacktestUI(); });
+      document.getElementById('pitBenchmarkSelect')?.addEventListener('change', () => { if (wbState.pitResult) runPitBacktestUI(); });
+
+      document.getElementById('liveBoardRefreshBtn')?.addEventListener('click', runLiveBoardUI);
+      document.getElementById('liveBoardPortfolioSelect')?.addEventListener('change', runLiveBoardUI);
+      document.querySelectorAll('[data-live-sub]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sub = btn.dataset.liveSub;
+          state.liveSubView = sub;
+          if (sub === 'board') setActiveView('live');
+          else if (sub === 'stock') setActiveView('stock');
+          else if (sub === 'radar') setActiveView('portfolio');
+          else if (sub === 'signallab') setActiveView('backtest');
+        });
+      });
+
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/meta`);
+        if (res.ok) {
+          const data = await res.json();
+          wbState.meta = data.meta;
+          wbState.builtinStrategies = data.builtinStrategies || [];
+          wbState.builtinPortfolios = data.builtinPortfolios || [];
+          const prov = document.getElementById('pitProvenanceBar');
+          if (prov && data.meta) {
+            prov.firstElementChild.textContent = `✓ Zero-Survivorship PIT · ${data.meta.stockCount} stocks (${data.meta.techPitCount} Pure Tech incl. ${data.meta.fallenAngelCount} fallen angels) · ${data.meta.firstDate} → ${data.meta.asOfDate}`;
+          }
+        }
+      } catch {}
+
+      if (window.location.hash) {
+        applyHashRoute();
+      } else {
+        setActiveView('builder');
+      }
+      previewBuilderScreen();
+    }
+    setTimeout(initStrategyWorkbench, 40);
   </script>
 </body>
 </html>
