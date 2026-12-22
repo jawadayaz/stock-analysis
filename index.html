@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.02)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.03)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1568,7 +1568,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.02</span>
+        <span class="version-badge" id="versionBadge">v13.03</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2315,7 +2315,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.02</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.03</strong></div>
     </footer>
   </div>
 
@@ -2346,7 +2346,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.02";
+    const APP_VERSION = "v13.03";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8632,21 +8632,29 @@
           if (typeof applyCopilotPitStrategy === 'function') applyCopilotPitStrategy(act);
           badges.push('✓ Updated Strategy Builder');
         } else if (act.type === 'run_pit_backtest') {
-          if (act.portfolioId) {
-            const sel = document.getElementById('pitPortfolioSelect');
-            if (sel) sel.value = act.portfolioId;
-          }
+          const sel = document.getElementById('pitPortfolioSelect');
+          if (sel) sel.value = act.portfolioId || wbState.activeSavedId || 'draft';
           if (act.taxRegime) {
-            const sel = document.getElementById('pitTaxSelect');
-            if (sel) sel.value = act.taxRegime;
+            const tSel = document.getElementById('pitTaxSelect');
+            if (tSel) tSel.value = act.taxRegime;
           }
           if (act.benchmark) {
-            const sel = document.getElementById('pitBenchmarkSelect');
-            if (sel) sel.value = act.benchmark;
+            const bSel = document.getElementById('pitBenchmarkSelect');
+            if (bSel) bSel.value = act.benchmark;
           }
           setActiveView('pit');
           if (typeof runPitBacktestUI === 'function') await runPitBacktestUI();
           badges.push('✓ Ran Zero-Survivorship PIT Backtest');
+        } else if (act.type === 'pin_pit_run') {
+          if (typeof pinCurrentPitRun === 'function') pinCurrentPitRun();
+          badges.push('📌 Pinned Run to Compare');
+        } else if (act.type === 'open_live_board') {
+          const sel = document.getElementById('liveBoardPortfolioSelect');
+          if (sel) sel.value = act.portfolioId || wbState.activeSavedId || 'draft';
+          state.liveSubView = 'board';
+          setActiveView('live');
+          if (typeof runLiveBoardUI === 'function') await runLiveBoardUI();
+          badges.push("✓ Opened Today's Action Board");
         }
       }
       return { badges, compareTable };
@@ -8668,6 +8676,42 @@
             history: state.copilot.messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
             context: {
               activeView: state.activeView,
+              pitBuilder: typeof readStrategyFromForm === 'function' ? (() => {
+                const st = readStrategyFromForm();
+                return {
+                  name: st.name,
+                  universe: st.universe,
+                  pitTopMcap: st.pitTopMcap,
+                  screenType: st.screen.type,
+                  topN: st.screen.topN,
+                  minEpsYoY: st.screen.minEpsYoY,
+                  maxPeg: st.screen.maxPeg,
+                  minDrop52Pct: st.screen.minDrop52Pct,
+                  buyMode: st.buyRule.mode,
+                  sellMode: st.sellRule.mode,
+                  trimStretch50Pct: st.sellRule.trimStretch50Pct,
+                  garpExitGuard: st.sellRule.garpExitGuard,
+                  taxAwareTrimGuard: st.sellRule.taxAwareTrimGuard,
+                  cashMode: st.cashRule.mode,
+                  waitDays: st.cashRule.waitDays,
+                  enableSleeves: Boolean(document.getElementById('wbEnableSleeves')?.checked),
+                };
+              })() : null,
+              pitBacktest: (typeof wbState !== 'undefined' && wbState.pitResult) ? (() => {
+                const d = wbState.pitResult;
+                const gc = (l) => (d.cumulative || []).find((r) => r.label === l);
+                const gy = (y) => (d.calendarYears || []).find((r) => r.year === y);
+                const r1 = gc('1Y'), r3 = gc('3Y'), r5 = gc('5Y');
+                return {
+                  name: d.portfolio?.name,
+                  taxLabel: d.meta?.taxLabel,
+                  benchmark: d.meta?.benchmark,
+                  y1: r1?.netReturnPct, y1Bh: r1?.sameStocksBhPct,
+                  y3: r3?.netReturnPct, y3Bh: r3?.sameStocksBhPct,
+                  y5: r5?.netReturnPct, y5Bh: r5?.sameStocksBhPct, y5Dd: r5?.maxDdPct,
+                  c2022: gy(2022)?.netReturnPct, c2026: gy(2026)?.netReturnPct,
+                };
+              })() : null,
               screenerMode: state.garpScreener?.mode || 'garp15',
               minDropPct: state.garpScreener?.minDropPct || 0,
               portfolioTitle: state.portfolio?.title,
@@ -9044,18 +9088,56 @@
     }
 
     function applyCopilotPitStrategy(act) {
-      if (act.universe) document.getElementById('wbUniverse').value = act.universe;
-      if (act.screenType) document.getElementById('wbScreenType').value = act.screenType;
-      if (act.topN != null) document.getElementById('wbTopN').value = act.topN;
-      if (act.minEpsYoY != null) document.getElementById('wbMinEpsYoY').value = act.minEpsYoY;
-      if (act.maxPeg != null) document.getElementById('wbMaxPeg').value = act.maxPeg;
-      if (act.minDrop52Pct != null) document.getElementById('wbMinDrop52').value = act.minDrop52Pct;
-      if (typeof act.above200Only === 'boolean') document.getElementById('wbAbove200').checked = act.above200Only;
-      if (typeof act.stabilizingOnly === 'boolean') document.getElementById('wbStabilizingOnly').checked = act.stabilizingOnly;
-      if (act.sellMode) document.getElementById('wbSellMode').value = act.sellMode;
-      if (act.cashMode) document.getElementById('wbCashMode').value = act.cashMode;
-      if (typeof act.taxAwareTrimGuard === 'boolean') document.getElementById('wbTaxTrimGuard').checked = act.taxAwareTrimGuard;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = String(v); };
+      const setC = (id, v) => { const el = document.getElementById(id); if (el && typeof v === 'boolean') el.checked = v; };
+
+      // If Copilot modifies single-strategy steps without explicitly requesting sleeves, exit Multi-Sleeve mode cleanly
+      if (typeof act.enableSleeves === 'boolean') {
+        setC('wbEnableSleeves', act.enableSleeves);
+      } else if (act.universe || act.screenType || act.sellMode || act.buyMode || act.cashMode || act.minDrop52Pct != null || act.minEpsYoY != null) {
+        setC('wbEnableSleeves', false);
+      }
+      const slWrap = document.getElementById('wbSleevesConfigWrap');
+      if (slWrap) slWrap.style.display = document.getElementById('wbEnableSleeves')?.checked ? '' : 'none';
+
+      if (act.name) setV('wbStrategyName', act.name);
+      if (act.universe) setV('wbUniverse', act.universe);
+      if (act.pitTopMcap != null) setV('wbPitTopMcap', act.pitTopMcap);
+      if (Array.isArray(act.customTickers)) {
+        setV('wbUniverse', 'custom');
+        setV('wbCustomTickers', act.customTickers.join(', '));
+      }
+      if (act.screenType) setV('wbScreenType', act.screenType);
+      if (act.topN != null) setV('wbTopN', act.topN);
+      if (act.minEpsYoY != null) setV('wbMinEpsYoY', act.minEpsYoY);
+      if (act.maxPeg != null) setV('wbMaxPeg', act.maxPeg);
+      if (act.maxPe !== undefined) setV('wbMaxPe', act.maxPe === null ? '' : act.maxPe);
+      if (act.maxExt50Pct != null) setV('wbMaxExt50', act.maxExt50Pct);
+      if (act.minDrop52Pct != null) setV('wbMinDrop52', act.minDrop52Pct);
+      if (typeof act.above200Only === 'boolean') setC('wbAbove200', act.above200Only);
+      if (typeof act.capexMarginPass === 'boolean') setC('wbCapexPass', act.capexMarginPass);
+      if (typeof act.stabilizingOnly === 'boolean') setC('wbStabilizingOnly', act.stabilizingOnly);
+      if (act.buyMode) setV('wbBuyMode', act.buyMode);
+      if (typeof act.neverRebuyHigher === 'boolean') setC('wbNeverRebuyHigher', act.neverRebuyHigher);
+      if (act.sellMode) setV('wbSellMode', act.sellMode);
+      if (act.trimStretch50Pct != null) setV('wbTrimStretch', act.trimStretch50Pct);
+      if (typeof act.garpExitGuard === 'boolean') setC('wbGarpExitGuard', act.garpExitGuard);
+      if (typeof act.taxAwareTrimGuard === 'boolean') setC('wbTaxTrimGuard', act.taxAwareTrimGuard);
+      if (act.cashMode) setV('wbCashMode', act.cashMode);
+      if (act.waitDays != null) setV('wbWaitDays', act.waitDays);
+      if (act.sleeveA) setV('wbSleeveASelect', act.sleeveA);
+      if (act.sleeveB) setV('wbSleeveBSelect', act.sleeveB);
+      if (act.sleeveAWeight != null) {
+        const a = Math.max(10, Math.min(90, Number(act.sleeveAWeight)));
+        setV('wbSleeveAWeight', a);
+        setV('wbSleeveBWeight', 100 - a);
+      }
+
+      wbState.activeSavedId = 'draft';
       syncBuilderControlsVisibility();
+      if (act.saveStrategy) {
+        document.getElementById('wbSaveStrategyBtn')?.click();
+      }
       previewBuilderScreen();
     }
 
