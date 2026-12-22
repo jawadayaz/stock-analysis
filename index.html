@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Analysis — Multi-Agent Narrative &amp; Fundamentals Lab (v12.13)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.00)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2254,7 +2254,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v12.13</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.00</strong></div>
     </footer>
   </div>
 
@@ -8684,6 +8684,9 @@
     // v13.00 STRATEGY WORKBENCH & ZERO-SURVIVORSHIP PIT LAB CONTROLLER
     // ═══════════════════════════════════════════════════════════════════════════
     const PIT_STORAGE_KEY = 'stock_analysis_pit_strategies_v1';
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
     const wbState = {
       meta: null,
       builtinStrategies: [],
@@ -9064,13 +9067,22 @@
       if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Running zero-survivorship PIT across 1Y–5Y + 2022–2026...</td></tr>`;
       const t0 = performance.now();
       try {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/backtest`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ portfolio, taxRegime, benchmark }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const [resCum, resCal] = await Promise.all([
+          fetch(`${ACTIVE_WORKER_URL}/api/pit/backtest`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ portfolio, taxRegime, benchmark, mode: 'cumulative' }),
+          }),
+          fetch(`${ACTIVE_WORKER_URL}/api/pit/backtest`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ portfolio, taxRegime, benchmark, mode: 'calendar' }),
+          }),
+        ]);
+        const [dCum, dCal] = await Promise.all([resCum.json(), resCal.json()]);
+        if (!resCum.ok) throw new Error(dCum.error || `HTTP ${resCum.status}`);
+        if (!resCal.ok) throw new Error(dCal.error || `HTTP ${resCal.status}`);
+        const data = { ...dCum, calendarYears: dCal.calendarYears || [] };
         wbState.pitResult = data;
         window._pitLastResult = data;
 
