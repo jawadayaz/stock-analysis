@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.04)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.05)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1568,7 +1568,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.04</span>
+        <span class="version-badge" id="versionBadge">v13.05</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1900,8 +1900,8 @@
             <div class="wb-field">
               <label for="pitPortfolioSelect">Strategy / Sleeve Portfolio</label>
               <select id="pitPortfolioSelect">
-                <option value="draft">★ Current Strategy Builder Config</option>
-                <option value="pf-garp-15">GARP Compounders</option>
+                <option value="draft" hidden>✎ Builder Draft (unsaved)</option>
+                <option value="pf-garp-15" selected>GARP Compounders</option>
                 <option value="pf-dislocated-15">Dislocated Compounders</option>
                 <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
                 <option value="pf-combo-max-15">GARP + Dislocated (Max Score)</option>
@@ -2086,8 +2086,8 @@
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="liveBoardPortfolioSelect" style="height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:#fff;">
-                <option value="draft">★ Current Strategy Builder Config</option>
-                <option value="pf-garp-15">GARP Compounders</option>
+                <option value="draft" hidden>✎ Builder Draft (unsaved)</option>
+                <option value="pf-garp-15" selected>GARP Compounders</option>
                 <option value="pf-dislocated-15">Dislocated Compounders</option>
                 <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
                 <option value="pf-combo-max-15">GARP + Dislocated (Max Score)</option>
@@ -2315,7 +2315,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.04</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.05</strong></div>
     </footer>
   </div>
 
@@ -2346,7 +2346,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.04";
+    const APP_VERSION = "v13.05";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8811,7 +8811,7 @@
       builtinPortfolios: [],
       customSaved: [],
       activePresetId: 'pf-garp-15',
-      activeSavedId: 'draft',
+      activeSavedId: 'pf-garp-15',
       returnTarget: 'live',
       pitResult: null,
       pinnedRuns: [],
@@ -8857,7 +8857,34 @@
       }
     }
 
+    function syncDraftOptionLabel() {
+      const isDraft = wbState.activeSavedId === 'draft';
+      let label = '✎ Builder Draft (unsaved)';
+      if (isDraft) {
+        const useSl = Boolean(document.getElementById('wbEnableSleeves')?.checked);
+        if (useSl) {
+          const aW = Number(document.getElementById('wbSleeveAWeight')?.value || 50);
+          const bW = Number(document.getElementById('wbSleeveBWeight')?.value || 50);
+          label = `✎ Builder Draft (unsaved): ${aW}/${bW} Sleeves`;
+        } else {
+          const st = readStrategyFromForm();
+          const scr = st.screen.type === 'dislocated' ? `Dislocated ≥${st.screen.minDrop52Pct}%` : st.screen.type === 'combo' ? 'Combo' : 'GARP';
+          const mode = st.sellRule.mode === 'buy-and-hold' ? 'Buy & Hold' : st.cashRule.mode === 'none' ? 'Hold Cash' : st.cashRule.mode === 'same-basket-60d' ? `Same-Basket ${st.cashRule.waitDays}D` : `Fresh-Scan ${st.cashRule.waitDays}D`;
+          label = `✎ Builder Draft (unsaved): ${scr} · Top ${st.screen.topN} · ${mode}`;
+        }
+      }
+      for (const selId of ['pitPortfolioSelect', 'liveBoardPortfolioSelect']) {
+        const sel = document.getElementById(selId);
+        const opt = sel?.querySelector('option[value="draft"]');
+        if (opt) {
+          opt.hidden = !isDraft;
+          opt.textContent = label;
+        }
+      }
+    }
+
     function schedulePreviewBuilderScreen() {
+      syncDraftOptionLabel();
       clearTimeout(wbState.previewTimer);
       wbState.previewTimer = setTimeout(() => previewBuilderScreen(), 350);
     }
@@ -9137,6 +9164,7 @@
 
       wbState.activeSavedId = 'draft';
       syncBuilderControlsVisibility();
+      syncDraftOptionLabel();
       if (act.saveStrategy) {
         document.getElementById('wbSaveStrategyBtn')?.click();
       }
@@ -9505,8 +9533,8 @@
       ]) {
         document.getElementById(id)?.addEventListener('change', onBuilderInput);
       }
-      document.getElementById('wbSellMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); });
-      document.getElementById('wbCashMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); });
+      document.getElementById('wbSellMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
+      document.getElementById('wbCashMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
       document.getElementById('wbSleeveAWeight')?.addEventListener('input', (e) => {
         wbState.activeSavedId = 'draft';
         const a = Math.max(10, Math.min(90, Number(e.target.value) || 50));
@@ -9569,6 +9597,7 @@
         wbState.activeSavedId = savedId;
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
+        syncDraftOptionLabel();
         const stEl = document.getElementById('wbBuilderStatus');
         if (stEl) stEl.textContent = `✓ ${verb} "${pf.name}" in your strategies.`;
       });
@@ -9581,6 +9610,7 @@
           wbState.activeSavedId = btn.dataset.wbPreset;
           const pf = resolvePortfolioById(btn.dataset.wbPreset);
           populateFormFromPortfolio(pf);
+          syncDraftOptionLabel();
           previewBuilderScreen();
         });
       });
