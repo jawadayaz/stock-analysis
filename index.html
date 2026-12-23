@@ -1562,7 +1562,7 @@
     .wb-save-tweak-row { display: none; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 11px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border-strong); }
     .wb-charts-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .wb-charts-grid.split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wb-chart-pane { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .wb-chart-pane { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; overflow: hidden; }
     .wb-chart-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: var(--ink); }
     @media (max-width: 820px) { .wb-charts-grid.split { grid-template-columns: 1fr; } }
     @media (max-width: 720px) { .wb-narr-grid { grid-template-columns: 1fr; } }
