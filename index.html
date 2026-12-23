@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.08)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.09)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1541,7 +1541,13 @@
     .wb-provenance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); font-size: 12px; color: var(--ink-secondary); }
     .wb-live-subnav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .wb-board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .wb-sleeve-row { display: grid; grid-template-columns: 1fr 84px 32px; gap: 8px; align-items: center; }
+    .wb-sleeve-row { display: grid; grid-template-columns: 74px 1fr 84px 24px 32px; gap: 8px; align-items: center; }
+    .wb-mode-bar { display: inline-flex; gap: 4px; padding: 4px; background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; }
+    .wb-mode-btn { padding: 7px 13px; border: none; border-radius: 7px; background: transparent; color: var(--ink-secondary); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.12s; }
+    .wb-mode-btn.active { background: #0f172a; color: #fff; box-shadow: 0 1px 3px rgba(15,23,42,0.18); }
+    .wb-sleeve-rm { height: 32px; width: 32px; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--ink-secondary); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .wb-sleeve-rm:hover:not(:disabled) { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    .wb-sleeve-rm:disabled { opacity: 0.35; cursor: not-allowed; }
     .wb-step-dim { opacity: 0.52; pointer-events: none; }
     .wb-step-note { font-size: 11.5px; color: var(--ink-secondary); background: #fff; border: 1px dashed var(--border-strong); border-radius: 6px; padding: 6px 8px; }
     .wb-banner-info { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12px; font-weight: 500; }
@@ -1568,7 +1574,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.08</span>
+        <span class="version-badge" id="versionBadge">v13.09</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1586,7 +1592,7 @@
     <!-- Primary 3-Tab Strategy Workbench Navigation -->
     <nav class="workspace-nav" aria-label="Primary Workspace">
       <div class="workspace-tabs" id="workspaceTabs" role="tablist">
-        <button type="button" class="ws-btn active" data-ws-view="builder" role="tab">1. Strategy Builder</button>
+        <button type="button" class="ws-btn active" data-ws-view="builder" role="tab">1. Strategy &amp; Portfolio Builder</button>
         <button type="button" class="ws-btn" data-ws-view="pit" role="tab">2. PIT Backtest Lab</button>
         <button type="button" class="ws-btn" data-ws-view="live" id="wsLiveBtn" role="tab">3. Live Monitor &amp; Deep-Dive</button>
       </div>
@@ -1639,29 +1645,40 @@
         <div class="wb-card">
           <div class="wb-card-head">
             <div>
-              <div class="wb-card-title">Saved Strategies &amp; Multi-Sleeve Portfolios</div>
-              <div class="wb-card-sub">Load a built-in blueprint or customize all 6 steps below, then run an unbiased zero-survivorship PIT backtest.</div>
+              <div class="wb-mode-bar" role="tablist" aria-label="Builder Mode">
+                <button type="button" class="wb-mode-btn active" id="wbModeSingleBtn" data-builder-mode="single">⚡ Single Strategy (1-Sleeve)</button>
+                <button type="button" class="wb-mode-btn" id="wbModeMultiBtn" data-builder-mode="multi">⚖ Multi-Sleeve Portfolio (2+ Strategies)</button>
+              </div>
+              <div class="wb-card-sub" id="wbModeDesc" style="margin-top:6px;">A Strategy defines one complete rulebook (implicit 1-sleeve portfolio). Switch to Multi-Sleeve Portfolio to combine any number of saved strategies.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="wb-btn-secondary" id="wbPreviewScreenBtn">⚡ Preview Today's Screen</button>
+              <button type="button" class="wb-btn-secondary" id="wbPreviewScreenBtn">⚡ Refresh Preview</button>
               <button type="button" class="wb-btn-primary" id="wbRunPitFromBuilderBtn">▶ Run PIT Backtest →</button>
             </div>
           </div>
-          <div class="wb-pills" id="wbPresetPills">
-            <button type="button" class="wb-pill active" data-wb-preset="pf-garp-15">⚡ GARP Compounders</button>
-            <button type="button" class="wb-pill" data-wb-preset="pf-dislocated-15">💎 Dislocated Compounders</button>
-            <button type="button" class="wb-pill" data-wb-preset="pf-50-50-sleeves">⚖ 50/50 GARP + Dislocated Sleeves</button>
-            <button type="button" class="wb-pill" data-wb-preset="pf-combo-max-15">★ GARP + Dislocated (Max Score)</button>
-            <button type="button" class="wb-pill" data-wb-preset="garp-bh-15">● GARP Pure Buy &amp; Hold</button>
+
+          <!-- Single-Strategy Presets & Saved Strategies -->
+          <div id="wbSinglePresetBar">
+            <div class="wb-pills" id="wbPresetPills">
+              <button type="button" class="wb-pill active" data-wb-preset="garp-15">⚡ GARP Compounders</button>
+              <button type="button" class="wb-pill" data-wb-preset="dislocated-15">💎 Dislocated Compounders</button>
+              <button type="button" class="wb-pill" data-wb-preset="combo-max-15">★ GARP + Dislocated (Max Score)</button>
+              <button type="button" class="wb-pill" data-wb-preset="garp-bh-15">● GARP Pure Buy &amp; Hold</button>
+            </div>
+            <div class="wb-pills" id="wbCustomSavedPills" style="margin-top:8px;"></div>
           </div>
-          <div class="wb-pills" id="wbCustomSavedPills" style="margin-top:8px;"></div>
+
+          <!-- Multi-Sleeve Portfolio Presets & Saved Portfolios -->
+          <div id="wbMultiPresetBar" style="display:none;">
+            <div class="wb-pills" id="wbPortfolioPresetPills">
+              <button type="button" class="wb-pill active" data-wb-pf-preset="pf-50-50-sleeves">⚖ 50/50 GARP + Dislocated Sleeves</button>
+            </div>
+            <div class="wb-pills" id="wbCustomSavedPortfoliosPills" style="margin-top:8px;"></div>
+          </div>
         </div>
 
-        <div class="wb-card">
-          <div class="wb-banner-info" id="wbMultiSleeveBanner">
-            <span id="wbMultiSleeveBannerText">ℹ Multi-Sleeve mode is active — combining two saved blueprints. Steps 1–5 are locked; switch Sleeve A to "Current Builder Draft" to edit inline.</span>
-            <button type="button" class="wb-btn-secondary" id="wbSwitchSleeveADraftBtn" style="height:28px;font-size:11.5px;padding:0 10px;">Edit Sleeve A Inline</button>
-          </div>
+        <!-- ── MODE A: SINGLE STRATEGY BUILDER (STEPS 1-6) ── -->
+        <div class="wb-card" id="wbSingleModeWrap">
           <div class="wb-steps-grid">
             <!-- Step 1: Universe -->
             <div class="wb-step" id="wbStep1Card">
@@ -1805,34 +1822,22 @@
               </div>
             </div>
 
-            <!-- Step 6: Position Sizing, Sleeves & Save -->
+            <!-- Step 6: Position Sizing & Save Strategy -->
             <div class="wb-step">
-              <div class="wb-step-head"><span class="wb-step-num">6</span><span class="wb-step-title">Position Sizing, Sleeves &amp; Save</span></div>
+              <div class="wb-step-head"><span class="wb-step-num">6</span><span class="wb-step-title">Position Sizing &amp; Save Strategy</span></div>
               <div class="wb-fields">
                 <div class="wb-field">
                   <label for="wbTopN">Max Holdings (Equal Weight)</label>
                   <input id="wbTopN" type="number" min="3" max="30" step="1" value="15" />
                 </div>
                 <div class="wb-field">
-                  <label for="wbStrategyName">Strategy / Portfolio Name</label>
+                  <label for="wbStrategyName">Strategy Name</label>
                   <input id="wbStrategyName" type="text" value="GARP Compounders" />
                 </div>
                 <div class="wb-field full">
                   <div class="wb-check-row" style="justify-content:space-between;">
-                    <label class="wb-check"><input type="checkbox" id="wbEnableSleeves" /> Combine 2 Sleeves (auto-balanced to 100%)</label>
+                    <span style="font-size:11.5px;color:var(--ink-secondary);">Saved strategies become selectable sleeves in Multi-Sleeve Portfolios.</span>
                     <button type="button" class="wb-btn-secondary" id="wbSaveStrategyBtn" style="height:30px;font-size:11.5px;padding:0 10px;">✓ Save Strategy</button>
-                  </div>
-                </div>
-                <div class="wb-field full" id="wbSleevesConfigWrap" style="display:none;">
-                  <div class="wb-sleeve-row" style="margin-bottom:6px;">
-                    <select id="wbSleeveASelect"><option value="draft">Current Builder Draft</option><option value="garp-15">GARP Compounders</option><option value="dislocated-15">Dislocated Compounders</option><option value="combo-max-15">GARP + Dislocated (Max Score)</option><option value="garp-bh-15">GARP Pure Buy &amp; Hold</option></select>
-                    <input id="wbSleeveAWeight" type="number" min="10" max="90" step="5" value="50" title="Sleeve A Weight %" />
-                    <span style="font-size:12px;color:var(--ink-secondary);">%</span>
-                  </div>
-                  <div class="wb-sleeve-row">
-                    <select id="wbSleeveBSelect"><option value="dislocated-15">Dislocated Compounders</option><option value="garp-15">GARP Compounders</option><option value="combo-max-15">GARP + Dislocated (Max Score)</option><option value="garp-bh-15">GARP Pure Buy &amp; Hold</option><option value="draft">Current Builder Draft</option></select>
-                    <input id="wbSleeveBWeight" type="number" min="10" max="90" step="5" value="50" title="Sleeve B Weight %" />
-                    <span style="font-size:12px;color:var(--ink-secondary);">%</span>
                   </div>
                 </div>
               </div>
@@ -1844,6 +1849,38 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="wb-btn-secondary" id="wbOpenLiveBoardBtn">📋 Check Today's Actions</button>
               <button type="button" class="wb-btn-primary" id="wbRunPitBtn2">▶ Run Unbiased PIT Backtest →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MODE B: MULTI-SLEEVE PORTFOLIO COMPOSER (ANY NUMBER OF STRATEGIES) ── -->
+        <div class="wb-card" id="wbMultiModeWrap" style="display:none;">
+          <div class="wb-card-head">
+            <div>
+              <div class="wb-card-title">Assemble Multi-Sleeve Portfolio (Pick Any Number of Strategies)</div>
+              <div class="wb-card-sub">Each sleeve runs its own strategy rules and cash redeployment independently, combined by allocation weight.</div>
+            </div>
+            <span class="wb-badge wb-badge-buy" id="wbSleeveTotalBadge">✓ Total: 100%</span>
+          </div>
+
+          <div id="wbMultiSleeveList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:12px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="wb-btn-secondary" id="wbAddSleeveBtn" style="height:32px;font-size:12px;">+ Add Strategy Sleeve</button>
+              <button type="button" class="wb-btn-secondary" id="wbEqualizeSleevesBtn" style="height:32px;font-size:12px;">⚖ Equalize to 100%</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input id="wbPortfolioName" type="text" value="50/50 GARP + Dislocated Sleeves" placeholder="Portfolio name..." style="height:32px;padding:0 10px;border:1px solid var(--border-strong);border-radius:7px;font-size:12.5px;min-width:220px;" />
+              <button type="button" class="wb-btn-secondary" id="wbSavePortfolioBtn" style="height:32px;font-size:12px;">✓ Save Portfolio</button>
+            </div>
+          </div>
+
+          <div class="wb-actions-bar" style="border-top:none;padding-top:0;">
+            <span id="wbPortfolioStatus" style="font-size:12px;color:var(--ink-secondary);">Combine 2 to 6 strategies from your built-in or saved list.</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="wb-btn-secondary" id="wbMultiLiveBoardBtn">📋 Check Today's Actions</button>
+              <button type="button" class="wb-btn-primary" id="wbMultiRunPitBtn">▶ Backtest Multi-Sleeve Portfolio →</button>
             </div>
           </div>
         </div>
@@ -1901,11 +1938,15 @@
               <label for="pitPortfolioSelect">Strategy / Sleeve Portfolio</label>
               <select id="pitPortfolioSelect">
                 <option value="draft" hidden>✎ Builder Draft (unsaved)</option>
-                <option value="pf-garp-15" selected>GARP Compounders</option>
-                <option value="pf-dislocated-15">Dislocated Compounders</option>
-                <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
-                <option value="pf-combo-max-15">GARP + Dislocated (Max Score)</option>
-                <option value="garp-bh-15">GARP Pure Buy &amp; Hold</option>
+                <optgroup label="Single Strategies (1-Sleeve)" id="pitStratGroup">
+                  <option value="garp-15" selected>GARP Compounders</option>
+                  <option value="dislocated-15">Dislocated Compounders</option>
+                  <option value="combo-max-15">GARP + Dislocated (Max Score)</option>
+                  <option value="garp-bh-15">GARP Pure Buy &amp; Hold</option>
+                </optgroup>
+                <optgroup label="Multi-Sleeve Portfolios" id="pitPfGroup">
+                  <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
+                </optgroup>
               </select>
             </div>
             <div class="wb-field">
@@ -2087,10 +2128,15 @@
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="liveBoardPortfolioSelect" style="height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:#fff;">
                 <option value="draft" hidden>✎ Builder Draft (unsaved)</option>
-                <option value="pf-garp-15" selected>GARP Compounders</option>
-                <option value="pf-dislocated-15">Dislocated Compounders</option>
-                <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
-                <option value="pf-combo-max-15">GARP + Dislocated (Max Score)</option>
+                <optgroup label="Single Strategies (1-Sleeve)" id="liveStratGroup">
+                  <option value="garp-15" selected>GARP Compounders</option>
+                  <option value="dislocated-15">Dislocated Compounders</option>
+                  <option value="combo-max-15">GARP + Dislocated (Max Score)</option>
+                  <option value="garp-bh-15">GARP Pure Buy &amp; Hold</option>
+                </optgroup>
+                <optgroup label="Multi-Sleeve Portfolios" id="livePfGroup">
+                  <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
+                </optgroup>
               </select>
               <button type="button" class="wb-btn-primary" id="liveBoardRefreshBtn">↻ Refresh Actions</button>
             </div>
@@ -2315,7 +2361,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.08</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.09</strong></div>
     </footer>
   </div>
 
@@ -2346,7 +2392,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.08";
+    const APP_VERSION = "v13.09";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8710,9 +8756,20 @@
                   waitDays: st.cashRule.waitDays,
                   cashYieldAnnual: st.cashRule.cashYieldAnnual,
                   freshScanBuyCount: st.cashRule.freshScanBuyCount,
-                  enableSleeves: Boolean(document.getElementById('wbEnableSleeves')?.checked),
+                  builderMode: wbState.builderMode,
+                  portfolioName: document.getElementById('wbPortfolioName')?.value || '',
+                  sleeves: wbState.builderMode === 'multi'
+                    ? wbState.multiSleeves.map((sl) => ({
+                      strategyId: sl.strategyId,
+                      name: getAvailableStrategies().find((x) => x.id === sl.strategyId)?.name || sl.strategyId,
+                      weightPct: sl.weightPct,
+                    }))
+                    : [],
                 };
               })() : null,
+              availableStrategies: typeof getAvailableStrategies === 'function'
+                ? getAvailableStrategies().map((s) => ({ id: s.id, name: s.name }))
+                : [],
               pitBacktest: (typeof wbState !== 'undefined' && wbState.pitResult) ? (() => {
                 const d = wbState.pitResult;
                 const gc = (l) => (d.cumulative || []).find((r) => r.label === l);
@@ -8824,8 +8881,13 @@
       builtinStrategies: [],
       builtinPortfolios: [],
       customSaved: [],
-      activePresetId: 'pf-garp-15',
-      activeSavedId: 'pf-garp-15',
+      builderMode: 'single', // 'single' | 'multi'
+      multiSleeves: [
+        { strategyId: 'garp-15', weightPct: 50 },
+        { strategyId: 'dislocated-15', weightPct: 50 },
+      ],
+      activePresetId: 'garp-15',
+      activeSavedId: 'garp-15',
       returnTarget: 'live',
       pitResult: null,
       pinnedRuns: [],
@@ -8881,20 +8943,120 @@
       }
     }
 
+    function getAvailableStrategies() {
+      const bi = wbState.builtinStrategies.length
+        ? wbState.builtinStrategies
+        : [
+          { id: 'garp-15', name: 'GARP Compounders' },
+          { id: 'dislocated-15', name: 'Dislocated Compounders' },
+          { id: 'combo-max-15', name: 'GARP + Dislocated (Max Score)' },
+          { id: 'garp-bh-15', name: 'GARP Pure Buy & Hold' },
+        ];
+      const savedSingles = wbState.customSaved
+        .filter((x) => !Array.isArray(x.sleeves) || x.sleeves.length <= 1)
+        .map((x) => ({ id: x.id, name: `★ ${x.name}` }));
+      return [...bi, ...savedSingles];
+    }
+
+    function setBuilderMode(mode) {
+      wbState.builderMode = mode === 'multi' ? 'multi' : 'single';
+      const isMulti = wbState.builderMode === 'multi';
+      document.getElementById('wbModeSingleBtn')?.classList.toggle('active', !isMulti);
+      document.getElementById('wbModeMultiBtn')?.classList.toggle('active', isMulti);
+      const sWrap = document.getElementById('wbSingleModeWrap');
+      const mWrap = document.getElementById('wbMultiModeWrap');
+      const sBar = document.getElementById('wbSinglePresetBar');
+      const mBar = document.getElementById('wbMultiPresetBar');
+      if (sWrap) sWrap.style.display = isMulti ? 'none' : '';
+      if (mWrap) mWrap.style.display = isMulti ? '' : 'none';
+      if (sBar) sBar.style.display = isMulti ? 'none' : '';
+      if (mBar) mBar.style.display = isMulti ? '' : 'none';
+      if (isMulti) renderMultiSleeveRows();
+      syncDraftOptionLabel();
+      previewBuilderScreen();
+    }
+
+    function updateSleeveTotalBadge() {
+      const badge = document.getElementById('wbSleeveTotalBadge');
+      if (!badge) return;
+      const sum = wbState.multiSleeves.reduce((s, x) => s + (Number(x.weightPct) || 0), 0);
+      if (Math.abs(sum - 100) < 0.01) {
+        badge.className = 'wb-badge wb-badge-buy';
+        badge.textContent = '✓ Total: 100%';
+      } else {
+        badge.className = 'wb-badge wb-badge-trim';
+        badge.textContent = `⚠ Total: ${Math.round(sum)}% (auto-normalizes to 100%)`;
+      }
+    }
+
+    function renderMultiSleeveRows() {
+      const host = document.getElementById('wbMultiSleeveList');
+      if (!host) return;
+      const avail = getAvailableStrategies();
+      const canRemove = wbState.multiSleeves.length > 2;
+      host.innerHTML = wbState.multiSleeves.map((sl, idx) => {
+        const letter = String.fromCharCode(65 + idx);
+        const opts = avail.map((s) =>
+          `<option value="${escapeHtml(s.id)}"${s.id === sl.strategyId ? ' selected' : ''}>${escapeHtml(s.name)}</option>`
+        ).join('');
+        return `
+          <div class="wb-sleeve-row" data-sleeve-idx="${idx}">
+            <span style="font-size:12px;font-weight:700;color:var(--ink-secondary);">Sleeve ${letter}</span>
+            <select class="wb-sl-select" data-sl-idx="${idx}" style="height:34px;padding:0 9px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;font-size:12.5px;">${opts}</select>
+            <input class="wb-sl-weight" data-sl-idx="${idx}" type="number" min="5" max="95" step="5" value="${Math.round(sl.weightPct)}" style="height:34px;padding:0 8px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;font-size:12.5px;text-align:right;" />
+            <span style="font-size:12px;color:var(--ink-secondary);">%</span>
+            <button type="button" class="wb-sleeve-rm" data-sl-rm="${idx}" ${canRemove ? '' : 'disabled'} title="Remove sleeve">×</button>
+          </div>
+        `;
+      }).join('');
+
+      host.querySelectorAll('.wb-sl-select').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const i = Number(sel.dataset.slIdx);
+          if (wbState.multiSleeves[i]) wbState.multiSleeves[i].strategyId = sel.value;
+          wbState.activeSavedId = 'draft';
+          syncDraftOptionLabel();
+          schedulePreviewBuilderScreen();
+        });
+      });
+      host.querySelectorAll('.wb-sl-weight').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const i = Number(inp.dataset.slIdx);
+          if (wbState.multiSleeves[i]) wbState.multiSleeves[i].weightPct = Math.max(1, Math.min(100, Number(inp.value) || 0));
+          wbState.activeSavedId = 'draft';
+          updateSleeveTotalBadge();
+          syncDraftOptionLabel();
+          schedulePreviewBuilderScreen();
+        });
+      });
+      host.querySelectorAll('.wb-sleeve-rm').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.slRm);
+          if (wbState.multiSleeves.length <= 2) return;
+          wbState.multiSleeves.splice(i, 1);
+          wbState.activeSavedId = 'draft';
+          renderMultiSleeveRows();
+          syncDraftOptionLabel();
+          schedulePreviewBuilderScreen();
+        });
+      });
+      const addBtn = document.getElementById('wbAddSleeveBtn');
+      if (addBtn) addBtn.disabled = wbState.multiSleeves.length >= 6;
+      updateSleeveTotalBadge();
+    }
+
     function syncDraftOptionLabel() {
       const isDraft = wbState.activeSavedId === 'draft';
       let label = '✎ Builder Draft (unsaved)';
       if (isDraft) {
-        const useSl = Boolean(document.getElementById('wbEnableSleeves')?.checked);
-        if (useSl) {
-          const aW = Number(document.getElementById('wbSleeveAWeight')?.value || 50);
-          const bW = Number(document.getElementById('wbSleeveBWeight')?.value || 50);
-          label = `✎ Builder Draft (unsaved): ${aW}/${bW} Sleeves`;
+        if (wbState.builderMode === 'multi') {
+          const wts = wbState.multiSleeves.map((s) => `${Math.round(s.weightPct)}`).join('/');
+          label = `✎ Portfolio Draft (unsaved): ${wbState.multiSleeves.length} Sleeves (${wts}%)`;
         } else {
           const st = readStrategyFromForm();
           const scr = st.screen.type === 'dislocated' ? `Dislocated ≥${st.screen.minDrop52Pct}%` : st.screen.type === 'combo' ? 'Combo' : 'GARP';
           const mode = st.sellRule.mode === 'buy-and-hold' ? 'Buy & Hold' : st.cashRule.mode === 'none' ? 'Hold Cash' : st.cashRule.mode === 'same-basket-60d' ? `Same-Basket ${st.cashRule.waitDays}D` : `Fresh-Scan ${st.cashRule.waitDays}D`;
-          label = `✎ Builder Draft (unsaved): ${scr} · Top ${st.screen.topN} · ${mode}`;
+          label = `✎ Strategy Draft (unsaved): ${scr} · Top ${st.screen.topN} · ${mode}`;
         }
       }
       for (const selId of ['pitPortfolioSelect', 'liveBoardPortfolioSelect']) {
@@ -8987,24 +9149,21 @@
     }
 
     function readPortfolioConfigFromForm() {
-      const draft = readStrategyFromForm();
-      const useSleeves = Boolean(document.getElementById('wbEnableSleeves')?.checked);
-      if (!useSleeves) {
-        return { id: 'draft', name: draft.name, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: draft }] };
+      if (wbState.builderMode === 'multi' && wbState.multiSleeves.length >= 2) {
+        const totalW = wbState.multiSleeves.reduce((s, x) => s + Math.max(1, Number(x.weightPct) || 0), 0) || 100;
+        const pfName = (document.getElementById('wbPortfolioName')?.value || 'Multi-Sleeve Portfolio').trim();
+        return {
+          id: 'draft-sleeves',
+          name: pfName,
+          cashMode: 'siloed',
+          sleeves: wbState.multiSleeves.map((sl) => ({
+            weight: Math.max(1, Number(sl.weightPct) || 0) / totalW,
+            strategy: resolveStrategyById(sl.strategyId),
+          })),
+        };
       }
-      const aId = document.getElementById('wbSleeveASelect')?.value || 'draft';
-      const bId = document.getElementById('wbSleeveBSelect')?.value || 'dislocated-15';
-      const aW = Math.max(10, Math.min(90, Number(document.getElementById('wbSleeveAWeight')?.value || 50)));
-      const bW = Math.max(10, Math.min(90, Number(document.getElementById('wbSleeveBWeight')?.value || 50)));
-      return {
-        id: 'draft-sleeves',
-        name: draft.name || 'Multi-Sleeve Portfolio',
-        cashMode: 'siloed',
-        sleeves: [
-          { weight: aW / (aW + bW), strategy: resolveStrategyById(aId) },
-          { weight: bW / (aW + bW), strategy: resolveStrategyById(bId) },
-        ],
-      };
+      const draft = readStrategyFromForm();
+      return { id: 'draft', name: draft.name, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: draft }] };
     }
 
     function resolvePortfolioById(id) {
@@ -9080,18 +9239,6 @@
       // Step 5: Hide Redeploy Wait Window when Hold Cash is chosen
       const waitWrap = document.getElementById('wbWaitDaysWrap');
       if (waitWrap) waitWrap.style.display = (!isBH && cashMode !== 'none') ? '' : 'none';
-
-      // Multi-Sleeve clarity: if combining 2 fixed blueprints (neither is 'draft'), dim Steps 1-5 with clear banner
-      const useSleeves = Boolean(document.getElementById('wbEnableSleeves')?.checked);
-      const slA = document.getElementById('wbSleeveASelect')?.value || 'draft';
-      const slB = document.getElementById('wbSleeveBSelect')?.value || 'dislocated-15';
-      const lockStepsForSleeves = useSleeves && slA !== 'draft' && slB !== 'draft';
-      const banner = document.getElementById('wbMultiSleeveBanner');
-      if (banner) banner.style.display = lockStepsForSleeves ? 'flex' : 'none';
-      for (const cardId of ['wbStep1Card', 'wbStep2Card', 'wbStep3Card', 'wbStep4Card', 'wbStep5Card']) {
-        const card = document.getElementById(cardId);
-        if (card) card.classList.toggle('wb-step-dim', lockStepsForSleeves);
-      }
     }
 
     function populateFormFromPortfolio(pf) {
@@ -9144,14 +9291,28 @@
         freshScanBuyCount: ca.freshScanBuyCount ?? 3,
       };
 
-      setChk('wbEnableSleeves', isMulti);
-      const slWrap = document.getElementById('wbSleevesConfigWrap');
-      if (slWrap) slWrap.style.display = isMulti ? '' : 'none';
       if (isMulti) {
-        setVal('wbSleeveASelect', pf.sleeves[0]?.strategy?.id || 'garp-15');
-        setVal('wbSleeveAWeight', Math.round((pf.sleeves[0]?.weight || 0.5) * 100));
-        setVal('wbSleeveBSelect', pf.sleeves[1]?.strategy?.id || 'dislocated-15');
-        setVal('wbSleeveBWeight', Math.round((pf.sleeves[1]?.weight || 0.5) * 100));
+        wbState.multiSleeves = pf.sleeves.map((sl) => ({
+          strategyId: sl.strategy?.id || 'garp-15',
+          weightPct: Math.round((sl.weight || (1 / pf.sleeves.length)) * 100),
+        }));
+        setVal('wbPortfolioName', pf?.name || 'Multi-Sleeve Portfolio');
+        wbState.builderMode = 'multi';
+        document.getElementById('wbModeSingleBtn')?.classList.remove('active');
+        document.getElementById('wbModeMultiBtn')?.classList.add('active');
+        if (document.getElementById('wbSingleModeWrap')) document.getElementById('wbSingleModeWrap').style.display = 'none';
+        if (document.getElementById('wbMultiModeWrap')) document.getElementById('wbMultiModeWrap').style.display = '';
+        if (document.getElementById('wbSinglePresetBar')) document.getElementById('wbSinglePresetBar').style.display = 'none';
+        if (document.getElementById('wbMultiPresetBar')) document.getElementById('wbMultiPresetBar').style.display = '';
+        renderMultiSleeveRows();
+      } else {
+        wbState.builderMode = 'single';
+        document.getElementById('wbModeSingleBtn')?.classList.add('active');
+        document.getElementById('wbModeMultiBtn')?.classList.remove('active');
+        if (document.getElementById('wbSingleModeWrap')) document.getElementById('wbSingleModeWrap').style.display = '';
+        if (document.getElementById('wbMultiModeWrap')) document.getElementById('wbMultiModeWrap').style.display = 'none';
+        if (document.getElementById('wbSinglePresetBar')) document.getElementById('wbSinglePresetBar').style.display = '';
+        if (document.getElementById('wbMultiPresetBar')) document.getElementById('wbMultiPresetBar').style.display = 'none';
       }
       syncBuilderControlsVisibility();
     }
@@ -9160,14 +9321,41 @@
       const setV = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = String(v); };
       const setC = (id, v) => { const el = document.getElementById(id); if (el && typeof v === 'boolean') el.checked = v; };
 
-      // If Copilot modifies single-strategy steps without explicitly requesting sleeves, exit Multi-Sleeve mode cleanly
-      if (typeof act.enableSleeves === 'boolean') {
-        setC('wbEnableSleeves', act.enableSleeves);
-      } else if (act.universe || act.screenType || act.sellMode || act.buyMode || act.cashMode || act.minDrop52Pct != null || act.minEpsYoY != null) {
-        setC('wbEnableSleeves', false);
+      // Multi-Sleeve Portfolio assembly via Copilot (arbitrary 2..6 sleeves OR legacy sleeveA/sleeveB)
+      if (Array.isArray(act.sleeves) && act.sleeves.length >= 2) {
+        wbState.multiSleeves = act.sleeves.map((sl) => ({
+          strategyId: sl.strategyId || 'garp-15',
+          weightPct: Number(sl.weightPct) || Math.round(100 / act.sleeves.length),
+        }));
+        if (act.name) setV('wbPortfolioName', act.name);
+        wbState.activeSavedId = 'draft';
+        setBuilderMode('multi');
+        if (act.savePortfolio || act.saveStrategy) document.getElementById('wbSavePortfolioBtn')?.click();
+        return;
       }
-      const slWrap = document.getElementById('wbSleevesConfigWrap');
-      if (slWrap) slWrap.style.display = document.getElementById('wbEnableSleeves')?.checked ? '' : 'none';
+      if (act.enableSleeves === true) {
+        const aW = act.sleeveAWeight != null ? Math.max(10, Math.min(90, Number(act.sleeveAWeight))) : 50;
+        wbState.multiSleeves = [
+          { strategyId: act.sleeveA && act.sleeveA !== 'draft' ? act.sleeveA : 'garp-15', weightPct: aW },
+          { strategyId: act.sleeveB && act.sleeveB !== 'draft' ? act.sleeveB : 'dislocated-15', weightPct: 100 - aW },
+        ];
+        if (act.name) setV('wbPortfolioName', act.name);
+        wbState.activeSavedId = 'draft';
+        setBuilderMode('multi');
+        if (act.savePortfolio || act.saveStrategy) document.getElementById('wbSavePortfolioBtn')?.click();
+        return;
+      }
+
+      // Single Strategy edit -> switch to Single Strategy mode cleanly
+      if (wbState.builderMode !== 'single') {
+        wbState.builderMode = 'single';
+        document.getElementById('wbModeSingleBtn')?.classList.add('active');
+        document.getElementById('wbModeMultiBtn')?.classList.remove('active');
+        if (document.getElementById('wbSingleModeWrap')) document.getElementById('wbSingleModeWrap').style.display = '';
+        if (document.getElementById('wbMultiModeWrap')) document.getElementById('wbMultiModeWrap').style.display = 'none';
+        if (document.getElementById('wbSinglePresetBar')) document.getElementById('wbSinglePresetBar').style.display = '';
+        if (document.getElementById('wbMultiPresetBar')) document.getElementById('wbMultiPresetBar').style.display = 'none';
+      }
 
       if (act.name) setV('wbStrategyName', act.name);
       if (act.universe) setV('wbUniverse', act.universe);
@@ -9202,13 +9390,6 @@
       if (act.waitDays != null) setV('wbWaitDays', act.waitDays);
       if (act.cashYieldAnnual != null) wbState.adv.cashYieldAnnual = act.cashYieldAnnual;
       if (act.freshScanBuyCount != null) wbState.adv.freshScanBuyCount = act.freshScanBuyCount;
-      if (act.sleeveA) setV('wbSleeveASelect', act.sleeveA);
-      if (act.sleeveB) setV('wbSleeveBSelect', act.sleeveB);
-      if (act.sleeveAWeight != null) {
-        const a = Math.max(10, Math.min(90, Number(act.sleeveAWeight)));
-        setV('wbSleeveAWeight', a);
-        setV('wbSleeveBWeight', 100 - a);
-      }
 
       wbState.activeSavedId = 'draft';
       syncBuilderControlsVisibility();
@@ -9220,11 +9401,15 @@
     }
 
     function renderCustomSavedPillsAndSelects() {
-      const host = document.getElementById('wbCustomSavedPills');
-      if (host) {
-        host.innerHTML = wbState.customSaved.length
-          ? `<span style="font-size:11px;font-weight:700;color:var(--ink-secondary);margin-right:4px;">SAVED:</span>` + wbState.customSaved.map((s) =>
-            `<span class="wb-saved-chip"><button type="button" class="wb-saved-load" data-wb-custom="${escapeHtml(s.id)}">★ ${escapeHtml(s.name)}</button><button type="button" class="wb-saved-del" data-wb-del="${escapeHtml(s.id)}" title="Delete saved strategy">×</button></span>`
+      const savedStrategies = wbState.customSaved.filter((x) => !Array.isArray(x.sleeves) || x.sleeves.length <= 1);
+      const savedPortfolios = wbState.customSaved.filter((x) => Array.isArray(x.sleeves) && x.sleeves.length > 1);
+
+      const renderChipBar = (hostId, label, items) => {
+        const host = document.getElementById(hostId);
+        if (!host) return;
+        host.innerHTML = items.length
+          ? `<span style="font-size:11px;font-weight:700;color:var(--ink-secondary);margin-right:4px;">${label}:</span>` + items.map((s) =>
+            `<span class="wb-saved-chip"><button type="button" class="wb-saved-load" data-wb-custom="${escapeHtml(s.id)}">★ ${escapeHtml(s.name)}</button><button type="button" class="wb-saved-del" data-wb-del="${escapeHtml(s.id)}" title="Delete">×</button></span>`
           ).join('')
           : '';
         host.querySelectorAll('[data-wb-custom]').forEach((btn) => {
@@ -9233,6 +9418,7 @@
             if (!found) return;
             wbState.activeSavedId = found.id;
             populateFormFromPortfolio(found);
+            syncDraftOptionLabel();
             previewBuilderScreen();
           });
         });
@@ -9240,26 +9426,41 @@
           btn.addEventListener('click', () => {
             const id = btn.dataset.wbDel;
             wbState.customSaved = wbState.customSaved.filter((x) => x.id !== id);
-            if (wbState.activeSavedId === id) wbState.activeSavedId = 'draft';
+            if (wbState.activeSavedId === id) wbState.activeSavedId = wbState.builderMode === 'multi' ? 'pf-50-50-sleeves' : 'garp-15';
             persistCustomSavedStrategies();
             renderCustomSavedPillsAndSelects();
           });
         });
-      }
-      for (const selId of ['pitPortfolioSelect', 'liveBoardPortfolioSelect', 'wbSleeveASelect', 'wbSleeveBSelect']) {
-        const sel = document.getElementById(selId);
-        if (!sel) continue;
-        const prev = sel.value;
-        sel.querySelectorAll('option[data-custom-opt]').forEach((o) => o.remove());
-        for (const s of wbState.customSaved) {
-          const opt = document.createElement('option');
-          opt.value = s.id;
-          opt.dataset.customOpt = '1';
-          opt.textContent = `★ ${s.name}`;
-          sel.appendChild(opt);
+      };
+
+      renderChipBar('wbCustomSavedPills', 'SAVED STRATEGIES', savedStrategies);
+      renderChipBar('wbCustomSavedPortfoliosPills', 'SAVED PORTFOLIOS', savedPortfolios);
+
+      for (const [stratGrpId, pfGrpId] of [['pitStratGroup', 'pitPfGroup'], ['liveStratGroup', 'livePfGroup']]) {
+        const sGrp = document.getElementById(stratGrpId);
+        const pGrp = document.getElementById(pfGrpId);
+        if (sGrp) {
+          sGrp.querySelectorAll('option[data-custom-opt]').forEach((o) => o.remove());
+          for (const s of savedStrategies) {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.dataset.customOpt = '1';
+            opt.textContent = `★ ${s.name}`;
+            sGrp.appendChild(opt);
+          }
         }
-        if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+        if (pGrp) {
+          pGrp.querySelectorAll('option[data-custom-opt]').forEach((o) => o.remove());
+          for (const p of savedPortfolios) {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.dataset.customOpt = '1';
+            opt.textContent = `★ ${p.name}`;
+            pGrp.appendChild(opt);
+          }
+        }
       }
+      if (wbState.builderMode === 'multi') renderMultiSleeveRows();
     }
 
     async function previewBuilderScreen() {
@@ -9586,40 +9787,48 @@
       for (const id of [
         'wbUniverse', 'wbPitTopMcap', 'wbScreenType', 'wbMinEpsYoY', 'wbMaxPeg',
         'wbMinDrop52', 'wbMaxPe', 'wbMaxExt50', 'wbAbove200', 'wbCapexPass',
-        'wbStabilizingOnly', 'wbTopN', 'wbCustomTickers', 'wbSleeveASelect', 'wbSleeveBSelect',
+        'wbStabilizingOnly', 'wbTopN', 'wbCustomTickers',
       ]) {
         document.getElementById(id)?.addEventListener('change', onBuilderInput);
       }
       document.getElementById('wbSellMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
       document.getElementById('wbCashMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
-      document.getElementById('wbSleeveAWeight')?.addEventListener('input', (e) => {
+
+      // 2-Pill Mode Switcher (Single Strategy vs Multi-Sleeve Portfolio)
+      document.getElementById('wbModeSingleBtn')?.addEventListener('click', () => setBuilderMode('single'));
+      document.getElementById('wbModeMultiBtn')?.addEventListener('click', () => {
+        if (wbState.activeSavedId !== 'pf-50-50-sleeves' && !wbState.customSaved.some((x) => x.id === wbState.activeSavedId && x.sleeves?.length > 1)) {
+          wbState.activeSavedId = 'draft';
+        }
+        setBuilderMode('multi');
+      });
+
+      // Multi-Sleeve N-row controls
+      document.getElementById('wbAddSleeveBtn')?.addEventListener('click', () => {
+        if (wbState.multiSleeves.length >= 6) return;
+        const avail = getAvailableStrategies();
+        const used = new Set(wbState.multiSleeves.map((s) => s.strategyId));
+        const next = avail.find((s) => !used.has(s.id)) || avail[0];
+        wbState.multiSleeves.push({ strategyId: next?.id || 'garp-15', weightPct: 20 });
         wbState.activeSavedId = 'draft';
-        const a = Math.max(10, Math.min(90, Number(e.target.value) || 50));
-        const bEl = document.getElementById('wbSleeveBWeight');
-        if (bEl) bEl.value = String(100 - a);
+        renderMultiSleeveRows();
+        syncDraftOptionLabel();
         schedulePreviewBuilderScreen();
       });
-      document.getElementById('wbSleeveBWeight')?.addEventListener('input', (e) => {
+      document.getElementById('wbEqualizeSleevesBtn')?.addEventListener('click', () => {
+        const n = wbState.multiSleeves.length || 1;
+        const base = Math.floor(100 / n);
+        let rem = 100 - base * n;
+        wbState.multiSleeves.forEach((sl) => {
+          sl.weightPct = base + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem--;
+        });
         wbState.activeSavedId = 'draft';
-        const b = Math.max(10, Math.min(90, Number(e.target.value) || 50));
-        const aEl = document.getElementById('wbSleeveAWeight');
-        if (aEl) aEl.value = String(100 - b);
+        renderMultiSleeveRows();
+        syncDraftOptionLabel();
         schedulePreviewBuilderScreen();
       });
-      document.getElementById('wbEnableSleeves')?.addEventListener('change', (e) => {
-        wbState.activeSavedId = 'draft';
-        const wrap = document.getElementById('wbSleevesConfigWrap');
-        if (wrap) wrap.style.display = e.target.checked ? '' : 'none';
-        syncBuilderControlsVisibility();
-        schedulePreviewBuilderScreen();
-      });
-      document.getElementById('wbSwitchSleeveADraftBtn')?.addEventListener('click', () => {
-        const sel = document.getElementById('wbSleeveASelect');
-        if (sel) sel.value = 'draft';
-        wbState.activeSavedId = 'draft';
-        syncBuilderControlsVisibility();
-        schedulePreviewBuilderScreen();
-      });
+
       syncBuilderControlsVisibility();
       document.getElementById('wbPreviewScreenBtn')?.addEventListener('click', previewBuilderScreen);
       const goToPit = () => {
@@ -9630,17 +9839,24 @@
       };
       document.getElementById('wbRunPitFromBuilderBtn')?.addEventListener('click', goToPit);
       document.getElementById('wbRunPitBtn2')?.addEventListener('click', goToPit);
-      document.getElementById('wbOpenLiveBoardBtn')?.addEventListener('click', () => {
+      document.getElementById('wbMultiRunPitBtn')?.addEventListener('click', goToPit);
+      const goToLive = () => {
         const sel = document.getElementById('liveBoardPortfolioSelect');
         if (sel) sel.value = wbState.activeSavedId || 'draft';
         state.liveSubView = 'board';
         setActiveView('live');
         runLiveBoardUI();
-      });
-      document.getElementById('wbSaveStrategyBtn')?.addEventListener('click', () => {
+      };
+      document.getElementById('wbOpenLiveBoardBtn')?.addEventListener('click', goToLive);
+      document.getElementById('wbMultiLiveBoardBtn')?.addEventListener('click', goToLive);
+
+      const saveCurrentItem = (isMulti) => {
         const pf = readPortfolioConfigFromForm();
         const normName = String(pf.name || '').trim().toLowerCase();
-        const existingIdx = wbState.customSaved.findIndex((x) => String(x.name || '').trim().toLowerCase() === normName);
+        const existingIdx = wbState.customSaved.findIndex((x) =>
+          String(x.name || '').trim().toLowerCase() === normName
+          && ((x.sleeves?.length || 1) > 1) === isMulti
+        );
         let savedId;
         let verb = 'Saved';
         if (existingIdx >= 0) {
@@ -9648,16 +9864,18 @@
           wbState.customSaved[existingIdx] = { ...pf, id: savedId };
           verb = 'Updated';
         } else {
-          savedId = `custom-${Date.now().toString(36)}`;
+          savedId = `${isMulti ? 'pf' : 'strat'}-${Date.now().toString(36)}`;
           wbState.customSaved.unshift({ ...pf, id: savedId });
         }
         wbState.activeSavedId = savedId;
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
         syncDraftOptionLabel();
-        const stEl = document.getElementById('wbBuilderStatus');
-        if (stEl) stEl.textContent = `✓ ${verb} "${pf.name}" in your strategies.`;
-      });
+        const stEl = document.getElementById(isMulti ? 'wbPortfolioStatus' : 'wbBuilderStatus');
+        if (stEl) stEl.textContent = `✓ ${verb} "${pf.name}" in your ${isMulti ? 'portfolios' : 'strategies'}.`;
+      };
+      document.getElementById('wbSaveStrategyBtn')?.addEventListener('click', () => saveCurrentItem(false));
+      document.getElementById('wbSavePortfolioBtn')?.addEventListener('click', () => saveCurrentItem(true));
 
       document.querySelectorAll('[data-wb-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -9666,6 +9884,17 @@
           wbState.activePresetId = btn.dataset.wbPreset;
           wbState.activeSavedId = btn.dataset.wbPreset;
           const pf = resolvePortfolioById(btn.dataset.wbPreset);
+          populateFormFromPortfolio(pf);
+          syncDraftOptionLabel();
+          previewBuilderScreen();
+        });
+      });
+      document.querySelectorAll('[data-wb-pf-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-wb-pf-preset]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          wbState.activeSavedId = btn.dataset.wbPfPreset;
+          const pf = resolvePortfolioById(btn.dataset.wbPfPreset);
           populateFormFromPortfolio(pf);
           syncDraftOptionLabel();
           previewBuilderScreen();
