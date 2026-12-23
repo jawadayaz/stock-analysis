@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.03)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.04)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1568,7 +1568,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.03</span>
+        <span class="version-badge" id="versionBadge">v13.04</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2315,7 +2315,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.03</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.04</strong></div>
     </footer>
   </div>
 
@@ -2346,7 +2346,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.03";
+    const APP_VERSION = "v13.04";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8676,6 +8676,8 @@
             history: state.copilot.messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
             context: {
               activeView: state.activeView,
+              pitTaxRegime: document.getElementById('pitTaxSelect')?.value || 'us',
+              pitBenchmark: document.getElementById('pitBenchmarkSelect')?.value || 'XLK',
               pitBuilder: typeof readStrategyFromForm === 'function' ? (() => {
                 const st = readStrategyFromForm();
                 return {
@@ -9552,13 +9554,23 @@
       });
       document.getElementById('wbSaveStrategyBtn')?.addEventListener('click', () => {
         const pf = readPortfolioConfigFromForm();
-        const slug = `custom-${Date.now().toString(36)}`;
-        wbState.customSaved.unshift({ ...pf, id: slug });
-        wbState.activeSavedId = slug;
+        const normName = String(pf.name || '').trim().toLowerCase();
+        const existingIdx = wbState.customSaved.findIndex((x) => String(x.name || '').trim().toLowerCase() === normName);
+        let savedId;
+        let verb = 'Saved';
+        if (existingIdx >= 0) {
+          savedId = wbState.customSaved[existingIdx].id;
+          wbState.customSaved[existingIdx] = { ...pf, id: savedId };
+          verb = 'Updated';
+        } else {
+          savedId = `custom-${Date.now().toString(36)}`;
+          wbState.customSaved.unshift({ ...pf, id: savedId });
+        }
+        wbState.activeSavedId = savedId;
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
         const stEl = document.getElementById('wbBuilderStatus');
-        if (stEl) stEl.textContent = `✓ Saved "${pf.name}" to your strategies.`;
+        if (stEl) stEl.textContent = `✓ ${verb} "${pf.name}" in your strategies.`;
       });
 
       document.querySelectorAll('[data-wb-preset]').forEach((btn) => {
