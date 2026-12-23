@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.11)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.12)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1564,6 +1564,11 @@
     .wb-charts-grid.split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wb-chart-pane { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; overflow: hidden; }
     .wb-chart-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: var(--ink); }
+    .wb-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.56); z-index: 200; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .wb-modal-backdrop.open { display: flex; }
+    .wb-modal { background: #fff; border: 1px solid var(--border-strong); border-radius: 14px; width: 920px; max-width: 96vw; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28); }
+    .wb-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 13px 16px; border-bottom: 1px solid var(--border); background: #f8fafc; }
+    .wb-modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
     @media (max-width: 820px) { .wb-charts-grid.split { grid-template-columns: 1fr; } }
     @media (max-width: 720px) { .wb-narr-grid { grid-template-columns: 1fr; } }
     .wb-step-dim { opacity: 0.52; pointer-events: none; }
@@ -1592,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.11</span>
+        <span class="version-badge" id="versionBadge">v13.12</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2434,8 +2439,42 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.11</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.12</strong></div>
     </footer>
+  </div>
+
+  <!-- PIT Stock Trade-Replay Modal (annotated Buy/Trim/Re-Add/Exit chart + tooltips + ledger) -->
+  <div id="pitStockModal" class="wb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pitModalTitle">
+    <div class="wb-modal">
+      <div class="wb-modal-head">
+        <div>
+          <div id="pitModalTitle" style="font-size:15px;font-weight:800;color:var(--ink);">Stock Trade Replay</div>
+          <div id="pitModalSub" style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Hover any ▲ Buy, ▼ Trim, or ✕ Exit pin to see the exact rule trigger.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="wb-btn-secondary" id="pitModalDeepDiveBtn" style="height:30px;font-size:11.5px;padding:0 10px;">🔬 5-Agent Deep-Dive →</button>
+          <button type="button" class="wb-btn-secondary" id="pitModalCloseBtn" style="height:30px;font-size:12px;padding:0 10px;">✕ Close</button>
+        </div>
+      </div>
+      <div class="wb-modal-body">
+        <div style="height:310px;position:relative;min-width:0;"><canvas id="pitStockReplayChart"></canvas></div>
+        <div class="wb-table-wrap">
+          <table class="wb-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>Price</th>
+                <th style="text-align:left;">Why This Signal Fired (Strategy Rule)</th>
+              </tr>
+            </thead>
+            <tbody id="pitModalTradesBody">
+              <tr><td colspan="4" style="text-align:center;color:var(--ink-secondary);padding:14px;">Loading trade replay...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Strategy Copilot Floating Drawer -->
@@ -2465,7 +2504,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.11";
+    const APP_VERSION = "v13.12";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9825,6 +9864,166 @@
       await runPitBacktestUI();
     }
 
+    function closePitStockReplayModal() {
+      document.getElementById('pitStockModal')?.classList.remove('open');
+    }
+
+    function wrapTooltipLine(text, maxLen = 58) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        if ((cur + ' ' + w).trim().length > maxLen && cur) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = (cur + ' ' + w).trim();
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    async function openPitStockReplayModal(ticker) {
+      const sym = String(ticker || '').trim().toUpperCase();
+      const modal = document.getElementById('pitStockModal');
+      const titleEl = document.getElementById('pitModalTitle');
+      const subEl = document.getElementById('pitModalSub');
+      const bodyEl = document.getElementById('pitModalTradesBody');
+      if (!sym || !modal) return;
+
+      wbState.modalTicker = sym;
+      const r = wbState.selectedRowObj;
+      const pfId = document.getElementById('pitPortfolioSelect')?.value || 'garp-15';
+      const portfolio = resolvePortfolioById(pfId);
+      const taxRegime = document.getElementById('pitTaxSelect')?.value || 'us';
+      const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
+
+      modal.classList.add('open');
+      if (titleEl) titleEl.textContent = `${sym} — PIT Trade Replay (${r?.label || 'Window'})`;
+      if (subEl) subEl.textContent = `Loading exact ${portfolio.name} Buy/Trim/Exit signals for ${r?.startDate || ''} → ${r?.endDate || ''}...`;
+      if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-secondary);padding:16px;">⟳ Loading annotated price chart &amp; trade ledger...</td></tr>`;
+
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/stock-replay`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ticker: sym,
+            portfolio,
+            startDate: r?.startDate,
+            endDate: r?.endDate,
+            taxRegime,
+            benchmark,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        const trades = data.trades || [];
+        const series = data.series || [];
+        if (titleEl) titleEl.textContent = `${sym} — ${data.portfolioName} (${r?.label || ''}: ${data.startDate} → ${data.endDate})`;
+        if (subEl) subEl.textContent = `Stock B&H: ${fmtPctSigned(data.bhRetPct)} · ${trades.length} strategy signal${trades.length === 1 ? '' : 's'} fired · Hover any ▲ Buy, ▼ Trim, or ✕ Exit pin on the chart for exact rule explanation.`;
+
+        // Build per-date trade lookup for chart pins + tooltips
+        const tradesByDate = new Map();
+        for (const t of trades) {
+          if (!tradesByDate.has(t.date)) tradesByDate.set(t.date, []);
+          tradesByDate.get(t.date).push(t);
+        }
+
+        const labels = series.map((pt) => pt.date);
+        const closeData = series.map((pt) => pt.close);
+        const ma50Data = series.map((pt) => pt.ma50);
+        const buyPins = series.map((pt) => {
+          const list = tradesByDate.get(pt.date) || [];
+          const hit = list.find((t) => t.action === 'BUY_DAY0' || t.action === 'BUY_FRESH_SCAN' || t.action === 'BUY_REDEPLOY' || t.action === 'READD');
+          return hit ? hit.price : null;
+        });
+        const trimPins = series.map((pt) => {
+          const list = tradesByDate.get(pt.date) || [];
+          const hit = list.find((t) => t.action === 'TRIM');
+          return hit ? hit.price : null;
+        });
+        const exitPins = series.map((pt) => {
+          const list = tradesByDate.get(pt.date) || [];
+          const hit = list.find((t) => t.action === 'EXIT_CASH');
+          return hit ? hit.price : null;
+        });
+
+        const cv = document.getElementById('pitStockReplayChart');
+        if (cv && typeof Chart !== 'undefined') {
+          if (wbState.stockReplayChart) { try { wbState.stockReplayChart.destroy(); } catch {} }
+          wbState.stockReplayChart = new Chart(cv.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                { label: `${sym} Close ($)`, data: closeData, borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.05)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.1 },
+                { label: '50DMA ($)', data: ma50Data, borderColor: '#3b82f6', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.1 },
+                { label: '▲ Buy / Re-Add', data: buyPins, borderColor: '#15803d', backgroundColor: '#16a34a', showLine: false, pointStyle: 'triangle', pointRadius: 8, pointHoverRadius: 10 },
+                { label: '▼ Trim', data: trimPins, borderColor: '#b45309', backgroundColor: '#f59e0b', showLine: false, pointStyle: 'triangle', rotation: 180, pointRadius: 8, pointHoverRadius: 10 },
+                { label: '✕ Exit Cash', data: exitPins, borderColor: '#b91c1c', backgroundColor: '#dc2626', showLine: false, pointStyle: 'crossRot', borderWidth: 2.5, pointRadius: 9, pointHoverRadius: 11 },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11.5 } } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      if (ctx.raw == null) return null;
+                      return `${ctx.dataset.label}: $${Number(ctx.raw).toFixed(2)}`;
+                    },
+                    afterBody: (items) => {
+                      const d = items?.[0]?.label;
+                      const list = d ? tradesByDate.get(d) : null;
+                      if (!list || !list.length) return [];
+                      const lines = [''];
+                      for (const ev of list) {
+                        const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT_CASH' ? '✕' : '▲';
+                        lines.push(`${icon} ${ev.label} @ $${Number(ev.price).toFixed(2)}`);
+                        lines.push(...wrapTooltipLine(ev.reason, 56));
+                      }
+                      return lines;
+                    },
+                  },
+                },
+              },
+              scales: {
+                x: { ticks: { maxTicksLimit: 8, font: { size: 11 } }, grid: { display: false } },
+                y: { ticks: { callback: (v) => `$${v}`, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+              },
+            },
+          });
+        }
+
+        if (bodyEl) {
+          if (!trades.length) {
+            bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-secondary);padding:14px;">No trade signals fired on ${escapeHtml(sym)} in this window.</td></tr>`;
+          } else {
+            bodyEl.innerHTML = trades.map((ev) => {
+              const cls = ev.action === 'TRIM' ? 'wb-badge-trim' : ev.action === 'EXIT_CASH' ? 'wb-badge-exit' : 'wb-badge-buy';
+              const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT_CASH' ? '✕' : '▲';
+              return `
+                <tr>
+                  <td style="font-size:12px;color:var(--ink-secondary);">${escapeHtml(ev.date)}</td>
+                  <td style="text-align:left;"><span class="wb-badge ${cls}">${icon} ${escapeHtml(ev.label)}</span></td>
+                  <td>$${ev.price != null ? Number(ev.price).toFixed(2) : '—'}</td>
+                  <td style="text-align:left;white-space:normal;font-size:12px;color:var(--ink);">${escapeHtml(ev.reason)}</td>
+                </tr>
+              `;
+            }).join('');
+          }
+        }
+      } catch (err) {
+        if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#b91c1c;padding:14px;">Replay failed: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
     function selectPitWindow(key) {
       const data = wbState.pitResult;
       if (!data) return;
@@ -9900,13 +10099,13 @@
             return;
           }
           el.innerHTML = items.map((x) => `
-            <div class="wb-narr-item" data-narr-ticker="${escapeHtml(x.ticker)}" title="Click to inspect ${escapeHtml(x.ticker)} in 5-Agent Deep-Dive">
+            <div class="wb-narr-item" data-narr-ticker="${escapeHtml(x.ticker)}" title="Click to view ${escapeHtml(x.ticker)} annotated Buy/Trim/Exit chart for this window">
               <div><strong>${escapeHtml(x.ticker)}</strong> <span style="color:var(--ink-secondary);font-size:11px;">${escapeHtml(x.event)} · ${x.kind === 'redeploy' ? 'Ret' : 'B&H'} ${fmtPctSigned(x.bhRetPct)}</span></div>
               <span class="${isHelp ? 'wb-pos' : 'wb-neg'}" style="font-variant-numeric:tabular-nums;">${fmtPctSigned(x.deltaPct)}</span>
             </div>
           `).join('');
           el.querySelectorAll('[data-narr-ticker]').forEach((rowEl) => {
-            rowEl.addEventListener('click', () => openStockDeepDive(rowEl.dataset.narrTicker, 'live'));
+            rowEl.addEventListener('click', () => openPitStockReplayModal(rowEl.dataset.narrTicker));
           });
         };
         const isPureBh = (r.tradeCount <= (r.day0Tickers?.length || 0) && edge === 0);
@@ -10258,6 +10457,18 @@
       });
 
       document.getElementById('pitRunBtn')?.addEventListener('click', runPitBacktestUI);
+      document.getElementById('pitModalCloseBtn')?.addEventListener('click', closePitStockReplayModal);
+      document.getElementById('pitStockModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'pitStockModal') closePitStockReplayModal();
+      });
+      document.getElementById('pitModalDeepDiveBtn')?.addEventListener('click', () => {
+        const tk = wbState.modalTicker;
+        closePitStockReplayModal();
+        if (tk) openStockDeepDive(tk, 'live');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closePitStockReplayModal();
+      });
       document.getElementById('pitCloseSplitChartBtn')?.addEventListener('click', () => {
         wbState.baselineResult = null;
         if (wbState.selectedRowKey) selectPitWindow(wbState.selectedRowKey);
