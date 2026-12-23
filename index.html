@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.09)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.10)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1548,6 +1548,14 @@
     .wb-sleeve-rm { height: 32px; width: 32px; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--ink-secondary); font-size: 14px; font-weight: 700; cursor: pointer; }
     .wb-sleeve-rm:hover:not(:disabled) { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
     .wb-sleeve-rm:disabled { opacity: 0.35; cursor: not-allowed; }
+    .wb-narr-bullets { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+    .wb-narr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .wb-narr-col { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .wb-narr-col-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 6px; }
+    .wb-narr-item { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 4px; border-bottom: 1px solid var(--border); font-size: 12px; cursor: pointer; }
+    .wb-narr-item:last-child { border-bottom: none; }
+    .wb-narr-item:hover { background: #eef2f7; border-radius: 4px; }
+    @media (max-width: 720px) { .wb-narr-grid { grid-template-columns: 1fr; } }
     .wb-step-dim { opacity: 0.52; pointer-events: none; }
     .wb-step-note { font-size: 11.5px; color: var(--ink-secondary); background: #fff; border: 1px dashed var(--border-strong); border-radius: 6px; padding: 6px 8px; }
     .wb-banner-info { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12px; font-weight: 500; }
@@ -1574,7 +1582,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.09</span>
+        <span class="version-badge" id="versionBadge">v13.10</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2038,6 +2046,31 @@
           <div style="height:260px;position:relative;"><canvas id="pitEquityChart"></canvas></div>
         </div>
 
+        <!-- Per-Row Return Narrative & Attribution vs. Buy & Hold -->
+        <div class="wb-card" id="pitNarrativeCard" style="display:none;">
+          <div class="wb-card-head" style="margin-bottom:10px;">
+            <div>
+              <div class="wb-card-title" id="pitNarrTitle">Why Returns Beat or Lagged Buy &amp; Hold</div>
+              <div class="wb-card-sub" id="pitNarrSub">Deterministic attribution from exact FIFO trades — click any horizon or calendar year row below to switch.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="wb-badge wb-badge-hold" id="pitNarrVerdictBadge">—</span>
+              <button type="button" class="wb-btn-secondary" id="pitAskCopilotRowBtn" style="height:30px;font-size:11.5px;padding:0 10px;">💬 Ask Copilot How to Improve</button>
+            </div>
+          </div>
+          <ul class="wb-narr-bullets" id="pitNarrBullets"></ul>
+          <div class="wb-narr-grid" id="pitNarrGrid">
+            <div class="wb-narr-col">
+              <div class="wb-narr-col-title wb-pos" id="pitNarrHelpedTitle">▲ Top Contributors / Saves vs. B&amp;H</div>
+              <div id="pitNarrHelpedList"></div>
+            </div>
+            <div class="wb-narr-col">
+              <div class="wb-narr-col-title wb-neg" id="pitNarrHurtTitle">▼ Top Drags vs. B&amp;H</div>
+              <div id="pitNarrHurtList"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Table A: Cumulative 1Y-5Y -->
         <div class="wb-card">
           <div class="wb-card-head">
@@ -2361,7 +2394,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.09</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.10</strong></div>
     </footer>
   </div>
 
@@ -2392,7 +2425,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.09";
+    const APP_VERSION = "v13.10";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8787,6 +8820,10 @@
                   c2022: gy(2022)?.netReturnPct, c2026: gy(2026)?.netReturnPct,
                 };
               })() : null,
+              pitSelectedAttribution: (typeof wbState !== 'undefined' && wbState.selectedRowObj?.attribution) ? {
+                label: wbState.selectedRowObj.label,
+                bullets: wbState.selectedRowObj.attribution.bullets || [],
+              } : null,
               screenerMode: state.garpScreener?.mode || 'garp15',
               minDropPct: state.garpScreener?.minDropPct || 0,
               portfolioTitle: state.portfolio?.title,
@@ -9600,6 +9637,7 @@
       const found = all.find((x) => x.key === key) || all[all.length - 1];
       if (!found) return;
       const r = found.row;
+      wbState.selectedRowObj = r;
       const bm = data.meta?.benchmark || 'XLK';
 
       document.querySelectorAll('tr[data-pit-row]').forEach((tr) => {
@@ -9626,6 +9664,59 @@
         const list = (r.day0Tickers || []).slice(0, 8).join(', ');
         const more = (r.day0Tickers || []).length > 8 ? ` +${r.day0Tickers.length - 8}` : '';
         picksBadge.textContent = `Day-0 PIT Picks (${(r.day0Tickers || []).length}): ${list}${more}`;
+      }
+
+      // Render Per-Row Plain-English Return Narrative & Attribution Card
+      const narrCard = document.getElementById('pitNarrativeCard');
+      const attr = r.attribution;
+      if (narrCard && attr) {
+        narrCard.style.display = '';
+        document.getElementById('pitNarrTitle').textContent = `Return Analysis (${r.label}: ${r.startDate} → ${r.endDate})`;
+        const edge = r.edgeVsSameStocksPct ?? 0;
+        const vBadge = document.getElementById('pitNarrVerdictBadge');
+        if (vBadge) {
+          if (r.tradeCount <= (r.day0Tickers?.length || 0) && edge === 0) {
+            vBadge.className = 'wb-badge wb-badge-hold';
+            vBadge.textContent = `● Pure Buy & Hold (Selection ${fmtPctSigned(attr.selectionEdgePct)} vs PIT EW)`;
+          } else if (edge >= 1) {
+            vBadge.className = 'wb-badge wb-badge-buy';
+            vBadge.textContent = `✓ Trading Added ${fmtPctSigned(edge)} vs Same-Stocks B&H`;
+          } else if (edge <= -1) {
+            vBadge.className = 'wb-badge wb-badge-exit';
+            vBadge.textContent = `▼ Trading Cost ${fmtPctSigned(edge)} vs Same-Stocks B&H`;
+          } else {
+            vBadge.className = 'wb-badge wb-badge-hold';
+            vBadge.textContent = `● Inline (${fmtPctSigned(edge)}) vs Same-Stocks B&H`;
+          }
+        }
+        const ul = document.getElementById('pitNarrBullets');
+        if (ul) {
+          ul.innerHTML = (attr.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+        }
+        const renderImpactList = (elId, items, emptyTxt, isHelp) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          if (!items || !items.length) {
+            el.innerHTML = `<div style="font-size:11.5px;color:var(--ink-secondary);padding:4px 0;">${emptyTxt}</div>`;
+            return;
+          }
+          el.innerHTML = items.map((x) => `
+            <div class="wb-narr-item" data-narr-ticker="${escapeHtml(x.ticker)}" title="Click to inspect ${escapeHtml(x.ticker)} in 5-Agent Deep-Dive">
+              <div><strong>${escapeHtml(x.ticker)}</strong> <span style="color:var(--ink-secondary);font-size:11px;">${escapeHtml(x.event)} · ${x.kind === 'redeploy' ? 'Ret' : 'B&H'} ${fmtPctSigned(x.bhRetPct)}</span></div>
+              <span class="${isHelp ? 'wb-pos' : 'wb-neg'}" style="font-variant-numeric:tabular-nums;">${fmtPctSigned(x.deltaPct)}</span>
+            </div>
+          `).join('');
+          el.querySelectorAll('[data-narr-ticker]').forEach((rowEl) => {
+            rowEl.addEventListener('click', () => openStockDeepDive(rowEl.dataset.narrTicker, 'live'));
+          });
+        };
+        const isPureBh = (r.tradeCount <= (r.day0Tickers?.length || 0) && edge === 0);
+        document.getElementById('pitNarrHelpedTitle').textContent = isPureBh ? '▲ Top Winners (Day-0 Picks)' : '▲ Top Helps / Saves vs. B&H';
+        document.getElementById('pitNarrHurtTitle').textContent = isPureBh ? '▼ Top Losers (Day-0 Picks)' : '▼ Top Drags vs. B&H';
+        renderImpactList('pitNarrHelpedList', attr.topHelped, 'No material positive trading edge items in this window.', true);
+        renderImpactList('pitNarrHurtList', attr.topHurt, 'No material negative trading drag items in this window.', false);
+      } else if (narrCard) {
+        narrCard.style.display = 'none';
       }
 
       const canvas = document.getElementById('pitEquityChart');
@@ -9925,6 +10016,11 @@
       });
 
       document.getElementById('pitRunBtn')?.addEventListener('click', runPitBacktestUI);
+      document.getElementById('pitAskCopilotRowBtn')?.addEventListener('click', () => {
+        const lbl = wbState.selectedRowObj?.label || '5Y';
+        setCopilotOpen(true);
+        sendCopilotMessage(`Explain why ${lbl} performed this way vs Same-Stocks B&H and suggest one concrete rule change we can test right now.`);
+      });
       document.getElementById('pitPinCompareBtn')?.addEventListener('click', pinCurrentPitRun);
       document.getElementById('pitClearPinsBtn')?.addEventListener('click', () => {
         wbState.pinnedRuns = [];
