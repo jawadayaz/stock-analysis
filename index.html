@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.06)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.07)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1568,7 +1568,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.06</span>
+        <span class="version-badge" id="versionBadge">v13.07</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2315,7 +2315,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.06</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.07</strong></div>
     </footer>
   </div>
 
@@ -2346,7 +2346,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.06";
+    const APP_VERSION = "v13.07";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8689,6 +8689,8 @@
                   minEpsYoY: st.screen.minEpsYoY,
                   maxPeg: st.screen.maxPeg,
                   maxPe: st.screen.maxPe,
+                  minMrqRevYoY: st.screen.minMrqRevYoY,
+                  maxSalesDecelPp: st.screen.maxSalesDecelPp,
                   maxExt50Pct: st.screen.maxExt50Pct,
                   above200Only: st.screen.above200Only,
                   minDrop52Pct: st.screen.minDrop52Pct,
@@ -8696,12 +8698,18 @@
                   stabilizingOnly: st.screen.stabilizingOnly,
                   buyMode: st.buyRule.mode,
                   neverRebuyHigher: st.buyRule.neverRebuyHigher,
+                  readdMaxExt50Pct: st.buyRule.readdMaxExt50Pct,
+                  readdRequireMa20: st.buyRule.readdRequireMa20,
                   sellMode: st.sellRule.mode,
                   trimStretch50Pct: st.sellRule.trimStretch50Pct,
+                  trimFraction: st.sellRule.trimFraction,
+                  exitBelow50Pct: st.sellRule.exitBelow50Pct,
                   garpExitGuard: st.sellRule.garpExitGuard,
                   taxAwareTrimGuard: st.sellRule.taxAwareTrimGuard,
                   cashMode: st.cashRule.mode,
                   waitDays: st.cashRule.waitDays,
+                  cashYieldAnnual: st.cashRule.cashYieldAnnual,
+                  freshScanBuyCount: st.cashRule.freshScanBuyCount,
                   enableSleeves: Boolean(document.getElementById('wbEnableSleeves')?.checked),
                 };
               })() : null,
@@ -8824,6 +8832,16 @@
       selectedRowKey: null,
       equityChart: null,
       previewTimer: null,
+      adv: {
+        minMrqRevYoY: null,
+        maxSalesDecelPp: -10,
+        readdMaxExt50Pct: 5,
+        readdRequireMa20: true,
+        trimFraction: 0.5,
+        exitBelow50Pct: 6,
+        cashYieldAnnual: 0.05,
+        freshScanBuyCount: 3,
+      },
     };
 
     function loadCustomSavedStrategies() {
@@ -8932,22 +8950,28 @@
           above200Only: Boolean(document.getElementById('wbAbove200')?.checked),
           capexMarginPass: Boolean(document.getElementById('wbCapexPass')?.checked),
           stabilizingOnly: Boolean(document.getElementById('wbStabilizingOnly')?.checked),
-          maxSalesDecelPp: -10,
+          minMrqRevYoY: wbState.adv.minMrqRevYoY,
+          maxSalesDecelPp: wbState.adv.maxSalesDecelPp,
         },
         buyRule: {
           mode: document.getElementById('wbBuyMode')?.value || 'cooldown-reclaim',
           neverRebuyHigher: Boolean(document.getElementById('wbNeverRebuyHigher')?.checked),
+          readdMaxExt50Pct: wbState.adv.readdMaxExt50Pct,
+          readdRequireMa20: wbState.adv.readdRequireMa20,
         },
         sellRule: {
           mode: document.getElementById('wbSellMode')?.value || '3-layer',
           trimStretch50Pct: Number(document.getElementById('wbTrimStretch')?.value || 20),
+          trimFraction: wbState.adv.trimFraction,
+          exitBelow50Pct: wbState.adv.exitBelow50Pct,
           garpExitGuard: Boolean(document.getElementById('wbGarpExitGuard')?.checked),
           taxAwareTrimGuard: Boolean(document.getElementById('wbTaxTrimGuard')?.checked),
         },
         cashRule: {
           mode: document.getElementById('wbCashMode')?.value || 'fresh-scan-60d',
           waitDays: Number(document.getElementById('wbWaitDays')?.value || 60),
-          cashYieldAnnual: 0.05,
+          cashYieldAnnual: wbState.adv.cashYieldAnnual,
+          freshScanBuyCount: wbState.adv.freshScanBuyCount,
         },
       };
     }
@@ -9109,6 +9133,16 @@
 
       setVal('wbCashMode', ca.mode || 'fresh-scan-60d');
       setVal('wbWaitDays', ca.waitDays ?? 60);
+      wbState.adv = {
+        minMrqRevYoY: sc.minMrqRevYoY ?? null,
+        maxSalesDecelPp: sc.maxSalesDecelPp ?? -10,
+        readdMaxExt50Pct: bu.readdMaxExt50Pct ?? 5,
+        readdRequireMa20: bu.readdRequireMa20 !== false,
+        trimFraction: se.trimFraction ?? 0.5,
+        exitBelow50Pct: se.exitBelow50Pct ?? 6,
+        cashYieldAnnual: ca.cashYieldAnnual ?? 0.05,
+        freshScanBuyCount: ca.freshScanBuyCount ?? 3,
+      };
 
       setChk('wbEnableSleeves', isMulti);
       const slWrap = document.getElementById('wbSleevesConfigWrap');
@@ -9147,6 +9181,8 @@
       if (act.minEpsYoY != null) setV('wbMinEpsYoY', act.minEpsYoY);
       if (act.maxPeg != null) setV('wbMaxPeg', act.maxPeg);
       if (act.maxPe !== undefined) setV('wbMaxPe', act.maxPe === null ? '' : act.maxPe);
+      if (act.minMrqRevYoY !== undefined) wbState.adv.minMrqRevYoY = act.minMrqRevYoY;
+      if (act.maxSalesDecelPp != null) wbState.adv.maxSalesDecelPp = act.maxSalesDecelPp;
       if (act.maxExt50Pct != null) setV('wbMaxExt50', act.maxExt50Pct);
       if (act.minDrop52Pct != null) setV('wbMinDrop52', act.minDrop52Pct);
       if (typeof act.above200Only === 'boolean') setC('wbAbove200', act.above200Only);
@@ -9154,12 +9190,18 @@
       if (typeof act.stabilizingOnly === 'boolean') setC('wbStabilizingOnly', act.stabilizingOnly);
       if (act.buyMode) setV('wbBuyMode', act.buyMode);
       if (typeof act.neverRebuyHigher === 'boolean') setC('wbNeverRebuyHigher', act.neverRebuyHigher);
+      if (act.readdMaxExt50Pct != null) wbState.adv.readdMaxExt50Pct = act.readdMaxExt50Pct;
+      if (typeof act.readdRequireMa20 === 'boolean') wbState.adv.readdRequireMa20 = act.readdRequireMa20;
       if (act.sellMode) setV('wbSellMode', act.sellMode);
       if (act.trimStretch50Pct != null) setV('wbTrimStretch', act.trimStretch50Pct);
+      if (act.trimFraction != null) wbState.adv.trimFraction = act.trimFraction;
+      if (act.exitBelow50Pct != null) wbState.adv.exitBelow50Pct = act.exitBelow50Pct;
       if (typeof act.garpExitGuard === 'boolean') setC('wbGarpExitGuard', act.garpExitGuard);
       if (typeof act.taxAwareTrimGuard === 'boolean') setC('wbTaxTrimGuard', act.taxAwareTrimGuard);
       if (act.cashMode) setV('wbCashMode', act.cashMode);
       if (act.waitDays != null) setV('wbWaitDays', act.waitDays);
+      if (act.cashYieldAnnual != null) wbState.adv.cashYieldAnnual = act.cashYieldAnnual;
+      if (act.freshScanBuyCount != null) wbState.adv.freshScanBuyCount = act.freshScanBuyCount;
       if (act.sleeveA) setV('wbSleeveASelect', act.sleeveA);
       if (act.sleeveB) setV('wbSleeveBSelect', act.sleeveB);
       if (act.sleeveAWeight != null) {
@@ -9241,7 +9283,16 @@
         const picks = data.picks || [];
         const modeTxt = data.isMultiSleeve ? `${data.sleeveCount}-sleeve combined · ` : '';
         if (badgeEl) badgeEl.textContent = `✓ ${picks.length} picks (${modeTxt}${data.eligibleCount} eligible / ${data.universeCount} scanned · ${data.asOfDate})`;
-        if (statusEl) statusEl.textContent = `✓ Live PIT screen auto-updated as of ${data.asOfDate} (zero LLM tokens).`;
+        const advTags = [];
+        if (wbState.adv.minMrqRevYoY != null) advTags.push(`MRQ Rev ≥${wbState.adv.minMrqRevYoY}%`);
+        if (wbState.adv.maxSalesDecelPp !== -10) advTags.push(`Max Decel ${wbState.adv.maxSalesDecelPp}pp`);
+        if (wbState.adv.trimFraction !== 0.5) advTags.push(`Trim ${Math.round(wbState.adv.trimFraction * 100)}%`);
+        if (wbState.adv.exitBelow50Pct !== 6) advTags.push(`Exit -${wbState.adv.exitBelow50Pct}% 50D`);
+        if (wbState.adv.readdMaxExt50Pct !== 5) advTags.push(`Re-add ≤+${wbState.adv.readdMaxExt50Pct}% 50D`);
+        if (!wbState.adv.readdRequireMa20) advTags.push(`No 20D Reclaim`);
+        if (wbState.adv.freshScanBuyCount !== 3) advTags.push(`Fresh-Scan Top ${wbState.adv.freshScanBuyCount}`);
+        if (wbState.adv.cashYieldAnnual !== 0.05) advTags.push(`Cash Yield ${Math.round(wbState.adv.cashYieldAnnual * 100)}%`);
+        if (statusEl) statusEl.textContent = `✓ Live PIT screen auto-updated as of ${data.asOfDate}${advTags.length ? ` · Copilot Rules: ${advTags.join(' · ')}` : ' (zero LLM tokens).'}`;
         if (!picks.length) {
           bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">No stocks matched these criteria on ${escapeHtml(data.asOfDate)}. Try relaxing Min EPS YoY, Max PEG, or Min 52W Drop.</td></tr>`;
           return;
