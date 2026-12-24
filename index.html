@@ -9458,7 +9458,7 @@
         qBody.querySelectorAll('[data-open-13f-stock]').forEach((el) => {
           el.addEventListener('click', (e) => {
             e.stopPropagation();
-            openGuru13fStockModal(el.dataset.open13fStock);
+            openGuru13fStockModal(el.getAttribute('data-open-13f-stock'));
           });
         });
       }
@@ -9480,7 +9480,7 @@
           exitsEl.style.display = '';
           exitsEl.innerHTML = `<strong>Complete Exits in ${escapeHtml(snap.reportDate)} (click to view chart):</strong> ` + snap.exits.slice(0, 12).map((e) => `<button type="button" class="wb-badge wb-badge-exit" data-open-13f-stock="${escapeHtml(e.ticker)}" style="margin-right:4px;margin-top:3px;cursor:pointer;">${escapeHtml(e.ticker)} (was ${e.prevWeightPct}%)</button>`).join('');
           exitsEl.querySelectorAll('[data-open-13f-stock]').forEach((el) => {
-            el.addEventListener('click', () => openGuru13fStockModal(el.dataset.open13fStock));
+            el.addEventListener('click', () => openGuru13fStockModal(el.getAttribute('data-open-13f-stock')));
           });
         } else if (exitsEl) {
           exitsEl.style.display = 'none';
@@ -9507,7 +9507,7 @@
         `).join('');
 
         hBody.querySelectorAll('tr[data-open-13f-stock]').forEach((tr) => {
-          tr.addEventListener('click', () => openGuru13fStockModal(tr.dataset.open13fStock));
+          tr.addEventListener('click', () => openGuru13fStockModal(tr.getAttribute('data-open-13f-stock')));
         });
       }
     }
