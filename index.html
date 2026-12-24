@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.13)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.14)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.13</span>
+        <span class="version-badge" id="versionBadge">v13.14</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1671,6 +1671,7 @@
               <div class="wb-mode-bar" role="tablist" aria-label="Builder Mode">
                 <button type="button" class="wb-mode-btn active" id="wbModeSingleBtn" data-builder-mode="single">⚡ Single Strategy (1-Sleeve)</button>
                 <button type="button" class="wb-mode-btn" id="wbModeMultiBtn" data-builder-mode="multi">⚖ Multi-Sleeve Portfolio (2+ Strategies)</button>
+                <button type="button" class="wb-mode-btn" id="wbMode13fBtn" data-builder-mode="guru13f">🏛 13F Guru Clones</button>
               </div>
               <div class="wb-card-sub" id="wbModeDesc" style="margin-top:6px;">A Strategy defines one complete rulebook (implicit 1-sleeve portfolio). Switch to Multi-Sleeve Portfolio to combine any number of saved strategies.</div>
             </div>
@@ -1908,8 +1909,136 @@
           </div>
         </div>
 
+        <!-- ── MODE C: SEC 13F-HR INSTITUTIONAL ("GURU CLONE") LAB ── -->
+        <div id="wb13fModeWrap" style="display:none;">
+          <div class="wb-card" style="margin-bottom:16px;">
+            <div class="wb-card-head">
+              <div>
+                <div class="wb-card-title" id="guru13fTitle">🏛 Stanley Druckenmiller — Duquesne Family Office LLC (SEC Form 13F-HR)</div>
+                <div class="wb-card-sub" id="guru13fSub">Strictly causal 8-quarter PIT clone: Common stocks &amp; ADRs only (options excluded). Trades execute strictly on SEC filingDate + 1 trading day (zero lookahead).</div>
+              </div>
+              <button type="button" class="wb-btn-primary" id="guru13fRunBtn">▶ Run 8Q Causal Backtest</button>
+            </div>
+            <div class="wb-fields" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:8px;">
+              <div class="wb-field">
+                <label for="guru13fManagerSelect">13F Manager</label>
+                <select id="guru13fManagerSelect">
+                  <option value="duquesne">Stanley Druckenmiller (Duquesne)</option>
+                </select>
+              </div>
+              <div class="wb-field">
+                <label for="guru13fWeightSelect">Portfolio Weighting</label>
+                <select id="guru13fWeightSelect">
+                  <option value="13f" selected>13F Conviction Weights (Actual)</option>
+                  <option value="equal">Equal Weight (1 / N)</option>
+                </select>
+              </div>
+              <div class="wb-field">
+                <label for="guru13fTopNSelect">Holdings Scope</label>
+                <select id="guru13fTopNSelect">
+                  <option value="15" selected>Top 15 Positions</option>
+                  <option value="10">Top 10 Positions</option>
+                  <option value="20">Top 20 Positions</option>
+                  <option value="0">All Common Stocks &amp; ADRs</option>
+                </select>
+              </div>
+              <div class="wb-field">
+                <label for="guru13fOverlaySelect">Intra-Quarter Overlay</label>
+                <select id="guru13fOverlaySelect">
+                  <option value="pure" selected>Pure 13F Quarterly Rebalance</option>
+                  <option value="3layer">13F + 3-Layer Tactical Trim</option>
+                </select>
+              </div>
+              <div class="wb-field">
+                <label for="guru13fTaxSelect">FIFO Tax Regime</label>
+                <select id="guru13fTaxSelect">
+                  <option value="pretax" selected>Pre-Tax (Gross)</option>
+                  <option value="us">US FIFO (37% ST / 23.8% LT)</option>
+                  <option value="india">India FIFO (30% ST / 12.5% LT)</option>
+                </select>
+              </div>
+            </div>
+            <div id="guru13fStatus" style="margin-top:10px;font-size:12px;color:var(--ink-secondary);">Select options above to run the strictly causal 8-quarter SEC 13F-HR PIT simulation.</div>
+          </div>
+
+          <!-- 4-KPI Summary Strip -->
+          <div class="wb-kpis" id="guru13fKpis" style="margin-bottom:16px;display:none;"></div>
+
+          <!-- Equity Curve + Attribution Narrative -->
+          <div class="wb-card" id="guru13fChartCard" style="margin-bottom:16px;display:none;">
+            <div class="wb-card-head">
+              <div>
+                <div class="wb-card-title" id="guru13fChartTitle">8-Quarter Causal Equity Curve (Indexed to 100 on First Trade Day)</div>
+                <div class="wb-card-sub" id="guru13fChartSub">Comparing 13F Clone vs. SPY and QQQ over the exact same post-filing trading window.</div>
+              </div>
+              <button type="button" class="wb-btn-secondary" id="guru13fAskCopilotBtn">💬 Ask Copilot About This 13F</button>
+            </div>
+            <div style="height:260px;position:relative;">
+              <canvas id="guru13fChart"></canvas>
+            </div>
+            <div id="guru13fNarrative" style="margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border);font-size:12.5px;line-height:1.55;"></div>
+          </div>
+
+          <!-- Quarter-by-Quarter Breakdown -->
+          <div class="wb-card" id="guru13fQuartersCard" style="margin-bottom:16px;display:none;">
+            <div class="wb-card-head">
+              <div>
+                <div class="wb-card-title">Quarter-by-Quarter Causal Performance (8 Filings)</div>
+                <div class="wb-card-sub">Every quarter enters on SEC Filing Date + 1 trading day so ~45-day disclosure lag is fully priced in.</div>
+              </div>
+            </div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead>
+                  <tr>
+                    <th>Quarter End</th>
+                    <th>SEC Filed</th>
+                    <th>Causal Trade</th>
+                    <th>Stocks</th>
+                    <th>Turnover</th>
+                    <th>13F Clone</th>
+                    <th>SPY</th>
+                    <th>Edge vs SPY</th>
+                    <th>Top Quarter Drivers</th>
+                  </tr>
+                </thead>
+                <tbody id="guru13fQuartersBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Latest 13F Holdings & QoQ Moves -->
+          <div class="wb-card" id="guru13fHoldingsCard" style="display:none;">
+            <div class="wb-card-head">
+              <div>
+                <div class="wb-card-title" id="guru13fHoldingsTitle">Latest 13F-HR Common Stock Holdings</div>
+                <div class="wb-card-sub" id="guru13fHoldingsSub">Click any ticker to open its 5-Agent Narrative &amp; Fundamentals Deep-Dive.</div>
+              </div>
+              <span class="wb-badge wb-badge-hold" id="guru13fHoldingsBadge">—</span>
+            </div>
+            <div id="guru13fExitsStrip" style="margin-bottom:10px;font-size:12px;color:var(--ink-secondary);display:none;"></div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead>
+                  <tr>
+                    <th># · Ticker</th>
+                    <th>Company</th>
+                    <th>13F Weight</th>
+                    <th>Value ($M)</th>
+                    <th>QoQ Action</th>
+                    <th>Share Δ</th>
+                    <th>Since Filing</th>
+                    <th>Last Price</th>
+                  </tr>
+                </thead>
+                <tbody id="guru13fHoldingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <!-- Live Screen Preview Table -->
-        <div class="wb-card">
+        <div class="wb-card" id="wbScreenPreviewCard">
           <div class="wb-card-head">
             <div>
               <div class="wb-card-title" id="wbScreenPreviewTitle">Today's Live Screen Preview</div>
@@ -2439,7 +2568,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.13</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.14</strong></div>
     </footer>
   </div>
 
@@ -2504,7 +2633,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.13";
+    const APP_VERSION = "v13.14";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8815,6 +8944,12 @@
           setActiveView('live');
           if (typeof runLiveBoardUI === 'function') await runLiveBoardUI();
           badges.push("✓ Opened Today's Action Board");
+        } else if (act.type === 'run_13f_backtest') {
+          setActiveView('builder');
+          if (typeof applyCopilot13fAction === 'function') {
+            await applyCopilot13fAction(act);
+            badges.push(`🏛 Ran 13F Clone (${act.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'}, ${act.topN === 0 ? 'All' : `Top ${act.topN || 15}`})`);
+          }
         }
       }
       return { badges, compareTable };
@@ -8902,6 +9037,17 @@
               pitSelectedAttribution: (typeof wbState !== 'undefined' && wbState.selectedRowObj?.attribution) ? {
                 label: wbState.selectedRowObj.label,
                 bullets: wbState.selectedRowObj.attribution.bullets || [],
+              } : null,
+              guru13f: (typeof wbState !== 'undefined' && wbState.guru13fResult) ? {
+                managerName: wbState.guru13fResult.manager?.name,
+                weighting: wbState.guru13fResult.config?.weighting,
+                topN: wbState.guru13fResult.config?.topN,
+                overlay: wbState.guru13fResult.config?.overlay,
+                taxRegime: wbState.guru13fResult.config?.taxRegime,
+                summary: wbState.guru13fResult.summary,
+                spyRet: wbState.guru13fResult.benchmarks?.spy?.afterTaxReturnPct,
+                qqqRet: wbState.guru13fResult.benchmarks?.qqq?.afterTaxReturnPct,
+                top5: (wbState.guru13fResult.latestSnapshot?.holdings || []).slice(0, 5).map((h) => `${h.ticker} ${h.weightPct}% (${h.action})`).join(', '),
               } : null,
               screenerMode: state.garpScreener?.mode || 'garp15',
               minDropPct: state.garpScreener?.minDropPct || 0,
@@ -9077,21 +9223,284 @@
     }
 
     function setBuilderMode(mode) {
-      wbState.builderMode = mode === 'multi' ? 'multi' : 'single';
+      wbState.builderMode = mode === 'multi' ? 'multi' : (mode === 'guru13f' ? 'guru13f' : 'single');
+      const isSingle = wbState.builderMode === 'single';
       const isMulti = wbState.builderMode === 'multi';
-      document.getElementById('wbModeSingleBtn')?.classList.toggle('active', !isMulti);
+      const is13f = wbState.builderMode === 'guru13f';
+      document.getElementById('wbModeSingleBtn')?.classList.toggle('active', isSingle);
       document.getElementById('wbModeMultiBtn')?.classList.toggle('active', isMulti);
+      document.getElementById('wbMode13fBtn')?.classList.toggle('active', is13f);
       const sWrap = document.getElementById('wbSingleModeWrap');
       const mWrap = document.getElementById('wbMultiModeWrap');
+      const gWrap = document.getElementById('wb13fModeWrap');
       const sBar = document.getElementById('wbSinglePresetBar');
       const mBar = document.getElementById('wbMultiPresetBar');
-      if (sWrap) sWrap.style.display = isMulti ? 'none' : '';
+      const pCard = document.getElementById('wbScreenPreviewCard');
+      const prevBtn = document.getElementById('wbPreviewScreenBtn');
+      const runBtn = document.getElementById('wbRunPitFromBuilderBtn');
+      if (sWrap) sWrap.style.display = isSingle ? '' : 'none';
       if (mWrap) mWrap.style.display = isMulti ? '' : 'none';
-      if (sBar) sBar.style.display = isMulti ? 'none' : '';
+      if (gWrap) gWrap.style.display = is13f ? '' : 'none';
+      if (sBar) sBar.style.display = isSingle ? '' : 'none';
       if (mBar) mBar.style.display = isMulti ? '' : 'none';
+      if (pCard) pCard.style.display = is13f ? 'none' : '';
+      if (prevBtn) prevBtn.style.display = is13f ? 'none' : '';
+      if (runBtn) runBtn.style.display = is13f ? 'none' : '';
       if (isMulti) renderMultiSleeveRows();
+      if (is13f) {
+        if (!wbState.guru13fResult) runGuru13fBacktestUI();
+        return;
+      }
       syncDraftOptionLabel();
       previewBuilderScreen();
+    }
+
+    let guru13fChartInstance = null;
+    async function runGuru13fBacktestUI() {
+      const statusEl = document.getElementById('guru13fStatus');
+      const btn = document.getElementById('guru13fRunBtn');
+      const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
+      const weighting = document.getElementById('guru13fWeightSelect')?.value || '13f';
+      const topN = Number(document.getElementById('guru13fTopNSelect')?.value ?? 15);
+      const overlay = document.getElementById('guru13fOverlaySelect')?.value || 'pure';
+      const taxRegime = document.getElementById('guru13fTaxSelect')?.value || 'pretax';
+
+      if (statusEl) statusEl.textContent = 'Running strictly causal 8-quarter SEC 13F-HR PIT simulation...';
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/backtest`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ managerId, weighting, topN, overlay, taxRegime }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+        wbState.guru13fResult = data;
+        renderGuru13fResult(data);
+        if (statusEl) {
+          statusEl.textContent = `✓ Causal 8-quarter simulation complete (${data.window.startDate} → ${data.window.endDate}, ${data.window.tradingDays} trading days · zero lookahead, trades on SEC filingDate + 1d).`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `⚠ 13F Backtest error: ${err.message}`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function applyCopilot13fAction(act) {
+      if (act.managerId) {
+        const ms = document.getElementById('guru13fManagerSelect');
+        if (ms && [...ms.options].some((o) => o.value === act.managerId)) ms.value = act.managerId;
+      }
+      if (act.weighting) {
+        const ws = document.getElementById('guru13fWeightSelect');
+        if (ws) ws.value = act.weighting;
+      }
+      if (Number.isFinite(act.topN)) {
+        const ts = document.getElementById('guru13fTopNSelect');
+        if (ts) {
+          const v = String(act.topN);
+          if (![...ts.options].some((o) => o.value === v)) {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = act.topN === 0 ? 'All Common Stocks & ADRs' : `Top ${act.topN} Positions`;
+            ts.appendChild(opt);
+          }
+          ts.value = v;
+        }
+      }
+      if (act.overlay) {
+        const os = document.getElementById('guru13fOverlaySelect');
+        if (os) os.value = act.overlay;
+      }
+      if (act.taxRegime) {
+        const xs = document.getElementById('guru13fTaxSelect');
+        if (xs) xs.value = act.taxRegime === 'none' ? 'pretax' : act.taxRegime;
+      }
+      setBuilderMode('guru13f');
+      await runGuru13fBacktestUI();
+    }
+
+    function renderGuru13fResult(data) {
+      const s = data.summary || {};
+      const spy = data.benchmarks?.spy;
+      const qqq = data.benchmarks?.qqq;
+      const snap = data.latestSnapshot;
+      const fmtPct = (v) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v}%`);
+      const clsPct = (v) => (v == null ? '' : (v >= 0 ? 'pos' : 'neg'));
+
+      // KPI Strip
+      const kpis = document.getElementById('guru13fKpis');
+      if (kpis) {
+        const edgeSpy = spy ? Math.round((s.totalReturnPct - spy.afterTaxReturnPct) * 10) / 10 : null;
+        const edgeQqq = qqq ? Math.round((s.totalReturnPct - qqq.afterTaxReturnPct) * 10) / 10 : null;
+        const taxTotal = (s.stTaxPaid || 0) + (s.ltTaxPaid || 0);
+        kpis.style.display = 'grid';
+        kpis.innerHTML = `
+          <div class="wb-kpi">
+            <div class="wb-kpi-label">8Q Causal Return (${escapeHtml(data.taxRegime?.label || 'Pre-Tax')})</div>
+            <div class="wb-kpi-val ${clsPct(s.totalReturnPct)}">${fmtPct(s.totalReturnPct)}</div>
+            <div class="wb-kpi-sub">CAGR ${fmtPct(s.cagrPct)} · Pre-Tax ${fmtPct(s.preTaxReturnPct)}</div>
+          </div>
+          <div class="wb-kpi">
+            <div class="wb-kpi-label">Edge vs. SPY / QQQ</div>
+            <div class="wb-kpi-val ${clsPct(edgeSpy)}">${fmtPct(edgeSpy)} <span style="font-size:13px;font-weight:600;color:var(--ink-secondary);">vs SPY</span></div>
+            <div class="wb-kpi-sub">SPY ${fmtPct(spy?.afterTaxReturnPct)} · QQQ ${fmtPct(qqq?.afterTaxReturnPct)} (${fmtPct(edgeQqq)} edge)</div>
+          </div>
+          <div class="wb-kpi">
+            <div class="wb-kpi-label">Max DD · Sharpe · Calmar</div>
+            <div class="wb-kpi-val">${s.maxDrawdownPct}%</div>
+            <div class="wb-kpi-sub">SPY DD ${spy?.maxDrawdownPct ?? '—'}% · Sharpe ${s.sharpe} · Calmar ${s.calmar}</div>
+          </div>
+          <div class="wb-kpi">
+            <div class="wb-kpi-label">Avg Qtr Turnover &amp; FIFO Tax</div>
+            <div class="wb-kpi-val">${s.avgTurnoverPct}%</div>
+            <div class="wb-kpi-sub">${s.totalTrades} trades · Tax $${(taxTotal / 1000).toFixed(1)}k ($${((s.stTaxPaid || 0) / 1000).toFixed(1)}k ST / $${((s.ltTaxPaid || 0) / 1000).toFixed(1)}k LT)</div>
+          </div>
+        `;
+      }
+
+      // Equity Curve Chart
+      const chartCard = document.getElementById('guru13fChartCard');
+      if (chartCard) chartCard.style.display = '';
+      const canvas = document.getElementById('guru13fChart');
+      if (canvas && typeof Chart !== 'undefined' && data.equityCurve?.dates?.length) {
+        if (guru13fChartInstance) guru13fChartInstance.destroy();
+        guru13fChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: data.equityCurve.dates,
+            datasets: [
+              {
+                label: `${data.manager?.name || '13F Clone'} (${data.config.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'}${data.config.topN > 0 ? ` Top ${data.config.topN}` : ' All'})`,
+                data: data.equityCurve.portfolio,
+                borderColor: '#0f766e',
+                backgroundColor: 'rgba(15,118,110,0.08)',
+                borderWidth: 2.4,
+                pointRadius: 0,
+                fill: true,
+                tension: 0.15,
+              },
+              {
+                label: 'SPY (S&P 500)',
+                data: data.equityCurve.spy,
+                borderColor: '#64748b',
+                borderWidth: 1.6,
+                borderDash: [5, 4],
+                pointRadius: 0,
+                fill: false,
+                tension: 0.15,
+              },
+              {
+                label: 'QQQ (NASDAQ-100)',
+                data: data.equityCurve.qqq,
+                borderColor: '#6366f1',
+                borderWidth: 1.6,
+                borderDash: [2, 3],
+                pointRadius: 0,
+                fill: false,
+                tension: 0.15,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw).toFixed(1)} (${(Number(ctx.raw) - 100 >= 0 ? '+' : '')}${(Number(ctx.raw) - 100).toFixed(1)}%)`,
+                },
+              },
+            },
+            scales: {
+              x: { ticks: { maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { font: { size: 10 } } },
+            },
+          },
+        });
+      }
+
+      // Narrative & Attribution
+      const nar = document.getElementById('guru13fNarrative');
+      if (nar) {
+        const bullets = (data.attribution?.narrative || []).map((b) => `<li style="margin-bottom:4px;">${escapeHtml(b)}</li>`).join('');
+        nar.innerHTML = `<div style="font-weight:700;margin-bottom:6px;color:var(--ink);">Plain-English 13F Return Attribution</div><ul style="margin:0;padding-left:18px;">${bullets}</ul>`;
+      }
+
+      // Quarter-by-Quarter Table
+      const qCard = document.getElementById('guru13fQuartersCard');
+      const qBody = document.getElementById('guru13fQuartersBody');
+      if (qCard && qBody) {
+        qCard.style.display = '';
+        qBody.innerHTML = (data.quarterBreakdown || []).map((q) => {
+          const drivers = [
+            ...(q.topContributors || []).slice(0, 2).map((x) => `<span class="pos">${escapeHtml(x.ticker)} +${x.pnlPct}%</span>`),
+            ...(q.topDetractors || []).slice(0, 1).map((x) => `<span class="neg">${escapeHtml(x.ticker)} ${x.pnlPct}%</span>`),
+          ].join(' · ');
+          return `
+            <tr>
+              <td class="tabular">${escapeHtml(q.reportDate)}</td>
+              <td class="tabular">${escapeHtml(q.filingDate)}</td>
+              <td class="tabular"><strong>${escapeHtml(q.tradeDate)}</strong></td>
+              <td class="tabular">${q.holdingsCount}</td>
+              <td class="tabular">${q.turnoverPct}%</td>
+              <td class="tabular ${clsPct(q.portfolioReturnPct)}"><strong>${fmtPct(q.portfolioReturnPct)}</strong></td>
+              <td class="tabular">${fmtPct(q.spyReturnPct)}</td>
+              <td class="tabular ${clsPct(q.edgeVsSpyPct)}">${fmtPct(q.edgeVsSpyPct)}</td>
+              <td style="font-size:11.5px;">${drivers || '—'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Latest 13F Holdings Table
+      const hCard = document.getElementById('guru13fHoldingsCard');
+      const hBody = document.getElementById('guru13fHoldingsBody');
+      if (hCard && hBody && snap) {
+        hCard.style.display = '';
+        const hTitle = document.getElementById('guru13fHoldingsTitle');
+        const hSub = document.getElementById('guru13fHoldingsSub');
+        const hBadge = document.getElementById('guru13fHoldingsBadge');
+        if (hTitle) hTitle.textContent = `Latest 13F-HR Common Stock Holdings (${snap.reportDate} · Filed ${snap.filingDate})`;
+        if (hSub) hSub.textContent = `Common stocks & ADRs only (${snap.skippedOptions || 0} option lines excluded). Total common equity: $${(snap.totalValueK / 1e6).toFixed(2)}B as of ${snap.reportDate}. Click any row for 5-Agent Deep-Dive.`;
+        if (hBadge) hBadge.textContent = `${snap.holdingsCount} stocks · prices as of ${snap.lastPriceDate || '—'}`;
+
+        const exitsEl = document.getElementById('guru13fExitsStrip');
+        if (exitsEl && Array.isArray(snap.exits) && snap.exits.length) {
+          exitsEl.style.display = '';
+          exitsEl.innerHTML = `<strong>Complete Exits in ${escapeHtml(snap.reportDate)}:</strong> ` + snap.exits.slice(0, 12).map((e) => `<span class="wb-badge wb-badge-exit" style="margin-right:4px;margin-top:3px;">${escapeHtml(e.ticker)} (was ${e.prevWeightPct}%)</span>`).join('');
+        } else if (exitsEl) {
+          exitsEl.style.display = 'none';
+        }
+
+        const actBadge = (a) => {
+          if (a === 'NEW') return '<span class="wb-badge wb-badge-buy">★ NEW</span>';
+          if (a === 'ADD') return '<span class="wb-badge wb-badge-buy">▲ ADD</span>';
+          if (a === 'TRIM') return '<span class="wb-badge wb-badge-trim">▼ TRIM</span>';
+          return '<span class="wb-badge wb-badge-hold">● HOLD</span>';
+        };
+
+        hBody.innerHTML = (snap.holdings || []).map((h) => `
+          <tr class="clickable-row" data-open-stock="${escapeHtml(h.ticker)}">
+            <td><strong>#${h.rank} ${escapeHtml(h.ticker)}</strong></td>
+            <td style="font-size:12px;color:var(--ink-secondary);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name || '')}</td>
+            <td class="tabular"><strong>${h.weightPct}%</strong></td>
+            <td class="tabular">$${(h.valueK / 1000).toFixed(1)}M</td>
+            <td>${actBadge(h.action)}</td>
+            <td class="tabular ${clsPct(h.deltaSharesPct)}">${h.action === 'NEW' ? 'NEW' : fmtPct(h.deltaSharesPct)}</td>
+            <td class="tabular ${clsPct(h.sinceFilingPct)}">${fmtPct(h.sinceFilingPct)}</td>
+            <td class="tabular">${h.lastPrice != null ? `$${h.lastPrice.toFixed(2)}` : '—'}</td>
+          </tr>
+        `).join('');
+
+        hBody.querySelectorAll('tr[data-open-stock]').forEach((tr) => {
+          tr.addEventListener('click', () => openDeepDiveFromWorkbench(tr.dataset.openStock));
+        });
+      }
     }
 
     function updateSleeveTotalBadge() {
@@ -10359,13 +10768,22 @@
       document.getElementById('wbSellMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
       document.getElementById('wbCashMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
 
-      // 2-Pill Mode Switcher (Single Strategy vs Multi-Sleeve Portfolio)
+      // 3-Pill Mode Switcher (Single Strategy vs Multi-Sleeve Portfolio vs 13F Guru Clones)
       document.getElementById('wbModeSingleBtn')?.addEventListener('click', () => setBuilderMode('single'));
       document.getElementById('wbModeMultiBtn')?.addEventListener('click', () => {
         if (wbState.activeSavedId !== 'pf-50-50-sleeves' && !wbState.customSaved.some((x) => x.id === wbState.activeSavedId && x.sleeves?.length > 1)) {
           wbState.activeSavedId = 'draft';
         }
         setBuilderMode('multi');
+      });
+      document.getElementById('wbMode13fBtn')?.addEventListener('click', () => setBuilderMode('guru13f'));
+      document.getElementById('guru13fRunBtn')?.addEventListener('click', runGuru13fBacktestUI);
+      ['guru13fManagerSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fOverlaySelect', 'guru13fTaxSelect'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', runGuru13fBacktestUI);
+      });
+      document.getElementById('guru13fAskCopilotBtn')?.addEventListener('click', () => {
+        setCopilotOpen(true);
+        sendCopilotMessage("Analyze Stanley Druckenmiller's 8-quarter causal 13F results vs SPY/QQQ, explain his biggest winners and drags, and suggest one what-if test (like equal-weight or 3-layer trim).");
       });
 
       // Multi-Sleeve N-row controls
