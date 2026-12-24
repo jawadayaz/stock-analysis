@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.15)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.16)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.15</span>
+        <span class="version-badge" id="versionBadge">v13.16</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1940,6 +1940,13 @@
                   <option value="10">Top 10 Positions</option>
                   <option value="20">Top 20 Positions</option>
                   <option value="0">All Common Stocks &amp; ADRs</option>
+                </select>
+              </div>
+              <div class="wb-field">
+                <label for="guru13fEntryFilterSelect">Entry Rule</label>
+                <select id="guru13fEntryFilterSelect">
+                  <option value="all" selected>All 13F Positions</option>
+                  <option value="conviction2x">2nd Buy Only (≥2× Position Add)</option>
                 </select>
               </div>
               <div class="wb-field">
@@ -2568,7 +2575,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.15</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.16</strong></div>
     </footer>
   </div>
 
@@ -2633,7 +2640,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.15";
+    const APP_VERSION = "v13.16";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8948,7 +8955,7 @@
           setActiveView('builder');
           if (typeof applyCopilot13fAction === 'function') {
             await applyCopilot13fAction(act);
-            badges.push(`🏛 Ran 13F Clone (${act.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'}, ${act.topN === 0 ? 'All' : `Top ${act.topN || 15}`})`);
+            badges.push(`🏛 Ran 13F Clone (${act.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'}, ${act.topN === 0 ? 'All' : `Top ${act.topN || 15}`}${act.entryFilter === 'conviction2x' ? ', ≥2× Add Only' : ''})`);
           }
         }
       }
@@ -9042,6 +9049,7 @@
                 managerName: wbState.guru13fResult.manager?.name,
                 weighting: wbState.guru13fResult.config?.weighting,
                 topN: wbState.guru13fResult.config?.topN,
+                entryFilter: wbState.guru13fResult.config?.entryFilter,
                 overlay: wbState.guru13fResult.config?.overlay,
                 taxRegime: wbState.guru13fResult.config?.taxRegime,
                 summary: wbState.guru13fResult.summary,
@@ -9262,6 +9270,7 @@
       const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
       const weighting = document.getElementById('guru13fWeightSelect')?.value || '13f';
       const topN = Number(document.getElementById('guru13fTopNSelect')?.value ?? 15);
+      const entryFilter = document.getElementById('guru13fEntryFilterSelect')?.value || 'all';
       const overlay = document.getElementById('guru13fOverlaySelect')?.value || 'pure';
       const taxRegime = document.getElementById('guru13fTaxSelect')?.value || 'pretax';
 
@@ -9272,7 +9281,7 @@
         const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/backtest`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ managerId, weighting, topN, overlay, taxRegime }),
+          body: JSON.stringify({ managerId, weighting, topN, entryFilter, overlay, taxRegime }),
         });
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
@@ -9309,6 +9318,10 @@
           }
           ts.value = v;
         }
+      }
+      if (act.entryFilter) {
+        const es = document.getElementById('guru13fEntryFilterSelect');
+        if (es) es.value = act.entryFilter;
       }
       if (act.overlay) {
         const os = document.getElementById('guru13fOverlaySelect');
@@ -9554,37 +9567,108 @@
         const labels = series.map((pt) => pt.date);
         const closeData = series.map((pt) => pt.close);
         const ma50Data = series.map((pt) => pt.ma50);
-        const buyAddPins = series.map((pt) => {
-          const hit = (eventsByDate.get(pt.date) || []).find((e) => e.action === 'NEW' || e.action === 'ADD');
-          return hit ? (hit.price ?? pt.close) : null;
+        const relSizeData = series.map((pt) => pt.relSizePct ?? 0);
+
+        // Scale pin radius smoothly (5px..16px) by relative position size (shares / peakShares)
+        const sizeRadius = (ev) => {
+          if (!ev) return 0;
+          const pct = Number.isFinite(ev.relSizePct) ? ev.relSizePct : 50;
+          return Math.round(5.5 + (Math.sqrt(Math.max(0, Math.min(100, pct)) / 100) * 10.5));
+        };
+
+        const buyAddPins = [], buyAddRadii = [];
+        const trimPins = [], trimRadii = [];
+        const exitPins = [];
+        const holdPins = [], holdRadii = [];
+        const pinCallouts = []; // { idx, price, text, color, isAbove }
+
+        series.forEach((pt, idx) => {
+          const list = eventsByDate.get(pt.date) || [];
+          const ba = list.find((e) => e.action === 'NEW' || e.action === 'ADD');
+          const tr = list.find((e) => e.action === 'TRIM');
+          const ex = list.find((e) => e.action === 'EXIT');
+          const ho = list.find((e) => e.action === 'HOLD');
+
+          buyAddPins.push(ba ? (ba.price ?? pt.close) : null);
+          buyAddRadii.push(ba ? sizeRadius(ba) : 0);
+          trimPins.push(tr ? (tr.price ?? pt.close) : null);
+          trimRadii.push(tr ? sizeRadius(tr) : 0);
+          exitPins.push(ex ? (ex.price ?? pt.close) : null);
+          holdPins.push(ho ? (ho.price ?? pt.close) : null);
+          holdRadii.push(ho ? Math.max(4.5, sizeRadius(ho) - 1) : 0);
+
+          const primary = ba || tr || ex || ho;
+          if (primary) {
+            const wtStr = primary.action === 'EXIT' ? '✕ 0%' : `${primary.weightPct}%`;
+            const color = primary.action === 'TRIM' ? '#b45309' : primary.action === 'EXIT' ? '#b91c1c' : primary.action === 'HOLD' ? '#334155' : '#15803d';
+            pinCallouts.push({ idx, price: primary.price ?? pt.close, text: wtStr, color, r: primary.action === 'EXIT' ? 10 : sizeRadius(primary) });
+          }
         });
-        const trimPins = series.map((pt) => {
-          const hit = (eventsByDate.get(pt.date) || []).find((e) => e.action === 'TRIM');
-          return hit ? (hit.price ?? pt.close) : null;
-        });
-        const exitPins = series.map((pt) => {
-          const hit = (eventsByDate.get(pt.date) || []).find((e) => e.action === 'EXIT');
-          return hit ? (hit.price ?? pt.close) : null;
-        });
-        const holdPins = series.map((pt) => {
-          const hit = (eventsByDate.get(pt.date) || []).find((e) => e.action === 'HOLD');
-          return hit ? (hit.price ?? pt.close) : null;
-        });
+
+        const guruWeightLabelsPlugin = {
+          id: 'guruWeightLabels',
+          afterDatasetsDraw(chart) {
+            const { ctx, scales } = chart;
+            const xScale = scales.x;
+            const yScale = scales.y;
+            if (!xScale || !yScale) return;
+            ctx.save();
+            ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            pinCallouts.forEach((p, ci) => {
+              const x = xScale.getPixelForValue(p.idx);
+              const y = yScale.getPixelForValue(p.price);
+              if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+              // Place label above pin (or below if very close to top chart edge)
+              const topSpace = y - chart.chartArea.top;
+              const placeBelow = topSpace < 24 || (ci > 0 && Math.abs(x - xScale.getPixelForValue(pinCallouts[ci - 1].idx)) < 42 && ci % 2 === 1);
+              const ly = placeBelow ? (y + p.r + 13) : (y - p.r - 4);
+              const tw = ctx.measureText(p.text).width;
+              const padX = 4;
+              const boxY = ly - 11;
+              ctx.fillStyle = 'rgba(255,255,255,0.92)';
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(x - tw / 2 - padX, boxY, tw + padX * 2, 13, 4);
+              else ctx.rect(x - tw / 2 - padX, boxY, tw + padX * 2, 13);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = p.color;
+              ctx.fillText(p.text, x, ly);
+            });
+            ctx.restore();
+          },
+        };
 
         const cv = document.getElementById('pitStockReplayChart');
         if (cv && typeof Chart !== 'undefined') {
           if (wbState.stockReplayChart) { try { wbState.stockReplayChart.destroy(); } catch {} }
           wbState.stockReplayChart = new Chart(cv.getContext('2d'), {
             type: 'line',
+            plugins: [guruWeightLabelsPlugin],
             data: {
               labels,
               datasets: [
-                { label: `${sym} Close ($)`, data: closeData, borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.05)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.1 },
-                { label: '50DMA ($)', data: ma50Data, borderColor: '#3b82f6', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.1 },
-                { label: '▲ New Buy / Add', data: buyAddPins, borderColor: '#15803d', backgroundColor: '#16a34a', showLine: false, pointStyle: 'triangle', pointRadius: 9, pointHoverRadius: 11 },
-                { label: '▼ Trim', data: trimPins, borderColor: '#b45309', backgroundColor: '#f59e0b', showLine: false, pointStyle: 'triangle', rotation: 180, pointRadius: 9, pointHoverRadius: 11 },
-                { label: '✕ Sold / Exit', data: exitPins, borderColor: '#b91c1c', backgroundColor: '#dc2626', showLine: false, pointStyle: 'crossRot', borderWidth: 2.8, pointRadius: 10, pointHoverRadius: 12 },
-                { label: '● 13F Hold', data: holdPins, borderColor: '#475569', backgroundColor: '#94a3b8', showLine: false, pointStyle: 'circle', pointRadius: 5, pointHoverRadius: 7 },
+                {
+                  label: 'Relative Position Size (% of peak shares)',
+                  data: relSizeData,
+                  yAxisID: 'ySize',
+                  borderColor: 'rgba(15, 118, 110, 0.45)',
+                  backgroundColor: 'rgba(15, 118, 110, 0.12)',
+                  borderWidth: 1.2,
+                  stepped: true,
+                  pointRadius: 0,
+                  fill: true,
+                  order: 5,
+                },
+                { label: `${sym} Close ($)`, data: closeData, yAxisID: 'y', borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.03)', borderWidth: 2, pointRadius: 0, fill: false, tension: 0.1, order: 4 },
+                { label: '50DMA ($)', data: ma50Data, yAxisID: 'y', borderColor: '#3b82f6', borderDash: [5, 4], borderWidth: 1.4, pointRadius: 0, fill: false, tension: 0.1, order: 3 },
+                { label: '▲ New Buy / Add (size = shares)', data: buyAddPins, yAxisID: 'y', borderColor: '#15803d', backgroundColor: '#16a34a', showLine: false, pointStyle: 'triangle', pointRadius: buyAddRadii, pointHoverRadius: buyAddRadii.map((r) => r + 2), order: 1 },
+                { label: '▼ Trim (size = shares)', data: trimPins, yAxisID: 'y', borderColor: '#b45309', backgroundColor: '#f59e0b', showLine: false, pointStyle: 'triangle', rotation: 180, pointRadius: trimRadii, pointHoverRadius: trimRadii.map((r) => r + 2), order: 1 },
+                { label: '✕ Sold / Exit', data: exitPins, yAxisID: 'y', borderColor: '#b91c1c', backgroundColor: '#dc2626', showLine: false, pointStyle: 'crossRot', borderWidth: 2.8, pointRadius: 10, pointHoverRadius: 12, order: 1 },
+                { label: '● 13F Hold (size = shares)', data: holdPins, yAxisID: 'y', borderColor: '#475569', backgroundColor: '#94a3b8', showLine: false, pointStyle: 'circle', pointRadius: holdRadii, pointHoverRadius: holdRadii.map((r) => r + 2), order: 2 },
               ],
             },
             options: {
@@ -9592,12 +9676,13 @@
               maintainAspectRatio: false,
               interaction: { mode: 'index', intersect: false },
               plugins: {
-                legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11.5 } } },
+                legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11 } } },
                 tooltip: {
                   callbacks: {
                     label: (ctx) => {
                       if (ctx.raw == null) return null;
-                      return `${ctx.dataset.label}: $${Number(ctx.raw).toFixed(2)}`;
+                      if (ctx.dataset.yAxisID === 'ySize') return `Relative Position Size: ${Number(ctx.raw).toFixed(0)}% of 8Q peak shares`;
+                      return `${ctx.dataset.label.replace(/ \(size = shares\)/, '')}: $${Number(ctx.raw).toFixed(2)}`;
                     },
                     afterBody: (items) => {
                       const d = items?.[0]?.label;
@@ -9606,8 +9691,8 @@
                       const lines = [''];
                       for (const ev of list) {
                         const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT' ? '✕' : ev.action === 'HOLD' ? '●' : '▲';
-                        lines.push(`${icon} ${ev.label} @ $${ev.price != null ? Number(ev.price).toFixed(2) : '—'}`);
-                        lines.push(...wrapTooltipLine(ev.reason, 56));
+                        lines.push(`${icon} ${ev.label} @ $${ev.price != null ? Number(ev.price).toFixed(2) : '—'} · Portfolio Wt: ${ev.weightPct}% · Rel Size: ${ev.relSizePct ?? 0}% of peak`);
+                        lines.push(...wrapTooltipLine(ev.reason, 58));
                       }
                       return lines;
                     },
@@ -9616,7 +9701,8 @@
               },
               scales: {
                 x: { ticks: { maxTicksLimit: 8, font: { size: 11 } }, grid: { display: false } },
-                y: { ticks: { callback: (v) => `$${v}`, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+                y: { position: 'left', ticks: { callback: (v) => `$${v}`, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+                ySize: { position: 'right', min: 0, max: 320, display: false, grid: { display: false } },
               },
             },
           });
@@ -9629,10 +9715,12 @@
             bodyEl.innerHTML = events.map((ev) => {
               const cls = ev.action === 'TRIM' ? 'wb-badge-trim' : ev.action === 'EXIT' ? 'wb-badge-exit' : ev.action === 'HOLD' ? 'wb-badge-hold' : 'wb-badge-buy';
               const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT' ? '✕' : ev.action === 'HOLD' ? '●' : '▲';
+              const rel = Math.max(0, Math.min(100, Math.round(ev.relSizePct || 0)));
+              const barHtml = `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;"><div style="width:72px;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;"><div style="width:${rel}%;height:100%;background:${ev.action === 'TRIM' ? '#d97706' : '#0f766e'};"></div></div><span style="font-size:11px;color:var(--ink-secondary);font-variant-numeric:tabular-nums;">Wt <strong>${ev.weightPct}%</strong> · ${rel}% of peak sh</span></div>`;
               return `
                 <tr>
                   <td style="font-size:12px;color:var(--ink-secondary);white-space:nowrap;"><strong>${escapeHtml(ev.date)}</strong><div style="font-size:10.5px;">Q ${escapeHtml(ev.reportDate)}</div></td>
-                  <td style="text-align:left;"><span class="wb-badge ${cls}">${icon} ${escapeHtml(ev.label)}</span></td>
+                  <td style="text-align:left;"><span class="wb-badge ${cls}">${icon} ${escapeHtml(ev.label)}</span>${barHtml}</td>
                   <td class="tabular">$${ev.price != null ? Number(ev.price).toFixed(2) : '—'}</td>
                   <td style="text-align:left;white-space:normal;font-size:12px;color:var(--ink);">${escapeHtml(ev.reason)}</td>
                 </tr>
@@ -10920,7 +11008,7 @@
       });
       document.getElementById('wbMode13fBtn')?.addEventListener('click', () => setBuilderMode('guru13f'));
       document.getElementById('guru13fRunBtn')?.addEventListener('click', runGuru13fBacktestUI);
-      ['guru13fManagerSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fOverlaySelect', 'guru13fTaxSelect'].forEach((id) => {
+      ['guru13fManagerSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fEntryFilterSelect', 'guru13fOverlaySelect', 'guru13fTaxSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', runGuru13fBacktestUI);
       });
       document.getElementById('guru13fAskCopilotBtn')?.addEventListener('click', () => {
