@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.14)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.15)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.14</span>
+        <span class="version-badge" id="versionBadge">v13.15</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2568,7 +2568,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.14</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.15</strong></div>
     </footer>
   </div>
 
@@ -2633,7 +2633,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.14";
+    const APP_VERSION = "v13.15";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9438,8 +9438,8 @@
         qCard.style.display = '';
         qBody.innerHTML = (data.quarterBreakdown || []).map((q) => {
           const drivers = [
-            ...(q.topContributors || []).slice(0, 2).map((x) => `<span class="pos">${escapeHtml(x.ticker)} +${x.pnlPct}%</span>`),
-            ...(q.topDetractors || []).slice(0, 1).map((x) => `<span class="neg">${escapeHtml(x.ticker)} ${x.pnlPct}%</span>`),
+            ...(q.topContributors || []).slice(0, 2).map((x) => `<button type="button" class="pos" data-open-13f-stock="${escapeHtml(x.ticker)}" style="background:none;border:none;padding:0;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline dotted;">${escapeHtml(x.ticker)} +${x.pnlPct}%</button>`),
+            ...(q.topDetractors || []).slice(0, 1).map((x) => `<button type="button" class="neg" data-open-13f-stock="${escapeHtml(x.ticker)}" style="background:none;border:none;padding:0;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline dotted;">${escapeHtml(x.ticker)} ${x.pnlPct}%</button>`),
           ].join(' · ');
           return `
             <tr>
@@ -9455,6 +9455,12 @@
             </tr>
           `;
         }).join('');
+        qBody.querySelectorAll('[data-open-13f-stock]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openGuru13fStockModal(el.dataset.open13fStock);
+          });
+        });
       }
 
       // Latest 13F Holdings Table
@@ -9466,13 +9472,16 @@
         const hSub = document.getElementById('guru13fHoldingsSub');
         const hBadge = document.getElementById('guru13fHoldingsBadge');
         if (hTitle) hTitle.textContent = `Latest 13F-HR Common Stock Holdings (${snap.reportDate} · Filed ${snap.filingDate})`;
-        if (hSub) hSub.textContent = `Common stocks & ADRs only (${snap.skippedOptions || 0} option lines excluded). Total common equity: $${(snap.totalValueK / 1e6).toFixed(2)}B as of ${snap.reportDate}. Click any row for 5-Agent Deep-Dive.`;
+        if (hSub) hSub.textContent = `Common stocks & ADRs only (${snap.skippedOptions || 0} option lines excluded). Total common equity: $${(snap.totalValueK / 1e6).toFixed(2)}B as of ${snap.reportDate}. Click any stock to view its annotated 8Q 13F Buy / Add / Trim / Exit chart.`;
         if (hBadge) hBadge.textContent = `${snap.holdingsCount} stocks · prices as of ${snap.lastPriceDate || '—'}`;
 
         const exitsEl = document.getElementById('guru13fExitsStrip');
         if (exitsEl && Array.isArray(snap.exits) && snap.exits.length) {
           exitsEl.style.display = '';
-          exitsEl.innerHTML = `<strong>Complete Exits in ${escapeHtml(snap.reportDate)}:</strong> ` + snap.exits.slice(0, 12).map((e) => `<span class="wb-badge wb-badge-exit" style="margin-right:4px;margin-top:3px;">${escapeHtml(e.ticker)} (was ${e.prevWeightPct}%)</span>`).join('');
+          exitsEl.innerHTML = `<strong>Complete Exits in ${escapeHtml(snap.reportDate)} (click to view chart):</strong> ` + snap.exits.slice(0, 12).map((e) => `<button type="button" class="wb-badge wb-badge-exit" data-open-13f-stock="${escapeHtml(e.ticker)}" style="margin-right:4px;margin-top:3px;cursor:pointer;">${escapeHtml(e.ticker)} (was ${e.prevWeightPct}%)</button>`).join('');
+          exitsEl.querySelectorAll('[data-open-13f-stock]').forEach((el) => {
+            el.addEventListener('click', () => openGuru13fStockModal(el.dataset.open13fStock));
+          });
         } else if (exitsEl) {
           exitsEl.style.display = 'none';
         }
@@ -9485,7 +9494,7 @@
         };
 
         hBody.innerHTML = (snap.holdings || []).map((h) => `
-          <tr class="clickable-row" data-open-stock="${escapeHtml(h.ticker)}">
+          <tr class="clickable-row" data-open-13f-stock="${escapeHtml(h.ticker)}">
             <td><strong>#${h.rank} ${escapeHtml(h.ticker)}</strong></td>
             <td style="font-size:12px;color:var(--ink-secondary);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name || '')}</td>
             <td class="tabular"><strong>${h.weightPct}%</strong></td>
@@ -9497,9 +9506,142 @@
           </tr>
         `).join('');
 
-        hBody.querySelectorAll('tr[data-open-stock]').forEach((tr) => {
-          tr.addEventListener('click', () => openDeepDiveFromWorkbench(tr.dataset.openStock));
+        hBody.querySelectorAll('tr[data-open-13f-stock]').forEach((tr) => {
+          tr.addEventListener('click', () => openGuru13fStockModal(tr.dataset.open13fStock));
         });
+      }
+    }
+
+    async function openGuru13fStockModal(ticker) {
+      const sym = String(ticker || '').trim().toUpperCase();
+      const modal = document.getElementById('pitStockModal');
+      const titleEl = document.getElementById('pitModalTitle');
+      const subEl = document.getElementById('pitModalSub');
+      const bodyEl = document.getElementById('pitModalTradesBody');
+      if (!sym || !modal) return;
+
+      wbState.modalTicker = sym;
+      const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
+      const mgrName = wbState.guru13fResult?.manager?.name || 'Stanley Druckenmiller (Duquesne)';
+
+      modal.classList.add('open');
+      if (titleEl) titleEl.textContent = `${sym} — 13F Activity Chart (${mgrName})`;
+      if (subEl) subEl.textContent = 'Loading 8-quarter price history and SEC 13F Buy / Add / Trim / Exit dates...';
+      if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-secondary);padding:16px;">⟳ Loading 13F annotated chart &amp; filing ledger...</td></tr>`;
+
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/stock-replay`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ managerId, ticker: sym }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+
+        const events = data.events || [];
+        const series = data.series || [];
+        const s = data.summary || {};
+        const retStr = data.sinceFirstEntryPct != null ? `Since 1st 13F Entry: ${fmtPctSigned(data.sinceFirstEntryPct)}` : `Window: ${fmtPctSigned(data.bhRetPct)}`;
+        if (titleEl) titleEl.textContent = `${sym}${data.name && data.name !== sym ? ` (${data.name})` : ''} — ${mgrName} 13F Activity`;
+        if (subEl) subEl.textContent = `${retStr} · Peak Weight ${data.peakWeightPct || 0}% · ${s.buyAddCount || 0} Buy/Add · ${s.trimCount || 0} Trim · ${s.exitCount || 0} Exit · Pins plotted on SEC filingDate + 1 trading day.`;
+
+        const eventsByDate = new Map();
+        for (const ev of events) {
+          if (!eventsByDate.has(ev.date)) eventsByDate.set(ev.date, []);
+          eventsByDate.get(ev.date).push(ev);
+        }
+
+        const labels = series.map((pt) => pt.date);
+        const closeData = series.map((pt) => pt.close);
+        const ma50Data = series.map((pt) => pt.ma50);
+        const buyAddPins = series.map((pt) => {
+          const hit = (eventsByDate.get(pt.date) || []).find((e) => e.action === 'NEW' || e.action === 'ADD');
+          return hit ? (hit.price ?? pt.close) : null;
+        });
+        const trimPins = series.map((pt) => {
+          const hit = (eventsByDate.get(pt.date) || []).find((e) => e.action === 'TRIM');
+          return hit ? (hit.price ?? pt.close) : null;
+        });
+        const exitPins = series.map((pt) => {
+          const hit = (eventsByDate.get(pt.date) || []).find((e) => e.action === 'EXIT');
+          return hit ? (hit.price ?? pt.close) : null;
+        });
+        const holdPins = series.map((pt) => {
+          const hit = (eventsByDate.get(pt.date) || []).find((e) => e.action === 'HOLD');
+          return hit ? (hit.price ?? pt.close) : null;
+        });
+
+        const cv = document.getElementById('pitStockReplayChart');
+        if (cv && typeof Chart !== 'undefined') {
+          if (wbState.stockReplayChart) { try { wbState.stockReplayChart.destroy(); } catch {} }
+          wbState.stockReplayChart = new Chart(cv.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                { label: `${sym} Close ($)`, data: closeData, borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.05)', borderWidth: 2, pointRadius: 0, fill: true, tension: 0.1 },
+                { label: '50DMA ($)', data: ma50Data, borderColor: '#3b82f6', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.1 },
+                { label: '▲ New Buy / Add', data: buyAddPins, borderColor: '#15803d', backgroundColor: '#16a34a', showLine: false, pointStyle: 'triangle', pointRadius: 9, pointHoverRadius: 11 },
+                { label: '▼ Trim', data: trimPins, borderColor: '#b45309', backgroundColor: '#f59e0b', showLine: false, pointStyle: 'triangle', rotation: 180, pointRadius: 9, pointHoverRadius: 11 },
+                { label: '✕ Sold / Exit', data: exitPins, borderColor: '#b91c1c', backgroundColor: '#dc2626', showLine: false, pointStyle: 'crossRot', borderWidth: 2.8, pointRadius: 10, pointHoverRadius: 12 },
+                { label: '● 13F Hold', data: holdPins, borderColor: '#475569', backgroundColor: '#94a3b8', showLine: false, pointStyle: 'circle', pointRadius: 5, pointHoverRadius: 7 },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 10, font: { size: 11.5 } } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      if (ctx.raw == null) return null;
+                      return `${ctx.dataset.label}: $${Number(ctx.raw).toFixed(2)}`;
+                    },
+                    afterBody: (items) => {
+                      const d = items?.[0]?.label;
+                      const list = d ? eventsByDate.get(d) : null;
+                      if (!list || !list.length) return [];
+                      const lines = [''];
+                      for (const ev of list) {
+                        const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT' ? '✕' : ev.action === 'HOLD' ? '●' : '▲';
+                        lines.push(`${icon} ${ev.label} @ $${ev.price != null ? Number(ev.price).toFixed(2) : '—'}`);
+                        lines.push(...wrapTooltipLine(ev.reason, 56));
+                      }
+                      return lines;
+                    },
+                  },
+                },
+              },
+              scales: {
+                x: { ticks: { maxTicksLimit: 8, font: { size: 11 } }, grid: { display: false } },
+                y: { ticks: { callback: (v) => `$${v}`, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+              },
+            },
+          });
+        }
+
+        if (bodyEl) {
+          if (!events.length) {
+            bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-secondary);padding:14px;">No 13F filing events found for ${escapeHtml(sym)} in the last 8 quarters.</td></tr>`;
+          } else {
+            bodyEl.innerHTML = events.map((ev) => {
+              const cls = ev.action === 'TRIM' ? 'wb-badge-trim' : ev.action === 'EXIT' ? 'wb-badge-exit' : ev.action === 'HOLD' ? 'wb-badge-hold' : 'wb-badge-buy';
+              const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT' ? '✕' : ev.action === 'HOLD' ? '●' : '▲';
+              return `
+                <tr>
+                  <td style="font-size:12px;color:var(--ink-secondary);white-space:nowrap;"><strong>${escapeHtml(ev.date)}</strong><div style="font-size:10.5px;">Q ${escapeHtml(ev.reportDate)}</div></td>
+                  <td style="text-align:left;"><span class="wb-badge ${cls}">${icon} ${escapeHtml(ev.label)}</span></td>
+                  <td class="tabular">$${ev.price != null ? Number(ev.price).toFixed(2) : '—'}</td>
+                  <td style="text-align:left;white-space:normal;font-size:12px;color:var(--ink);">${escapeHtml(ev.reason)}</td>
+                </tr>
+              `;
+            }).join('');
+          }
+        }
+      } catch (err) {
+        if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#b91c1c;padding:14px;">13F chart replay failed: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
