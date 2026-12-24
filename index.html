@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.12)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.13)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.12</span>
+        <span class="version-badge" id="versionBadge">v13.13</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2439,7 +2439,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.12</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.13</strong></div>
     </footer>
   </div>
 
@@ -2504,7 +2504,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.12";
+    const APP_VERSION = "v13.13";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9581,17 +9581,19 @@
       if (wbState.builderMode === 'multi') renderMultiSleeveRows();
     }
 
-    async function previewBuilderScreen() {
+    async function previewBuilderScreen({ forceReload = false } = {}) {
       const bodyEl = document.getElementById('wbScreenPreviewBody');
       const badgeEl = document.getElementById('wbScreenCountBadge');
       const statusEl = document.getElementById('wbBuilderStatus');
+      const btnEl = document.getElementById('wbPreviewScreenBtn');
       if (!bodyEl) return;
       const portfolio = readPortfolioConfigFromForm();
       if (badgeEl) badgeEl.textContent = '⟳ Screening...';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⟳ Refreshing...'; }
       try {
         const payload = portfolio.sleeves.length > 1
-          ? { portfolio }
-          : { strategy: portfolio.sleeves[0].strategy };
+          ? { portfolio, forceReload }
+          : { strategy: portfolio.sleeves[0].strategy, forceReload };
         const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/screen`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -9611,7 +9613,8 @@
         if (!wbState.adv.readdRequireMa20) advTags.push(`No 20D Reclaim`);
         if (wbState.adv.freshScanBuyCount !== 3) advTags.push(`Fresh-Scan Top ${wbState.adv.freshScanBuyCount}`);
         if (wbState.adv.cashYieldAnnual !== 0.05) advTags.push(`Cash Yield ${Math.round(wbState.adv.cashYieldAnnual * 100)}%`);
-        if (statusEl) statusEl.textContent = `✓ Live PIT screen auto-updated as of ${data.asOfDate}${advTags.length ? ` · Copilot Rules: ${advTags.join(' · ')}` : ' (zero LLM tokens).'}`;
+        const nowTime = new Date().toTimeString().slice(0, 8);
+        if (statusEl) statusEl.textContent = `✓ Live PIT screen as of ${data.asOfDate} · Updated ${nowTime}${advTags.length ? ` · Copilot Rules: ${advTags.join(' · ')}` : ' (zero LLM tokens).'}`;
         if (!picks.length) {
           bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">No stocks matched these criteria on ${escapeHtml(data.asOfDate)}. Try relaxing Min EPS YoY, Max PEG, or Min 52W Drop.</td></tr>`;
           return;
@@ -9636,6 +9639,8 @@
       } catch (err) {
         if (badgeEl) badgeEl.textContent = '✕ Screen error';
         bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#b91c1c;padding:16px;">${escapeHtml(err.message)}</td></tr>`;
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '⚡ Refresh Preview'; }
       }
     }
 
@@ -10274,7 +10279,7 @@
       }
     }
 
-    async function runLiveBoardUI() {
+    async function runLiveBoardUI({ forceReload = false } = {}) {
       const grid = document.getElementById('liveBoardGrid');
       const titleEl = document.getElementById('liveBoardTitle');
       const subEl = document.getElementById('liveBoardSub');
@@ -10286,7 +10291,7 @@
         const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/live-board`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ portfolio }),
+          body: JSON.stringify({ portfolio, forceReload }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -10344,7 +10349,12 @@
         'wbMinDrop52', 'wbMaxPe', 'wbMaxExt50', 'wbAbove200', 'wbCapexPass',
         'wbStabilizingOnly', 'wbTopN', 'wbCustomTickers',
       ]) {
-        document.getElementById(id)?.addEventListener('change', onBuilderInput);
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.addEventListener('change', onBuilderInput);
+        if (el.tagName === 'INPUT' && (el.type === 'number' || el.type === 'text')) {
+          el.addEventListener('input', onBuilderInput);
+        }
       }
       document.getElementById('wbSellMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
       document.getElementById('wbCashMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
@@ -10385,7 +10395,7 @@
       });
 
       syncBuilderControlsVisibility();
-      document.getElementById('wbPreviewScreenBtn')?.addEventListener('click', previewBuilderScreen);
+      document.getElementById('wbPreviewScreenBtn')?.addEventListener('click', () => previewBuilderScreen({ forceReload: true }));
       const goToPit = () => {
         const sel = document.getElementById('pitPortfolioSelect');
         if (sel) sel.value = wbState.activeSavedId || 'draft';
@@ -10541,7 +10551,7 @@
         grp.style.display = open ? 'inline-flex' : 'none';
       });
 
-      document.getElementById('liveBoardRefreshBtn')?.addEventListener('click', runLiveBoardUI);
+      document.getElementById('liveBoardRefreshBtn')?.addEventListener('click', () => runLiveBoardUI({ forceReload: true }));
       document.getElementById('liveBoardPortfolioSelect')?.addEventListener('change', runLiveBoardUI);
       document.querySelectorAll('[data-live-sub]').forEach((btn) => {
         btn.addEventListener('click', () => {
