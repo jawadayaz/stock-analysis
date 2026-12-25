@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.17)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.18)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.17</span>
+        <span class="version-badge" id="versionBadge">v13.18</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1957,6 +1957,8 @@
                 <select id="guru13fEntryFilterSelect">
                   <option value="all" selected>All 13F Positions</option>
                   <option value="conviction2x">2nd Buy Only (≥2× Position Add)</option>
+                  <option value="addHigher">2nd Buy Higher (Avg Up vs. Prev Buy)</option>
+                  <option value="addLower">2nd Buy Lower (Avg Down vs. Prev Buy)</option>
                 </select>
               </div>
               <div class="wb-field">
@@ -2585,7 +2587,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.17</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.18</strong></div>
     </footer>
   </div>
 
@@ -2650,7 +2652,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.17";
+    const APP_VERSION = "v13.18";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8965,7 +8967,10 @@
           setActiveView('builder');
           if (typeof applyCopilot13fAction === 'function') {
             await applyCopilot13fAction(act);
-            badges.push(`🏛 Ran 13F Clone (${act.horizonYears || 5}Y, ${act.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'}, ${act.topN === 0 ? 'All' : `Top ${act.topN || 15}`}${act.entryFilter === 'conviction2x' ? ', ≥2× Add Only' : ''})`);
+            const efTag = act.entryFilter === 'conviction2x'
+              ? ', ≥2× Add Only'
+              : (act.entryFilter === 'addHigher' ? ', 2nd Buy Higher' : (act.entryFilter === 'addLower' ? ', 2nd Buy Lower' : ''));
+            badges.push(`🏛 Ran 13F Clone (${act.horizonYears || 5}Y, ${act.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'}, ${act.topN === 0 ? 'All' : `Top ${act.topN || 15}`}${efTag})`);
           }
         }
       }
