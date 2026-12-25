@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.26)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.27)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.26</span>
+        <span class="version-badge" id="versionBadge">v13.27</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1696,6 +1696,7 @@
           <div id="wbMultiPresetBar" style="display:none;">
             <div class="wb-pills" id="wbPortfolioPresetPills">
               <button type="button" class="wb-pill active" data-wb-pf-preset="pf-50-50-sleeves">⚖ 50/50 GARP + Dislocated Sleeves</button>
+              <button type="button" class="wb-pill" data-wb-pf-preset="pf-13f-60-40-blend">🏛 60/40 Druckenmiller Higher + Lower ≥2×</button>
             </div>
             <div class="wb-pills" id="wbCustomSavedPortfoliosPills" style="margin-top:8px;"></div>
           </div>
@@ -1930,7 +1931,10 @@
                 <div class="wb-card-title" id="guru13fTitle">🏛 Stanley Druckenmiller — Duquesne Family Office LLC (SEC Form 13F-HR)</div>
                 <div class="wb-card-sub" id="guru13fSub">Strictly causal 1Y–5Y (4Q–20Q) PIT clone: Common stocks &amp; ADRs only (options excluded). Trades execute strictly on SEC filingDate + 1 trading day (zero lookahead).</div>
               </div>
-              <button type="button" class="wb-btn-primary" id="guru13fRunBtn">▶ Run Causal 13F Backtest</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="wb-btn-secondary" id="guru13fSaveSleeveBtn" title="Save current 13F settings as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
+                <button type="button" class="wb-btn-primary" id="guru13fRunBtn">▶ Run Causal 13F Backtest</button>
+              </div>
             </div>
             <div class="wb-fields" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:8px;">
               <div class="wb-field">
@@ -2175,6 +2179,7 @@
                 </optgroup>
                 <optgroup label="Multi-Sleeve Portfolios" id="pitPfGroup">
                   <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
+                  <option value="pf-13f-60-40-blend">🏛 60/40 Druckenmiller Higher + Lower ≥2×</option>
                 </optgroup>
               </select>
             </div>
@@ -2420,6 +2425,7 @@
                 </optgroup>
                 <optgroup label="Multi-Sleeve Portfolios" id="livePfGroup">
                   <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
+                  <option value="pf-13f-60-40-blend">🏛 60/40 Druckenmiller Higher + Lower ≥2×</option>
                 </optgroup>
               </select>
               <button type="button" class="wb-btn-primary" id="liveBoardRefreshBtn">↻ Refresh Actions</button>
@@ -2645,7 +2651,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.26</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.27</strong></div>
     </footer>
   </div>
 
@@ -2710,7 +2716,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.26";
+    const APP_VERSION = "v13.27";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9299,6 +9305,10 @@
           { id: 'dislocated-15', name: 'Dislocated Compounders' },
           { id: 'combo-max-15', name: 'GARP + Dislocated (Max Score)' },
           { id: 'garp-bh-15', name: 'GARP Pure Buy & Hold' },
+          { id: '13f-duquesne-higher', name: '🏛 Druckenmiller 13F · 2nd Buy Higher (Top 10)' },
+          { id: '13f-duquesne-higher-trim', name: '🏛 Druckenmiller 13F · 2nd Buy Higher + Parabolic 35% Trim' },
+          { id: '13f-duquesne-lower2x', name: '🏛 Druckenmiller 13F · 2nd Buy Lower ≥2× (Top 10)' },
+          { id: '13f-duquesne-all', name: '🏛 Druckenmiller 13F · All Positions (Top 15)' },
         ];
       const savedSingles = wbState.customSaved
         .filter((x) => !Array.isArray(x.sleeves) || x.sleeves.length <= 1)
@@ -11314,6 +11324,37 @@
       });
       document.getElementById('wbMode13fBtn')?.addEventListener('click', () => setBuilderMode('guru13f'));
       document.getElementById('guru13fRunBtn')?.addEventListener('click', runGuru13fBacktestUI);
+      document.getElementById('guru13fSaveSleeveBtn')?.addEventListener('click', () => {
+        const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
+        const mgrLabel = document.getElementById('guru13fManagerSelect')?.selectedOptions?.[0]?.textContent?.split('(')[0]?.trim() || 'Druckenmiller';
+        const weighting = document.getElementById('guru13fWeightSelect')?.value || '13f';
+        const topN = Number(document.getElementById('guru13fTopNSelect')?.value ?? 15);
+        const entryFilter = document.getElementById('guru13fEntryFilterSelect')?.value || 'all';
+        const overlay = document.getElementById('guru13fOverlaySelect')?.value || 'pure';
+        const trimPct = Number(document.getElementById('guru13fTrimPctSelect')?.value ?? 35);
+        const ruleLbl = guru13fRuleName(entryFilter);
+        const scopeLbl = topN > 0 ? `Top ${topN}` : 'All';
+        const ovLbl = overlay === 'parabolic_earlier' ? ` + ${trimPct}% Trim` : (overlay === '3layer' ? ` + 3L ${trimPct}%` : '');
+        const wtLbl = weighting === 'equal' ? ' EW' : '';
+        const sleeveName = `🏛 ${mgrLabel} 13F · ${ruleLbl} (${scopeLbl}${wtLbl}${ovLbl})`;
+        const stratObj = {
+          id: `13f-custom-${Date.now().toString(36)}`,
+          name: sleeveName,
+          kind: 'guru13f',
+          guru13f: { managerId, weighting, topN, entryFilter, overlay, trimPct },
+        };
+        const existingIdx = wbState.customSaved.findIndex((x) => x.name === sleeveName);
+        if (existingIdx >= 0) {
+          stratObj.id = wbState.customSaved[existingIdx].id;
+          wbState.customSaved[existingIdx] = { id: stratObj.id, name: sleeveName, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: stratObj }] };
+        } else {
+          wbState.customSaved.unshift({ id: stratObj.id, name: sleeveName, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: stratObj }] });
+        }
+        persistCustomSavedStrategies();
+        renderCustomSavedPillsAndSelects();
+        const statusEl = document.getElementById('guru13fStatus');
+        if (statusEl) statusEl.textContent = `✓ Saved "${sleeveName}" — now selectable as a sleeve in Multi-Sleeve Portfolio & Tab 2 PIT Backtest Lab!`;
+      });
       ['guru13fManagerSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fEntryFilterSelect', 'guru13fOverlaySelect', 'guru13fTrimPctSelect', 'guru13fTaxSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', runGuru13fBacktestUI);
       });
