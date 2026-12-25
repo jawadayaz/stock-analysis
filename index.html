@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.18)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.19)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.18</span>
+        <span class="version-badge" id="versionBadge">v13.19</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1998,8 +1998,37 @@
             <div id="guru13fNarrative" style="margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border);font-size:12.5px;line-height:1.55;"></div>
           </div>
 
+          <!-- Latest 13F Holdings & QoQ Moves -->
+          <div class="wb-card" id="guru13fHoldingsCard" style="margin-bottom:16px;display:none;">
+            <div class="wb-card-head">
+              <div>
+                <div class="wb-card-title" id="guru13fHoldingsTitle">Latest 13F-HR Common Stock Holdings</div>
+                <div class="wb-card-sub" id="guru13fHoldingsSub">Click any ticker to open its annotated 13F Buy / Add / Trim / Exit chart.</div>
+              </div>
+              <span class="wb-badge wb-badge-hold" id="guru13fHoldingsBadge">—</span>
+            </div>
+            <div id="guru13fExitsStrip" style="margin-bottom:10px;font-size:12px;color:var(--ink-secondary);display:none;"></div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead>
+                  <tr>
+                    <th># · Ticker</th>
+                    <th>Company</th>
+                    <th>13F Weight</th>
+                    <th>Value ($M)</th>
+                    <th>QoQ Action</th>
+                    <th>Share Δ</th>
+                    <th>Since Filing</th>
+                    <th>Last Price</th>
+                  </tr>
+                </thead>
+                <tbody id="guru13fHoldingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- Quarter-by-Quarter Breakdown -->
-          <div class="wb-card" id="guru13fQuartersCard" style="margin-bottom:16px;display:none;">
+          <div class="wb-card" id="guru13fQuartersCard" style="display:none;">
             <div class="wb-card-head">
               <div>
                 <div class="wb-card-title" id="guru13fQuartersTitle">Quarter-by-Quarter Causal Performance</div>
@@ -2022,35 +2051,6 @@
                   </tr>
                 </thead>
                 <tbody id="guru13fQuartersBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Latest 13F Holdings & QoQ Moves -->
-          <div class="wb-card" id="guru13fHoldingsCard" style="display:none;">
-            <div class="wb-card-head">
-              <div>
-                <div class="wb-card-title" id="guru13fHoldingsTitle">Latest 13F-HR Common Stock Holdings</div>
-                <div class="wb-card-sub" id="guru13fHoldingsSub">Click any ticker to open its 5-Agent Narrative &amp; Fundamentals Deep-Dive.</div>
-              </div>
-              <span class="wb-badge wb-badge-hold" id="guru13fHoldingsBadge">—</span>
-            </div>
-            <div id="guru13fExitsStrip" style="margin-bottom:10px;font-size:12px;color:var(--ink-secondary);display:none;"></div>
-            <div class="wb-table-wrap">
-              <table class="wb-table">
-                <thead>
-                  <tr>
-                    <th># · Ticker</th>
-                    <th>Company</th>
-                    <th>13F Weight</th>
-                    <th>Value ($M)</th>
-                    <th>QoQ Action</th>
-                    <th>Share Δ</th>
-                    <th>Since Filing</th>
-                    <th>Last Price</th>
-                  </tr>
-                </thead>
-                <tbody id="guru13fHoldingsBody"></tbody>
               </table>
             </div>
           </div>
@@ -2587,7 +2587,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.18</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.19</strong></div>
     </footer>
   </div>
 
@@ -2608,10 +2608,10 @@
         <div style="height:310px;position:relative;min-width:0;"><canvas id="pitStockReplayChart"></canvas></div>
         <div class="wb-table-wrap">
           <table class="wb-table">
-            <thead>
+            <thead id="pitModalTradesHead">
               <tr>
                 <th>Date</th>
-                <th>Action</th>
+                <th style="text-align:left;">Action</th>
                 <th>Price</th>
                 <th style="text-align:left;">Why This Signal Fired (Strategy Rule)</th>
               </tr>
@@ -2652,7 +2652,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.18";
+    const APP_VERSION = "v13.19";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9562,10 +9562,23 @@
       const horizonYears = Number(document.getElementById('guru13fHorizonSelect')?.value ?? 5);
       const mgrName = wbState.guru13fResult?.manager?.name || 'Stanley Druckenmiller (Duquesne)';
 
+      const headEl = document.getElementById('pitModalTradesHead');
+      if (headEl) {
+        headEl.innerHTML = `
+          <tr>
+            <th>Trade Date</th>
+            <th style="text-align:left;">Action</th>
+            <th>Price</th>
+            <th>Shares</th>
+            <th>Value ($M)</th>
+            <th>Port Wt</th>
+          </tr>
+        `;
+      }
       modal.classList.add('open');
       if (titleEl) titleEl.textContent = `${sym} — ${horizonYears}Y 13F Activity Chart (${mgrName})`;
       if (subEl) subEl.textContent = `Loading ${horizonYears}-year price history and SEC 13F Buy / Add / Trim / Exit dates...`;
-      if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-secondary);padding:16px;">⟳ Loading 13F annotated chart &amp; filing ledger...</td></tr>`;
+      if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-secondary);padding:16px;">⟳ Loading 13F annotated chart &amp; filing ledger...</td></tr>`;
 
       try {
         const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/stock-replay`, {
@@ -9594,11 +9607,11 @@
         const ma50Data = series.map((pt) => pt.ma50);
         const relSizeData = series.map((pt) => pt.relSizePct ?? 0);
 
-        // Scale pin radius smoothly (5px..16px) by relative position size (shares / peakShares)
+        // Scale pin radius linearly (4px..18px) by relative position size (shares / peakShares) so trims & adds visibly change circle/triangle size
         const sizeRadius = (ev) => {
           if (!ev) return 0;
-          const pct = Number.isFinite(ev.relSizePct) ? ev.relSizePct : 50;
-          return Math.round(5.5 + (Math.sqrt(Math.max(0, Math.min(100, pct)) / 100) * 10.5));
+          const pct = Number.isFinite(ev.relSizePct) ? Math.max(0, Math.min(100, ev.relSizePct)) : 50;
+          return Math.round((4 + (pct / 100) * 14) * 10) / 10;
         };
 
         const buyAddPins = [], buyAddRadii = [];
@@ -9706,7 +9719,7 @@
                   callbacks: {
                     label: (ctx) => {
                       if (ctx.raw == null) return null;
-                      if (ctx.dataset.yAxisID === 'ySize') return `Relative Position Size: ${Number(ctx.raw).toFixed(0)}% of 8Q peak shares`;
+                      if (ctx.dataset.yAxisID === 'ySize') return `Relative Position Size: ${Number(ctx.raw).toFixed(0)}% of ${horizonYears}Y peak shares`;
                       return `${ctx.dataset.label.replace(/ \(size = shares\)/, '')}: $${Number(ctx.raw).toFixed(2)}`;
                     },
                     afterBody: (items) => {
@@ -9735,26 +9748,31 @@
 
         if (bodyEl) {
           if (!events.length) {
-            bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-secondary);padding:14px;">No 13F filing events found for ${escapeHtml(sym)} in the last 8 quarters.</td></tr>`;
+            bodyEl.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-secondary);padding:14px;">No 13F filing events found for ${escapeHtml(sym)} in the last ${horizonYears}Y.</td></tr>`;
           } else {
             bodyEl.innerHTML = events.map((ev) => {
               const cls = ev.action === 'TRIM' ? 'wb-badge-trim' : ev.action === 'EXIT' ? 'wb-badge-exit' : ev.action === 'HOLD' ? 'wb-badge-hold' : 'wb-badge-buy';
               const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT' ? '✕' : ev.action === 'HOLD' ? '●' : '▲';
               const rel = Math.max(0, Math.min(100, Math.round(ev.relSizePct || 0)));
-              const barHtml = `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;"><div style="width:72px;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;"><div style="width:${rel}%;height:100%;background:${ev.action === 'TRIM' ? '#d97706' : '#0f766e'};"></div></div><span style="font-size:11px;color:var(--ink-secondary);font-variant-numeric:tabular-nums;">Wt <strong>${ev.weightPct}%</strong> · ${rel}% of peak sh</span></div>`;
+              const barHtml = `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;"><div style="width:72px;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;"><div style="width:${rel}%;height:100%;background:${ev.action === 'TRIM' ? '#d97706' : '#0f766e'};"></div></div><span style="font-size:11px;color:var(--ink-secondary);font-variant-numeric:tabular-nums;">${rel}% of peak sh</span></div>`;
+              const shStr = ev.shares != null ? Number(ev.shares).toLocaleString() : '0';
+              const valStr = ev.valueK != null ? `$${(Number(ev.valueK) / 1000).toFixed(1)}M` : '$0.0M';
+              const wtStr = ev.action === 'EXIT' ? '0.00%' : `${Number(ev.weightPct || 0).toFixed(2)}%`;
               return `
                 <tr>
                   <td style="font-size:12px;color:var(--ink-secondary);white-space:nowrap;"><strong>${escapeHtml(ev.date)}</strong><div style="font-size:10.5px;">Q ${escapeHtml(ev.reportDate)}</div></td>
                   <td style="text-align:left;"><span class="wb-badge ${cls}">${icon} ${escapeHtml(ev.label)}</span>${barHtml}</td>
                   <td class="tabular">$${ev.price != null ? Number(ev.price).toFixed(2) : '—'}</td>
-                  <td style="text-align:left;white-space:normal;font-size:12px;color:var(--ink);">${escapeHtml(ev.reason)}</td>
+                  <td class="tabular">${shStr}</td>
+                  <td class="tabular">${valStr}</td>
+                  <td class="tabular"><strong>${wtStr}</strong></td>
                 </tr>
               `;
             }).join('');
           }
         }
       } catch (err) {
-        if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#b91c1c;padding:14px;">13F chart replay failed: ${escapeHtml(err.message)}</td></tr>`;
+        if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#b91c1c;padding:14px;">13F chart replay failed: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
@@ -10568,6 +10586,17 @@
       const taxRegime = document.getElementById('pitTaxSelect')?.value || 'us';
       const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
 
+      const headEl = document.getElementById('pitModalTradesHead');
+      if (headEl) {
+        headEl.innerHTML = `
+          <tr>
+            <th>Date</th>
+            <th style="text-align:left;">Action</th>
+            <th>Price</th>
+            <th style="text-align:left;">Why This Signal Fired (Strategy Rule)</th>
+          </tr>
+        `;
+      }
       modal.classList.add('open');
       if (titleEl) titleEl.textContent = `${sym} — PIT Trade Replay (${r?.label || 'Window'})`;
       if (subEl) subEl.textContent = `Loading exact ${portfolio.name} Buy/Trim/Exit signals for ${r?.startDate || ''} → ${r?.endDate || ''}...`;
