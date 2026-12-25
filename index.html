@@ -11289,7 +11289,7 @@
 
       if (window.location.hash) {
         applyHashRoute();
-        wbState.sessionInitialized = true;
+        window.__wbSessionReady = true;
         previewBuilderScreen();
       } else {
         restoreWorkbenchSession();
@@ -11298,7 +11298,7 @@
 
     const WB_SESSION_KEY = 'sa_workbench_session_v1';
     function saveWorkbenchSession() {
-      if (typeof wbState === 'undefined' || wbState.restoringSession || !wbState.sessionInitialized) return;
+      if (!window.__wbSessionReady || wbState.restoringSession) return;
       try {
         const payload = {
           v: 1,
@@ -11354,7 +11354,7 @@
       } catch {}
 
       if (!saved || typeof saved !== 'object') {
-        wbState.sessionInitialized = true;
+        window.__wbSessionReady = true;
         setActiveView('builder');
         previewBuilderScreen();
         return;
@@ -11414,7 +11414,7 @@
         }
       } finally {
         wbState.restoringSession = false;
-        wbState.sessionInitialized = true;
+        window.__wbSessionReady = true;
         saveWorkbenchSession();
       }
     }
