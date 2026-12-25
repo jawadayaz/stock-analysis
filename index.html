@@ -9756,7 +9756,7 @@
               const rel = Math.max(0, Math.min(100, Math.round(ev.relSizePct || 0)));
               const barHtml = `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;"><div style="width:72px;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;"><div style="width:${rel}%;height:100%;background:${ev.action === 'TRIM' ? '#d97706' : '#0f766e'};"></div></div><span style="font-size:11px;color:var(--ink-secondary);font-variant-numeric:tabular-nums;">${rel}% of peak sh</span></div>`;
               const shStr = ev.shares != null ? Number(ev.shares).toLocaleString() : '0';
-              const valStr = ev.valueK != null ? `$${(Number(ev.valueK) / 1000).toFixed(1)}M` : '$0.0M';
+              const valStr = ev.valueM != null ? `$${Number(ev.valueM).toFixed(1)}M` : (ev.valueK != null ? `$${(Number(ev.valueK) / 1000).toFixed(1)}M` : '$0.0M');
               const wtStr = ev.action === 'EXIT' ? '0.00%' : `${Number(ev.weightPct || 0).toFixed(2)}%`;
               return `
                 <tr>
