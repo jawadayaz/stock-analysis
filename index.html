@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.19)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.20)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.19</span>
+        <span class="version-badge" id="versionBadge">v13.20</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2587,7 +2587,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.19</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.20</strong></div>
     </footer>
   </div>
 
@@ -2652,7 +2652,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.19";
+    const APP_VERSION = "v13.20";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -7178,6 +7178,7 @@
 
       state.activeView = view;
       saveUiState();
+      if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
       mountSharedControlsBar();
       syncPeriodRescanSlot();
       syncAgentPillsFromState();
@@ -9272,9 +9273,11 @@
       if (runBtn) runBtn.style.display = is13f ? 'none' : '';
       if (isMulti) renderMultiSleeveRows();
       if (is13f) {
+        if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
         if (!wbState.guru13fResult) runGuru13fBacktestUI();
         return;
       }
+      if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
       syncDraftOptionLabel();
       previewBuilderScreen();
     }
@@ -9292,6 +9295,7 @@
       const taxRegime = document.getElementById('guru13fTaxSelect')?.value || 'pretax';
 
       if (statusEl) statusEl.textContent = `Running strictly causal ${horizonYears}Y (${horizonYears * 4}Q) SEC 13F-HR PIT simulation...`;
+      if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
       if (btn) btn.disabled = true;
 
       try {
@@ -11243,8 +11247,9 @@
         wbState.pinnedRuns = [];
         renderPitPinnedComparisons();
       });
-      document.getElementById('pitTaxSelect')?.addEventListener('change', () => { if (wbState.pitResult) runPitBacktestUI(); });
-      document.getElementById('pitBenchmarkSelect')?.addEventListener('change', () => { if (wbState.pitResult) runPitBacktestUI(); });
+      document.getElementById('pitTaxSelect')?.addEventListener('change', () => { saveWorkbenchSession(); if (wbState.pitResult) runPitBacktestUI(); });
+      document.getElementById('pitBenchmarkSelect')?.addEventListener('change', () => { saveWorkbenchSession(); if (wbState.pitResult) runPitBacktestUI(); });
+      document.getElementById('pitPortfolioSelect')?.addEventListener('change', () => { saveWorkbenchSession(); });
 
       document.getElementById('wbLegacyToolsToggle')?.addEventListener('click', () => {
         const grp = document.getElementById('wbLegacyToolsGroup');
@@ -11254,7 +11259,7 @@
       });
 
       document.getElementById('liveBoardRefreshBtn')?.addEventListener('click', () => runLiveBoardUI({ forceReload: true }));
-      document.getElementById('liveBoardPortfolioSelect')?.addEventListener('change', runLiveBoardUI);
+      document.getElementById('liveBoardPortfolioSelect')?.addEventListener('change', () => { saveWorkbenchSession(); runLiveBoardUI(); });
       document.querySelectorAll('[data-live-sub]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const sub = btn.dataset.liveSub;
@@ -11280,12 +11285,138 @@
         }
       } catch {}
 
+      window.addEventListener('beforeunload', () => { saveWorkbenchSession(); });
+
       if (window.location.hash) {
         applyHashRoute();
+        wbState.sessionInitialized = true;
+        previewBuilderScreen();
       } else {
-        setActiveView('builder');
+        restoreWorkbenchSession();
       }
-      previewBuilderScreen();
+    }
+
+    const WB_SESSION_KEY = 'sa_workbench_session_v1';
+    function saveWorkbenchSession() {
+      if (typeof wbState === 'undefined' || wbState.restoringSession || !wbState.sessionInitialized) return;
+      try {
+        const payload = {
+          v: 1,
+          activeView: state.activeView || 'builder',
+          liveSubView: state.liveSubView || 'board',
+          builderMode: wbState.builderMode || 'single',
+          activeSavedId: wbState.activeSavedId || 'garp-15',
+          singleForm: typeof readStrategyFromForm === 'function' ? readStrategyFromForm() : null,
+          multiSleeves: Array.isArray(wbState.multiSleeves) ? wbState.multiSleeves : [],
+          multiPortfolioName: document.getElementById('wbPortfolioName')?.value || '',
+          guru13f: {
+            managerId: document.getElementById('guru13fManagerSelect')?.value || 'duquesne',
+            horizonYears: document.getElementById('guru13fHorizonSelect')?.value || '5',
+            weighting: document.getElementById('guru13fWeightSelect')?.value || '13f',
+            topN: document.getElementById('guru13fTopNSelect')?.value || '15',
+            entryFilter: document.getElementById('guru13fEntryFilterSelect')?.value || 'all',
+            overlay: document.getElementById('guru13fOverlaySelect')?.value || 'pure',
+            taxRegime: document.getElementById('guru13fTaxSelect')?.value || 'pretax',
+          },
+          pit: {
+            portfolioId: document.getElementById('pitPortfolioSelect')?.value || 'garp-15',
+            taxRegime: document.getElementById('pitTaxSelect')?.value || 'us',
+            benchmark: document.getElementById('pitBenchmarkSelect')?.value || 'XLK',
+          },
+          live: {
+            portfolioId: document.getElementById('liveBoardPortfolioSelect')?.value || 'garp-15',
+          },
+        };
+        localStorage.setItem(WB_SESSION_KEY, JSON.stringify(payload));
+      } catch {}
+    }
+
+    function setSelectIfValid(id, val, allowAdd = false) {
+      const el = document.getElementById(id);
+      if (!el || val == null || val === '') return;
+      const v = String(val);
+      if ([...el.options].some((o) => o.value === v)) {
+        el.value = v;
+      } else if (allowAdd) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v === '0' ? 'All Common Stocks & ADRs' : `Top ${v} Positions`;
+        el.appendChild(opt);
+        el.value = v;
+      }
+    }
+
+    function restoreWorkbenchSession() {
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(WB_SESSION_KEY);
+        if (raw) saved = JSON.parse(raw);
+      } catch {}
+
+      if (!saved || typeof saved !== 'object') {
+        wbState.sessionInitialized = true;
+        setActiveView('builder');
+        previewBuilderScreen();
+        return;
+      }
+
+      wbState.restoringSession = true;
+      try {
+        // 1. Restore Single Strategy form
+        if (saved.singleForm && typeof populateFormFromPortfolio === 'function') {
+          populateFormFromPortfolio({ name: saved.singleForm.name, sleeves: [{ weight: 1, strategy: saved.singleForm }] });
+        }
+        // 2. Restore Multi-Sleeve state
+        if (Array.isArray(saved.multiSleeves) && saved.multiSleeves.length >= 2) {
+          wbState.multiSleeves = saved.multiSleeves;
+        }
+        if (saved.multiPortfolioName) {
+          const pn = document.getElementById('wbPortfolioName');
+          if (pn) pn.value = saved.multiPortfolioName;
+        }
+        if (saved.activeSavedId) {
+          wbState.activeSavedId = saved.activeSavedId;
+          syncDraftOptionLabel();
+        }
+        // 3. Restore 13F Guru Clones controls
+        if (saved.guru13f) {
+          setSelectIfValid('guru13fManagerSelect', saved.guru13f.managerId);
+          setSelectIfValid('guru13fHorizonSelect', saved.guru13f.horizonYears);
+          setSelectIfValid('guru13fWeightSelect', saved.guru13f.weighting);
+          setSelectIfValid('guru13fTopNSelect', saved.guru13f.topN, true);
+          setSelectIfValid('guru13fEntryFilterSelect', saved.guru13f.entryFilter);
+          setSelectIfValid('guru13fOverlaySelect', saved.guru13f.overlay);
+          setSelectIfValid('guru13fTaxSelect', saved.guru13f.taxRegime);
+        }
+        // 4. Restore Tab 2 PIT controls
+        if (saved.pit) {
+          setSelectIfValid('pitPortfolioSelect', saved.pit.portfolioId);
+          setSelectIfValid('pitTaxSelect', saved.pit.taxRegime);
+          setSelectIfValid('pitBenchmarkSelect', saved.pit.benchmark);
+        }
+        // 5. Restore Tab 3 Live Board selector
+        if (saved.live) {
+          setSelectIfValid('liveBoardPortfolioSelect', saved.live.portfolioId);
+        }
+
+        // 6. Restore exact screen (tab + builder mode)
+        const targetView = saved.activeView || 'builder';
+        if (saved.liveSubView) state.liveSubView = saved.liveSubView;
+        if (targetView === 'builder') {
+          setActiveView('builder');
+          const bm = saved.builderMode === 'guru13f' ? 'guru13f' : (saved.builderMode === 'multi' ? 'multi' : 'single');
+          setBuilderMode(bm);
+        } else {
+          if (saved.builderMode === 'guru13f' || saved.builderMode === 'multi') {
+            wbState.builderMode = saved.builderMode;
+          }
+          setActiveView(targetView);
+        }
+      } finally {
+        wbState.restoringSession = false;
+        wbState.sessionInitialized = true;
+        saveWorkbenchSession();
+      }
     }
     setTimeout(initStrategyWorkbench, 40);
   </script>
