@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.25)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.26)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.25</span>
+        <span class="version-badge" id="versionBadge">v13.26</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1970,8 +1970,9 @@
                 <select id="guru13fEntryFilterSelect">
                   <option value="all" selected>All 13F Positions</option>
                   <option value="conviction2x">2nd Buy Only (≥2× Position Add)</option>
-                  <option value="addHigher">2nd Buy Higher (Avg Up vs. Prev Buy)</option>
-                  <option value="addLower">2nd Buy Lower (Avg Down vs. Prev Buy)</option>
+                  <option value="addHigher">2nd Buy Higher (≥+5% Add Above Prev Buy)</option>
+                  <option value="addLower">2nd Buy Lower (≥+5% Add Below Prev Buy)</option>
+                  <option value="addLower2x">2nd Buy Lower (≥2× Orig Qty Below Prev Buy)</option>
                 </select>
               </div>
               <div class="wb-field">
@@ -2032,8 +2033,9 @@
                 <select id="guru13fHoldingsRuleFilter" aria-label="Filter Holdings by Entry Rule" style="height:30px;font-size:11.5px;padding:0 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);">
                   <option value="match" selected>Rule: Match Top Entry Rule</option>
                   <option value="all">Rule: All 13F Positions</option>
-                  <option value="addHigher">Rule: 2nd Buy Higher (Avg Up)</option>
-                  <option value="addLower">Rule: 2nd Buy Lower (Avg Down)</option>
+                  <option value="addHigher">Rule: 2nd Buy Higher (≥+5%)</option>
+                  <option value="addLower">Rule: 2nd Buy Lower (≥+5%)</option>
+                  <option value="addLower2x">Rule: 2nd Buy Lower (≥2×)</option>
                   <option value="conviction2x">Rule: 2nd Buy Only (≥2× Add)</option>
                 </select>
                 <select id="guru13fHoldingsTopFilter" aria-label="Filter Holdings by Top N" style="height:30px;font-size:11.5px;padding:0 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);">
@@ -2077,8 +2079,9 @@
                 <select id="guru13fQuartersRuleFilter" aria-label="Filter Quarters by Entry Rule" style="height:30px;font-size:11.5px;padding:0 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);">
                   <option value="match" selected>Rule: Match Top Entry Rule</option>
                   <option value="all">Rule: All 13F Positions</option>
-                  <option value="addHigher">Rule: 2nd Buy Higher (Avg Up)</option>
-                  <option value="addLower">Rule: 2nd Buy Lower (Avg Down)</option>
+                  <option value="addHigher">Rule: 2nd Buy Higher (≥+5%)</option>
+                  <option value="addLower">Rule: 2nd Buy Lower (≥+5%)</option>
+                  <option value="addLower2x">Rule: 2nd Buy Lower (≥2×)</option>
                   <option value="conviction2x">Rule: 2nd Buy Only (≥2× Add)</option>
                 </select>
                 <select id="guru13fQuartersTopFilter" aria-label="Filter Quarters by Top N" style="height:30px;font-size:11.5px;padding:0 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);">
@@ -2642,7 +2645,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.25</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.26</strong></div>
     </footer>
   </div>
 
@@ -2707,7 +2710,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.25";
+    const APP_VERSION = "v13.26";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9025,7 +9028,7 @@
             await applyCopilot13fAction(act);
             const efTag = act.entryFilter === 'conviction2x'
               ? ', ≥2× Add Only'
-              : (act.entryFilter === 'addHigher' ? ', 2nd Buy Higher' : (act.entryFilter === 'addLower' ? ', 2nd Buy Lower' : ''));
+              : (act.entryFilter === 'addHigher' ? ', 2nd Buy Higher' : (act.entryFilter === 'addLower' ? ', 2nd Buy Lower (≥5%)' : (act.entryFilter === 'addLower2x' ? ', 2nd Buy Lower (≥2×)' : '')));
             badges.push(`🏛 Ran 13F Clone (${act.horizonYears || 5}Y, ${act.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'}, ${act.topN === 0 ? 'All' : `Top ${act.topN || 15}`}${efTag})`);
           }
         }
@@ -9466,7 +9469,8 @@
       const entryRuleLabel = (ef) => {
         if (ef === 'conviction2x') return '≥2× Add';
         if (ef === 'addHigher') return '2nd Buy Higher';
-        if (ef === 'addLower') return '2nd Buy Lower';
+        if (ef === 'addLower') return '2nd Buy Lower (≥5%)';
+        if (ef === 'addLower2x') return '2nd Buy Lower (≥2×)';
         return 'All 13F';
       };
 
@@ -9553,7 +9557,8 @@
     function guru13fRuleName(ef) {
       if (ef === 'conviction2x') return '≥2× Add';
       if (ef === 'addHigher') return '2nd Buy Higher';
-      if (ef === 'addLower') return '2nd Buy Lower';
+      if (ef === 'addLower') return '2nd Buy Lower (≥5%)';
+      if (ef === 'addLower2x') return '2nd Buy Lower (≥2×)';
       return 'All 13F';
     }
 
@@ -9650,6 +9655,7 @@
         if (effRule === 'conviction2x') return Boolean(h.qualifiesConviction2x);
         if (effRule === 'addHigher') return Boolean(h.qualifiesAddHigher);
         if (effRule === 'addLower') return Boolean(h.qualifiesAddLower);
+        if (effRule === 'addLower2x') return Boolean(h.qualifiesAddLower2x);
         return true;
       });
       if (effTop > 0) filtered = filtered.slice(0, effTop);
