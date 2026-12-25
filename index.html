@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.20)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.21)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.20</span>
+        <span class="version-badge" id="versionBadge">v13.21</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2000,12 +2000,28 @@
 
           <!-- Latest 13F Holdings & QoQ Moves -->
           <div class="wb-card" id="guru13fHoldingsCard" style="margin-bottom:16px;display:none;">
-            <div class="wb-card-head">
+            <div class="wb-card-head" style="align-items:flex-start;gap:10px;">
               <div>
                 <div class="wb-card-title" id="guru13fHoldingsTitle">Latest 13F-HR Common Stock Holdings</div>
                 <div class="wb-card-sub" id="guru13fHoldingsSub">Click any ticker to open its annotated 13F Buy / Add / Trim / Exit chart.</div>
               </div>
-              <span class="wb-badge wb-badge-hold" id="guru13fHoldingsBadge">—</span>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="guru13fHoldingsRuleFilter" aria-label="Filter Holdings by Entry Rule" style="height:30px;font-size:11.5px;padding:0 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);">
+                  <option value="match" selected>Rule: Match Top Entry Rule</option>
+                  <option value="all">Rule: All 13F Positions</option>
+                  <option value="addHigher">Rule: 2nd Buy Higher (Avg Up)</option>
+                  <option value="addLower">Rule: 2nd Buy Lower (Avg Down)</option>
+                  <option value="conviction2x">Rule: 2nd Buy Only (≥2× Add)</option>
+                </select>
+                <select id="guru13fHoldingsTopFilter" aria-label="Filter Holdings by Top N" style="height:30px;font-size:11.5px;padding:0 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);">
+                  <option value="match" selected>Scope: Match Top Scope</option>
+                  <option value="10">Scope: Top 10</option>
+                  <option value="15">Scope: Top 15</option>
+                  <option value="20">Scope: Top 20</option>
+                  <option value="0">Scope: All Holdings</option>
+                </select>
+                <span class="wb-badge wb-badge-hold" id="guru13fHoldingsBadge">—</span>
+              </div>
             </div>
             <div id="guru13fExitsStrip" style="margin-bottom:10px;font-size:12px;color:var(--ink-secondary);display:none;"></div>
             <div class="wb-table-wrap">
@@ -2029,10 +2045,26 @@
 
           <!-- Quarter-by-Quarter Breakdown -->
           <div class="wb-card" id="guru13fQuartersCard" style="display:none;">
-            <div class="wb-card-head">
+            <div class="wb-card-head" style="align-items:flex-start;gap:10px;">
               <div>
                 <div class="wb-card-title" id="guru13fQuartersTitle">Quarter-by-Quarter Causal Performance</div>
-                <div class="wb-card-sub">Every quarter enters on SEC Filing Date + 1 trading day so ~45-day disclosure lag is fully priced in.</div>
+                <div class="wb-card-sub" id="guru13fQuartersSub">Every quarter enters on SEC Filing Date + 1 trading day so ~45-day disclosure lag is fully priced in.</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="guru13fQuartersRuleFilter" aria-label="Filter Quarters by Entry Rule" style="height:30px;font-size:11.5px;padding:0 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);">
+                  <option value="match" selected>Rule: Match Top Entry Rule</option>
+                  <option value="all">Rule: All 13F Positions</option>
+                  <option value="addHigher">Rule: 2nd Buy Higher (Avg Up)</option>
+                  <option value="addLower">Rule: 2nd Buy Lower (Avg Down)</option>
+                  <option value="conviction2x">Rule: 2nd Buy Only (≥2× Add)</option>
+                </select>
+                <select id="guru13fQuartersTopFilter" aria-label="Filter Quarters by Top N" style="height:30px;font-size:11.5px;padding:0 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);">
+                  <option value="match" selected>Scope: Match Top Scope</option>
+                  <option value="10">Scope: Top 10</option>
+                  <option value="15">Scope: Top 15</option>
+                  <option value="20">Scope: Top 20</option>
+                  <option value="0">Scope: All Holdings</option>
+                </select>
               </div>
             </div>
             <div class="wb-table-wrap">
@@ -2587,7 +2619,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.20</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.21</strong></div>
     </footer>
   </div>
 
@@ -2652,7 +2684,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.20";
+    const APP_VERSION = "v13.21";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9400,9 +9432,20 @@
         `;
       }
 
+      const entryRuleLabel = (ef) => {
+        if (ef === 'conviction2x') return '≥2× Add';
+        if (ef === 'addHigher') return '2nd Buy Higher';
+        if (ef === 'addLower') return '2nd Buy Lower';
+        return 'All 13F';
+      };
+
       // Equity Curve Chart
       const chartCard = document.getElementById('guru13fChartCard');
       if (chartCard) chartCard.style.display = '';
+      const activeRuleLbl = entryRuleLabel(data.config?.entryFilter);
+      const activeScopeLbl = data.config?.topN > 0 ? `Top ${data.config.topN}` : 'All';
+      const chartTitleEl = document.getElementById('guru13fChartTitle');
+      if (chartTitleEl) chartTitleEl.textContent = `${data.config?.horizonYears || 5}Y Causal 13F Equity Curve · ${activeRuleLbl} · ${activeScopeLbl}`;
       const canvas = document.getElementById('guru13fChart');
       if (canvas && typeof Chart !== 'undefined' && data.equityCurve?.dates?.length) {
         if (guru13fChartInstance) guru13fChartInstance.destroy();
@@ -9412,7 +9455,7 @@
             labels: data.equityCurve.dates,
             datasets: [
               {
-                label: `${data.manager?.name || '13F Clone'} (${data.config.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'}${data.config.topN > 0 ? ` Top ${data.config.topN}` : ' All'})`,
+                label: `${data.manager?.name || '13F Clone'} (${data.config.weighting === 'equal' ? 'Equal-Wt' : '13F-Wt'} · ${activeScopeLbl} · ${activeRuleLbl})`,
                 data: data.equityCurve.portfolio,
                 borderColor: '#0f766e',
                 backgroundColor: 'rgba(15,118,110,0.08)',
@@ -9470,11 +9513,27 @@
         nar.innerHTML = `<div style="font-weight:700;margin-bottom:6px;color:var(--ink);">Plain-English 13F Return Attribution</div><ul style="margin:0;padding-left:18px;">${bullets}</ul>`;
       }
 
-      // Quarter-by-Quarter Table
+      // Quarter-by-Quarter Table (defaults to active top controls; supports local override)
+      renderGuru13fQuartersTable(data);
+      // Latest 13F Holdings Table (defaults to active top controls; supports local override)
+      renderGuru13fHoldingsTable(data);
+    }
+
+    function guru13fRuleName(ef) {
+      if (ef === 'conviction2x') return '≥2× Add';
+      if (ef === 'addHigher') return '2nd Buy Higher';
+      if (ef === 'addLower') return '2nd Buy Lower';
+      return 'All 13F';
+    }
+
+    function renderGuru13fQuartersTable(data, overrideLabel = null) {
       const qCard = document.getElementById('guru13fQuartersCard');
       const qBody = document.getElementById('guru13fQuartersBody');
       const qTitle = document.getElementById('guru13fQuartersTitle');
-      if (qTitle) qTitle.textContent = `Quarter-by-Quarter Causal Performance (${data.window?.quartersSimulated || 0} Filings · ${data.config?.horizonYears || 5}Y)`;
+      const fmtPct = (v) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v}%`);
+      const clsPct = (v) => (v == null ? '' : (v >= 0 ? 'pos' : 'neg'));
+      const ruleLbl = overrideLabel || `${guru13fRuleName(data.config?.entryFilter)} · ${data.config?.topN > 0 ? `Top ${data.config.topN}` : 'All'}`;
+      if (qTitle) qTitle.textContent = `Quarter-by-Quarter Causal Performance (${data.window?.quartersSimulated || 0} Filings · ${data.config?.horizonYears || 5}Y · ${ruleLbl})`;
       if (qCard && qBody) {
         qCard.style.display = '';
         qBody.innerHTML = (data.quarterBreakdown || []).map((q) => {
@@ -9503,54 +9562,123 @@
           });
         });
       }
+    }
 
-      // Latest 13F Holdings Table
+    async function refreshGuru13fQuartersWithFilter() {
+      const base = wbState.guru13fResult;
+      if (!base) return;
+      saveWorkbenchSession();
+      const rf = document.getElementById('guru13fQuartersRuleFilter')?.value || 'match';
+      const tf = document.getElementById('guru13fQuartersTopFilter')?.value || 'match';
+      const effRule = rf === 'match' ? (base.config?.entryFilter || 'all') : rf;
+      const effTop = tf === 'match' ? (base.config?.topN ?? 15) : Number(tf);
+      if (effRule === (base.config?.entryFilter || 'all') && effTop === (base.config?.topN ?? 15)) {
+        renderGuru13fQuartersTable(base);
+        return;
+      }
+      const qBody = document.getElementById('guru13fQuartersBody');
+      if (qBody) qBody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--ink-secondary);padding:14px;">⟳ Filtering quarterly performance (${escapeHtml(guru13fRuleName(effRule))} · ${effTop > 0 ? `Top ${effTop}` : 'All'})...</td></tr>`;
+      try {
+        const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/backtest`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            managerId: base.manager?.id || 'duquesne',
+            horizonYears: base.config?.horizonYears || 5,
+            weighting: base.config?.weighting || '13f',
+            topN: effTop,
+            entryFilter: effRule,
+            overlay: base.config?.overlay || 'pure',
+            taxRegime: base.config?.taxRegime || 'pretax',
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok || d.error) throw new Error(d.error || `HTTP ${res.status}`);
+        renderGuru13fQuartersTable(d, `${guru13fRuleName(effRule)} · ${effTop > 0 ? `Top ${effTop}` : 'All'}`);
+      } catch (err) {
+        if (qBody) qBody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#b91c1c;padding:14px;">Filter failed: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderGuru13fHoldingsTable(data) {
+      const snap = data?.latestSnapshot;
       const hCard = document.getElementById('guru13fHoldingsCard');
       const hBody = document.getElementById('guru13fHoldingsBody');
-      if (hCard && hBody && snap) {
-        hCard.style.display = '';
-        const hTitle = document.getElementById('guru13fHoldingsTitle');
-        const hSub = document.getElementById('guru13fHoldingsSub');
-        const hBadge = document.getElementById('guru13fHoldingsBadge');
-        if (hTitle) hTitle.textContent = `Latest 13F-HR Common Stock Holdings (${snap.reportDate} · Filed ${snap.filingDate})`;
-        if (hSub) hSub.textContent = `Common stocks & ADRs only (${snap.skippedOptions || 0} option lines excluded). Total common equity: $${(snap.totalValueK / 1e6).toFixed(2)}B as of ${snap.reportDate}. Click any stock to view its annotated 8Q 13F Buy / Add / Trim / Exit chart.`;
-        if (hBadge) hBadge.textContent = `${snap.holdingsCount} stocks · prices as of ${snap.lastPriceDate || '—'}`;
+      const fmtPct = (v) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v}%`);
+      const clsPct = (v) => (v == null ? '' : (v >= 0 ? 'pos' : 'neg'));
+      if (!hCard || !hBody || !snap) return;
 
-        const exitsEl = document.getElementById('guru13fExitsStrip');
-        if (exitsEl && Array.isArray(snap.exits) && snap.exits.length) {
-          exitsEl.style.display = '';
-          exitsEl.innerHTML = `<strong>Complete Exits in ${escapeHtml(snap.reportDate)} (click to view chart):</strong> ` + snap.exits.slice(0, 12).map((e) => `<button type="button" class="wb-badge wb-badge-exit" data-open-13f-stock="${escapeHtml(e.ticker)}" style="margin-right:4px;margin-top:3px;cursor:pointer;">${escapeHtml(e.ticker)} (was ${e.prevWeightPct}%)</button>`).join('');
-          exitsEl.querySelectorAll('[data-open-13f-stock]').forEach((el) => {
-            el.addEventListener('click', () => openGuru13fStockModal(el.getAttribute('data-open-13f-stock')));
-          });
-        } else if (exitsEl) {
-          exitsEl.style.display = 'none';
-        }
+      const rf = document.getElementById('guru13fHoldingsRuleFilter')?.value || 'match';
+      const tf = document.getElementById('guru13fHoldingsTopFilter')?.value || 'match';
+      const effRule = rf === 'match' ? (data.config?.entryFilter || 'all') : rf;
+      const effTop = tf === 'match' ? (data.config?.topN ?? 15) : Number(tf);
 
-        const actBadge = (a) => {
-          if (a === 'NEW') return '<span class="wb-badge wb-badge-buy">★ NEW</span>';
-          if (a === 'ADD') return '<span class="wb-badge wb-badge-buy">▲ ADD</span>';
-          if (a === 'TRIM') return '<span class="wb-badge wb-badge-trim">▼ TRIM</span>';
-          return '<span class="wb-badge wb-badge-hold">● HOLD</span>';
-        };
+      const allRows = snap.holdings || [];
+      let filtered = allRows.filter((h) => {
+        if (effRule === 'conviction2x') return Boolean(h.qualifiesConviction2x);
+        if (effRule === 'addHigher') return Boolean(h.qualifiesAddHigher);
+        if (effRule === 'addLower') return Boolean(h.qualifiesAddLower);
+        return true;
+      });
+      if (effTop > 0) filtered = filtered.slice(0, effTop);
 
-        hBody.innerHTML = (snap.holdings || []).map((h) => `
-          <tr class="clickable-row" data-open-13f-stock="${escapeHtml(h.ticker)}">
-            <td><strong>#${h.rank} ${escapeHtml(h.ticker)}</strong></td>
-            <td style="font-size:12px;color:var(--ink-secondary);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name || '')}</td>
-            <td class="tabular"><strong>${h.weightPct}%</strong></td>
-            <td class="tabular">$${(h.valueK / 1000).toFixed(1)}M</td>
-            <td>${actBadge(h.action)}</td>
-            <td class="tabular ${clsPct(h.deltaSharesPct)}">${h.action === 'NEW' ? 'NEW' : fmtPct(h.deltaSharesPct)}</td>
-            <td class="tabular ${clsPct(h.sinceFilingPct)}">${fmtPct(h.sinceFilingPct)}</td>
-            <td class="tabular">${h.lastPrice != null ? `$${h.lastPrice.toFixed(2)}` : '—'}</td>
-          </tr>
-        `).join('');
+      hCard.style.display = '';
+      const hTitle = document.getElementById('guru13fHoldingsTitle');
+      const hSub = document.getElementById('guru13fHoldingsSub');
+      const hBadge = document.getElementById('guru13fHoldingsBadge');
+      const ruleLbl = guru13fRuleName(effRule);
+      const scopeLbl = effTop > 0 ? `Top ${effTop}` : 'All';
+      if (hTitle) hTitle.textContent = `Latest 13F-HR Common Stock Holdings (${snap.reportDate} · Filed ${snap.filingDate})`;
+      if (hSub) hSub.textContent = `Filtered to ${ruleLbl} (${scopeLbl}) · Common stocks & ADRs only (${snap.skippedOptions || 0} option lines excluded). Total common equity: $${(snap.totalValueK / 1e6).toFixed(2)}B. Click any row for annotated chart.`;
+      if (hBadge) hBadge.textContent = `Showing ${filtered.length} of ${allRows.length} · ${ruleLbl} · ${scopeLbl}`;
 
-        hBody.querySelectorAll('tr[data-open-13f-stock]').forEach((tr) => {
-          tr.addEventListener('click', () => openGuru13fStockModal(tr.getAttribute('data-open-13f-stock')));
+      const exitsEl = document.getElementById('guru13fExitsStrip');
+      if (exitsEl && Array.isArray(snap.exits) && snap.exits.length) {
+        exitsEl.style.display = '';
+        exitsEl.innerHTML = `<strong>Complete Exits in ${escapeHtml(snap.reportDate)} (click to view chart):</strong> ` + snap.exits.slice(0, 12).map((e) => `<button type="button" class="wb-badge wb-badge-exit" data-open-13f-stock="${escapeHtml(e.ticker)}" style="margin-right:4px;margin-top:3px;cursor:pointer;">${escapeHtml(e.ticker)} (was ${e.prevWeightPct}%)</button>`).join('');
+        exitsEl.querySelectorAll('[data-open-13f-stock]').forEach((el) => {
+          el.addEventListener('click', () => openGuru13fStockModal(el.getAttribute('data-open-13f-stock')));
         });
+      } else if (exitsEl) {
+        exitsEl.style.display = 'none';
       }
+
+      const actBadge = (a) => {
+        if (a === 'NEW') return '<span class="wb-badge wb-badge-buy">★ NEW</span>';
+        if (a === 'ADD') return '<span class="wb-badge wb-badge-buy">▲ ADD</span>';
+        if (a === 'TRIM') return '<span class="wb-badge wb-badge-trim">▼ TRIM</span>';
+        return '<span class="wb-badge wb-badge-hold">● HOLD</span>';
+      };
+
+      const rulePills = (h) => {
+        const p = [];
+        if (h.qualifiesAddHigher) p.push('<span style="font-size:10px;color:#15803d;background:#dcfce7;padding:1px 5px;border-radius:4px;font-weight:600;">↑ Avg Up</span>');
+        if (h.qualifiesAddLower) p.push('<span style="font-size:10px;color:#1d4ed8;background:#dbeafe;padding:1px 5px;border-radius:4px;font-weight:600;">↓ Avg Down</span>');
+        if (h.qualifiesConviction2x) p.push('<span style="font-size:10px;color:#7c2d12;background:#ffedd5;padding:1px 5px;border-radius:4px;font-weight:600;">≥2× Add</span>');
+        return p.length ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">${p.join('')}</div>` : '';
+      };
+
+      if (!filtered.length) {
+        hBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--ink-secondary);padding:16px;">No holdings in ${escapeHtml(snap.reportDate)} match ${escapeHtml(ruleLbl)}. Switch the Rule filter above to All 13F Positions to view all ${allRows.length} stocks.</td></tr>`;
+        return;
+      }
+
+      hBody.innerHTML = filtered.map((h) => `
+        <tr class="clickable-row" data-open-13f-stock="${escapeHtml(h.ticker)}">
+          <td><strong>#${h.rank} ${escapeHtml(h.ticker)}</strong></td>
+          <td style="font-size:12px;color:var(--ink-secondary);max-width:220px;"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name || '')}</div>${rulePills(h)}</td>
+          <td class="tabular"><strong>${h.weightPct}%</strong></td>
+          <td class="tabular">$${(h.valueK / 1000).toFixed(1)}M</td>
+          <td>${actBadge(h.action)}</td>
+          <td class="tabular ${clsPct(h.deltaSharesPct)}">${h.action === 'NEW' ? 'NEW' : fmtPct(h.deltaSharesPct)}</td>
+          <td class="tabular ${clsPct(h.sinceFilingPct)}">${fmtPct(h.sinceFilingPct)}</td>
+          <td class="tabular">${h.lastPrice != null ? `$${h.lastPrice.toFixed(2)}` : '—'}</td>
+        </tr>
+      `).join('');
+
+      hBody.querySelectorAll('tr[data-open-13f-stock]').forEach((tr) => {
+        tr.addEventListener('click', () => openGuru13fStockModal(tr.getAttribute('data-open-13f-stock')));
+      });
     }
 
     async function openGuru13fStockModal(ticker) {
@@ -11069,6 +11197,15 @@
       ['guru13fManagerSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fEntryFilterSelect', 'guru13fOverlaySelect', 'guru13fTaxSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', runGuru13fBacktestUI);
       });
+      ['guru13fHoldingsRuleFilter', 'guru13fHoldingsTopFilter'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          saveWorkbenchSession();
+          if (wbState.guru13fResult) renderGuru13fHoldingsTable(wbState.guru13fResult);
+        });
+      });
+      ['guru13fQuartersRuleFilter', 'guru13fQuartersTopFilter'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', refreshGuru13fQuartersWithFilter);
+      });
       document.getElementById('guru13fAskCopilotBtn')?.addEventListener('click', () => {
         setCopilotOpen(true);
         sendCopilotMessage("Analyze Stanley Druckenmiller's 8-quarter causal 13F results vs SPY/QQQ, explain his biggest winners and drags, and suggest one what-if test (like equal-weight or 3-layer trim).");
@@ -11286,14 +11423,7 @@
       } catch {}
 
       window.addEventListener('beforeunload', () => { saveWorkbenchSession(); });
-
-      if (window.location.hash) {
-        applyHashRoute();
-        window.__wbSessionReady = true;
-        previewBuilderScreen();
-      } else {
-        restoreWorkbenchSession();
-      }
+      restoreWorkbenchSession();
     }
 
     const WB_SESSION_KEY = 'sa_workbench_session_v1';
@@ -11317,6 +11447,10 @@
             entryFilter: document.getElementById('guru13fEntryFilterSelect')?.value || 'all',
             overlay: document.getElementById('guru13fOverlaySelect')?.value || 'pure',
             taxRegime: document.getElementById('guru13fTaxSelect')?.value || 'pretax',
+            holdingsRuleFilter: document.getElementById('guru13fHoldingsRuleFilter')?.value || 'match',
+            holdingsTopFilter: document.getElementById('guru13fHoldingsTopFilter')?.value || 'match',
+            quartersRuleFilter: document.getElementById('guru13fQuartersRuleFilter')?.value || 'match',
+            quartersTopFilter: document.getElementById('guru13fQuartersTopFilter')?.value || 'match',
           },
           pit: {
             portfolioId: document.getElementById('pitPortfolioSelect')?.value || 'garp-15',
@@ -11353,9 +11487,13 @@
         if (raw) saved = JSON.parse(raw);
       } catch {}
 
+      const rawHash = (window.location.hash || '').replace(/^#/, '');
+      const isDeepStockHash = rawHash.startsWith('stock/') || rawHash.startsWith('ticker=');
+
       if (!saved || typeof saved !== 'object') {
         window.__wbSessionReady = true;
-        setActiveView('builder');
+        if (window.location.hash) applyHashRoute();
+        else setActiveView('builder');
         previewBuilderScreen();
         return;
       }
@@ -11378,7 +11516,7 @@
           wbState.activeSavedId = saved.activeSavedId;
           syncDraftOptionLabel();
         }
-        // 3. Restore 13F Guru Clones controls
+        // 3. Restore 13F Guru Clones controls & local table filters
         if (saved.guru13f) {
           setSelectIfValid('guru13fManagerSelect', saved.guru13f.managerId);
           setSelectIfValid('guru13fHorizonSelect', saved.guru13f.horizonYears);
@@ -11387,6 +11525,10 @@
           setSelectIfValid('guru13fEntryFilterSelect', saved.guru13f.entryFilter);
           setSelectIfValid('guru13fOverlaySelect', saved.guru13f.overlay);
           setSelectIfValid('guru13fTaxSelect', saved.guru13f.taxRegime);
+          setSelectIfValid('guru13fHoldingsRuleFilter', saved.guru13f.holdingsRuleFilter);
+          setSelectIfValid('guru13fHoldingsTopFilter', saved.guru13f.holdingsTopFilter);
+          setSelectIfValid('guru13fQuartersRuleFilter', saved.guru13f.quartersRuleFilter);
+          setSelectIfValid('guru13fQuartersTopFilter', saved.guru13f.quartersTopFilter);
         }
         // 4. Restore Tab 2 PIT controls
         if (saved.pit) {
@@ -11399,18 +11541,22 @@
           setSelectIfValid('liveBoardPortfolioSelect', saved.live.portfolioId);
         }
 
-        // 6. Restore exact screen (tab + builder mode)
-        const targetView = saved.activeView || 'builder';
-        if (saved.liveSubView) state.liveSubView = saved.liveSubView;
-        if (targetView === 'builder') {
-          setActiveView('builder');
-          const bm = saved.builderMode === 'guru13f' ? 'guru13f' : (saved.builderMode === 'multi' ? 'multi' : 'single');
-          setBuilderMode(bm);
+        // 6. Restore exact screen (tab + builder mode), honoring explicit stock deep links
+        if (isDeepStockHash) {
+          applyHashRoute();
         } else {
-          if (saved.builderMode === 'guru13f' || saved.builderMode === 'multi') {
-            wbState.builderMode = saved.builderMode;
+          const targetView = saved.activeView || 'builder';
+          if (saved.liveSubView) state.liveSubView = saved.liveSubView;
+          if (targetView === 'builder') {
+            setActiveView('builder');
+            const bm = saved.builderMode === 'guru13f' ? 'guru13f' : (saved.builderMode === 'multi' ? 'multi' : 'single');
+            setBuilderMode(bm);
+          } else {
+            if (saved.builderMode === 'guru13f' || saved.builderMode === 'multi') {
+              wbState.builderMode = saved.builderMode;
+            }
+            setActiveView(targetView);
           }
-          setActiveView(targetView);
         }
       } finally {
         wbState.restoringSession = false;
