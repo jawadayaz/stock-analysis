@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.24)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.25)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.24</span>
+        <span class="version-badge" id="versionBadge">v13.25</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2052,7 +2052,7 @@
                 <thead>
                   <tr>
                     <th># · Ticker</th>
-                    <th>Company</th>
+                    <th style="text-align:left;">Company</th>
                     <th>13F Weight</th>
                     <th>Value ($M)</th>
                     <th>QoQ Action</th>
@@ -2642,7 +2642,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.24</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.25</strong></div>
     </footer>
   </div>
 
@@ -2707,7 +2707,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.24";
+    const APP_VERSION = "v13.25";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9682,14 +9682,6 @@
         return '<span class="wb-badge wb-badge-hold">● HOLD</span>';
       };
 
-      const rulePills = (h) => {
-        const p = [];
-        if (h.qualifiesAddHigher) p.push('<span title="Qualifies for 2nd Buy Higher: manager added ≥5% shares at a higher price than previous buy" style="font-size:10px;color:#15803d;background:#dcfce7;padding:1px 5px;border-radius:4px;font-weight:600;cursor:help;">↑ 2nd Buy Higher</span>');
-        if (h.qualifiesAddLower) p.push('<span title="Qualifies for 2nd Buy Lower: manager added ≥5% shares at a lower price than previous buy" style="font-size:10px;color:#1d4ed8;background:#dbeafe;padding:1px 5px;border-radius:4px;font-weight:600;cursor:help;">↓ 2nd Buy Lower</span>');
-        if (h.qualifiesConviction2x) p.push('<span title="Qualifies for ≥2× Position Add: manager doubled or more their initial share count" style="font-size:10px;color:#7c2d12;background:#ffedd5;padding:1px 5px;border-radius:4px;font-weight:600;cursor:help;">≥2× Add</span>');
-        return p.length ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">${p.join('')}</div>` : '';
-      };
-
       if (!filtered.length) {
         hBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--ink-secondary);padding:16px;">No holdings in ${escapeHtml(snap.reportDate)} match ${escapeHtml(ruleLbl)}. Switch the Rule filter above to All 13F Positions to view all ${allRows.length} stocks.</td></tr>`;
         return;
@@ -9698,7 +9690,7 @@
       hBody.innerHTML = filtered.map((h) => `
         <tr class="clickable-row" data-open-13f-stock="${escapeHtml(h.ticker)}">
           <td><strong>#${h.rank} ${escapeHtml(h.ticker)}</strong></td>
-          <td style="font-size:12px;color:var(--ink-secondary);max-width:220px;"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name || '')}</div>${rulePills(h)}</td>
+          <td style="text-align:left;font-size:12px;color:var(--ink-secondary);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name || '')}</td>
           <td class="tabular"><strong>${h.weightPct}%</strong></td>
           <td class="tabular">$${(h.valueK / 1000).toFixed(1)}M</td>
           <td>${actBadge(h.action)}</td>
