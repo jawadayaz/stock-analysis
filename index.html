@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.21)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.22)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.21</span>
+        <span class="version-badge" id="versionBadge">v13.22</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1965,7 +1965,8 @@
                 <label for="guru13fOverlaySelect">Intra-Quarter Overlay</label>
                 <select id="guru13fOverlaySelect">
                   <option value="pure" selected>Pure 13F Quarterly Rebalance</option>
-                  <option value="3layer">13F + 3-Layer Tactical Trim</option>
+                  <option value="parabolic_earlier">Parabolic 35% Trim (Rebuy Earlier: ≥20% DD or 13F)</option>
+                  <option value="3layer">13F + 3-Layer Tactical Trim (Legacy)</option>
                 </select>
               </div>
               <div class="wb-field">
@@ -2619,7 +2620,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.21</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.22</strong></div>
     </footer>
   </div>
 
@@ -2684,7 +2685,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.21";
+    const APP_VERSION = "v13.22";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
