@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.22)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.23)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1597,7 +1597,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve Backtester · 5-Agent Stock Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.22</span>
+        <span class="version-badge" id="versionBadge">v13.23</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2620,7 +2620,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Multi-Agent Framework · Portfolio Radar + 5-Agent Stock Deep-Dive + Shared Backtest &amp; Trade Sim</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.22</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.23</strong></div>
     </footer>
   </div>
 
@@ -2685,7 +2685,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.22";
+    const APP_VERSION = "v13.23";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9653,9 +9653,9 @@
 
       const rulePills = (h) => {
         const p = [];
-        if (h.qualifiesAddHigher) p.push('<span style="font-size:10px;color:#15803d;background:#dcfce7;padding:1px 5px;border-radius:4px;font-weight:600;">↑ Avg Up</span>');
-        if (h.qualifiesAddLower) p.push('<span style="font-size:10px;color:#1d4ed8;background:#dbeafe;padding:1px 5px;border-radius:4px;font-weight:600;">↓ Avg Down</span>');
-        if (h.qualifiesConviction2x) p.push('<span style="font-size:10px;color:#7c2d12;background:#ffedd5;padding:1px 5px;border-radius:4px;font-weight:600;">≥2× Add</span>');
+        if (h.qualifiesAddHigher) p.push('<span title="Qualifies for 2nd Buy Higher: manager added ≥5% shares at a higher price than previous buy" style="font-size:10px;color:#15803d;background:#dcfce7;padding:1px 5px;border-radius:4px;font-weight:600;cursor:help;">↑ 2nd Buy Higher</span>');
+        if (h.qualifiesAddLower) p.push('<span title="Qualifies for 2nd Buy Lower: manager added ≥5% shares at a lower price than previous buy" style="font-size:10px;color:#1d4ed8;background:#dbeafe;padding:1px 5px;border-radius:4px;font-weight:600;cursor:help;">↓ 2nd Buy Lower</span>');
+        if (h.qualifiesConviction2x) p.push('<span title="Qualifies for ≥2× Position Add: manager doubled or more their initial share count" style="font-size:10px;color:#7c2d12;background:#ffedd5;padding:1px 5px;border-radius:4px;font-weight:600;cursor:help;">≥2× Add</span>');
         return p.length ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">${p.join('')}</div>` : '';
       };
 
@@ -9693,6 +9693,7 @@
       wbState.modalTicker = sym;
       const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
       const horizonYears = Number(document.getElementById('guru13fHorizonSelect')?.value ?? 5);
+      const overlay = document.getElementById('guru13fOverlaySelect')?.value || 'pure';
       const mgrName = wbState.guru13fResult?.manager?.name || 'Stanley Druckenmiller (Duquesne)';
 
       const headEl = document.getElementById('pitModalTradesHead');
@@ -9717,22 +9718,31 @@
         const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/stock-replay`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ managerId, ticker: sym, horizonYears }),
+          body: JSON.stringify({ managerId, ticker: sym, horizonYears, overlay }),
         });
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
 
         const events = data.events || [];
+        const overlayEvents = data.overlayEvents || [];
         const series = data.series || [];
         const s = data.summary || {};
         const retStr = data.sinceFirstEntryPct != null ? `Since 1st 13F Entry: ${fmtPctSigned(data.sinceFirstEntryPct)}` : `Window: ${fmtPctSigned(data.bhRetPct)}`;
+        const ovSummary = overlay !== 'pure'
+          ? ` · Overlay: ${s.overlayTrimCount || 0} Parabolic Trim / ${s.overlayRebuyCount || 0} Re-Entry`
+          : '';
         if (titleEl) titleEl.textContent = `${sym}${data.name && data.name !== sym ? ` (${data.name})` : ''} — ${mgrName} 13F Activity`;
-        if (subEl) subEl.textContent = `${retStr} · Peak Weight ${data.peakWeightPct || 0}% · ${s.buyAddCount || 0} Buy/Add · ${s.trimCount || 0} Trim · ${s.exitCount || 0} Exit · Pins plotted on SEC filingDate + 1 trading day.`;
+        if (subEl) subEl.textContent = `${retStr} · Peak Weight ${data.peakWeightPct || 0}% · ${s.buyAddCount || 0} Buy/Add · ${s.trimCount || 0} Trim · ${s.exitCount || 0} Exit${ovSummary} · Pins plotted on SEC filingDate + 1 trading day.`;
 
         const eventsByDate = new Map();
         for (const ev of events) {
           if (!eventsByDate.has(ev.date)) eventsByDate.set(ev.date, []);
           eventsByDate.get(ev.date).push(ev);
+        }
+        const overlayByDate = new Map();
+        for (const oev of overlayEvents) {
+          if (!overlayByDate.has(oev.date)) overlayByDate.set(oev.date, []);
+          overlayByDate.get(oev.date).push(oev);
         }
 
         const labels = series.map((pt) => pt.date);
@@ -9751,7 +9761,9 @@
         const trimPins = [], trimRadii = [];
         const exitPins = [];
         const holdPins = [], holdRadii = [];
-        const pinCallouts = []; // { idx, price, text, color, isAbove }
+        const ovTrimPins = [];
+        const ovRebuyPins = [];
+        const pinCallouts = []; // { idx, price, text, color, r }
 
         series.forEach((pt, idx) => {
           const list = eventsByDate.get(pt.date) || [];
@@ -9760,6 +9772,10 @@
           const ex = list.find((e) => e.action === 'EXIT');
           const ho = list.find((e) => e.action === 'HOLD');
 
+          const ovList = overlayByDate.get(pt.date) || [];
+          const ovTr = ovList.find((e) => e.action === 'PARABOLIC_TRIM');
+          const ovRb = ovList.find((e) => e.action === 'PARABOLIC_REBUY');
+
           buyAddPins.push(ba ? (ba.price ?? pt.close) : null);
           buyAddRadii.push(ba ? sizeRadius(ba) : 0);
           trimPins.push(tr ? (tr.price ?? pt.close) : null);
@@ -9767,12 +9783,20 @@
           exitPins.push(ex ? (ex.price ?? pt.close) : null);
           holdPins.push(ho ? (ho.price ?? pt.close) : null);
           holdRadii.push(ho ? Math.max(4.5, sizeRadius(ho) - 1) : 0);
+          ovTrimPins.push(ovTr ? (ovTr.price ?? pt.close) : null);
+          ovRebuyPins.push(ovRb ? (ovRb.price ?? pt.close) : null);
 
           const primary = ba || tr || ex || ho;
           if (primary) {
             const wtStr = primary.action === 'EXIT' ? '✕ 0%' : `${primary.weightPct}%`;
             const color = primary.action === 'TRIM' ? '#b45309' : primary.action === 'EXIT' ? '#b91c1c' : primary.action === 'HOLD' ? '#334155' : '#15803d';
             pinCallouts.push({ idx, price: primary.price ?? pt.close, text: wtStr, color, r: primary.action === 'EXIT' ? 10 : sizeRadius(primary) });
+          }
+          if (ovTr) {
+            pinCallouts.push({ idx, price: ovTr.price ?? pt.close, text: ovTr.shortPill || '-35% Trim', color: '#7e22ce', r: 10 });
+          }
+          if (ovRb) {
+            pinCallouts.push({ idx, price: ovRb.price ?? pt.close, text: ovRb.shortPill || '↻ Rebuy', color: '#0369a1', r: 10 });
           }
         });
 
@@ -9840,6 +9864,10 @@
                 { label: '▼ Trim (size = shares)', data: trimPins, yAxisID: 'y', borderColor: '#b45309', backgroundColor: '#f59e0b', showLine: false, pointStyle: 'triangle', rotation: 180, pointRadius: trimRadii, pointHoverRadius: trimRadii.map((r) => r + 2), order: 1 },
                 { label: '✕ Sold / Exit', data: exitPins, yAxisID: 'y', borderColor: '#b91c1c', backgroundColor: '#dc2626', showLine: false, pointStyle: 'crossRot', borderWidth: 2.8, pointRadius: 10, pointHoverRadius: 12, order: 1 },
                 { label: '● 13F Hold (size = shares)', data: holdPins, yAxisID: 'y', borderColor: '#475569', backgroundColor: '#94a3b8', showLine: false, pointStyle: 'circle', pointRadius: holdRadii, pointHoverRadius: holdRadii.map((r) => r + 2), order: 2 },
+                ...(overlay !== 'pure' ? [
+                  { label: '◆ Parabolic Trim -35%', data: ovTrimPins, yAxisID: 'y', borderColor: '#6b21a8', backgroundColor: '#a855f7', showLine: false, pointStyle: 'rectRot', borderWidth: 1.8, pointRadius: 9, pointHoverRadius: 11, order: 0 },
+                  { label: '★ Parabolic Re-Entry', data: ovRebuyPins, yAxisID: 'y', borderColor: '#0369a1', backgroundColor: '#0ea5e9', showLine: false, pointStyle: 'star', borderWidth: 2.2, pointRadius: 10, pointHoverRadius: 12, order: 0 },
+                ] : []),
               ],
             },
             options: {
@@ -9857,13 +9885,19 @@
                     },
                     afterBody: (items) => {
                       const d = items?.[0]?.label;
-                      const list = d ? eventsByDate.get(d) : null;
-                      if (!list || !list.length) return [];
+                      const list = d ? (eventsByDate.get(d) || []) : [];
+                      const ovList = d ? (overlayByDate.get(d) || []) : [];
+                      if (!list.length && !ovList.length) return [];
                       const lines = [''];
                       for (const ev of list) {
                         const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT' ? '✕' : ev.action === 'HOLD' ? '●' : '▲';
                         lines.push(`${icon} ${ev.label} @ $${ev.price != null ? Number(ev.price).toFixed(2) : '—'} · Portfolio Wt: ${ev.weightPct}% · Rel Size: ${ev.relSizePct ?? 0}% of peak`);
                         lines.push(...wrapTooltipLine(ev.reason, 58));
+                      }
+                      for (const oev of ovList) {
+                        const icon = oev.action === 'PARABOLIC_TRIM' ? '◆' : '★';
+                        lines.push(`${icon} ${oev.label} @ $${oev.price != null ? Number(oev.price).toFixed(2) : '—'}`);
+                        lines.push(...wrapTooltipLine(oev.reason, 58));
                       }
                       return lines;
                     },
@@ -9880,10 +9914,35 @@
         }
 
         if (bodyEl) {
-          if (!events.length) {
+          const mergedLedger = [
+            ...events.map((e) => ({ ...e, _isOverlay: false })),
+            ...overlayEvents.map((e) => ({ ...e, _isOverlay: true })),
+          ].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (a._isOverlay ? 1 : -1));
+
+          if (!mergedLedger.length) {
             bodyEl.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-secondary);padding:14px;">No 13F filing events found for ${escapeHtml(sym)} in the last ${horizonYears}Y.</td></tr>`;
           } else {
-            bodyEl.innerHTML = events.map((ev) => {
+            bodyEl.innerHTML = mergedLedger.map((ev) => {
+              if (ev._isOverlay) {
+                const isTrim = ev.action === 'PARABOLIC_TRIM';
+                const badgeStyle = isTrim
+                  ? 'background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;'
+                  : 'background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;';
+                const icon = isTrim ? '◆' : '★';
+                const triggerNote = isTrim
+                  ? (ev.ext50Pct != null ? `+${ev.ext50Pct}% vs 50D${ev.roc20Pct != null ? ` · +${ev.roc20Pct}% 20D` : ''}` : 'Overlay Trim')
+                  : (ev.ddPct != null ? `${ev.ddPct}% from $${ev.peakHigh} peak` : 'Next 13F confirmed same/higher');
+                return `
+                  <tr style="background:${isTrim ? '#faf5ff' : '#f0f9ff'};">
+                    <td style="font-size:12px;color:var(--ink-secondary);white-space:nowrap;"><strong>${escapeHtml(ev.date)}</strong><div style="font-size:10.5px;color:${isTrim ? '#7e22ce' : '#0369a1'};font-weight:600;">Overlay Signal</div></td>
+                    <td style="text-align:left;"><span class="wb-badge" style="${badgeStyle}">${icon} ${escapeHtml(ev.label)}</span><div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;">${escapeHtml(triggerNote)}</div></td>
+                    <td class="tabular"><strong>$${ev.price != null ? Number(ev.price).toFixed(2) : '—'}</strong></td>
+                    <td class="tabular" style="color:var(--ink-secondary);">${isTrim ? '-35% pos' : '+35% rebuy'}</td>
+                    <td class="tabular" style="color:var(--ink-secondary);">—</td>
+                    <td class="tabular" style="color:var(--ink-secondary);">${isTrim ? '65% wt' : '100% wt'}</td>
+                  </tr>
+                `;
+              }
               const cls = ev.action === 'TRIM' ? 'wb-badge-trim' : ev.action === 'EXIT' ? 'wb-badge-exit' : ev.action === 'HOLD' ? 'wb-badge-hold' : 'wb-badge-buy';
               const icon = ev.action === 'TRIM' ? '▼' : ev.action === 'EXIT' ? '✕' : ev.action === 'HOLD' ? '●' : '▲';
               const rel = Math.max(0, Math.min(100, Math.round(ev.relSizePct || 0)));
