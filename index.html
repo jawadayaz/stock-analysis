@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.56)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.57)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1683,15 +1683,19 @@
     #guru13fSummarySplit .wb-table, #wbPitSummarySplit .wb-table { font-size: 11px; }
     #guru13fSummarySplit .wb-table th, #wbPitSummarySplit .wb-table th { font-size: 10px; letter-spacing: 0.02em; padding: 5px 5px; }
     #guru13fSummarySplit .wb-table td, #wbPitSummarySplit .wb-table td { padding: 5px 5px; }
+    .wb-ctrl-row-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     .wb-ctrl-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     .wb-ctrl-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     .wb-ctrl-row-sep { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    @media (max-width: 960px) {
+      .wb-ctrl-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 820px) {
       .wb-steps-grid, .wb-kpi-grid, .wb-board-grid { grid-template-columns: minmax(0, 1fr); }
       #guru13fSummarySplit, #guru13fChartSplit, #wbPitSummarySplit, #wbPitChartSplit { grid-template-columns: minmax(0, 1fr) !important; }
     }
     @media (max-width: 640px) {
-      .wb-ctrl-row-3, .wb-ctrl-row-2 { grid-template-columns: minmax(0, 1fr); }
+      .wb-ctrl-row-4, .wb-ctrl-row-3, .wb-ctrl-row-2 { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 520px) {
       .wb-fields { grid-template-columns: 1fr; }
@@ -1708,7 +1712,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.56</span>
+        <span class="version-badge" id="versionBadge">v13.57</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2233,7 +2237,6 @@
                 <div class="wb-card-sub" id="guru13fSub" style="font-size:11.5px;">Strictly causal PIT clone (common stocks &amp; ADRs only, trades on SEC filingDate + 1d). Click any row in the Entry-Rule or Exit-Rule table below to switch active rules.</div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0;margin-left:auto;">
-                <button type="button" class="wb-btn-secondary" id="guru13fAdvToggleBtn" style="height:30px;font-size:12px;padding:0 10px;">⚙ Advanced Rules ▾</button>
                 <button type="button" class="wb-btn-secondary" id="guru13fSaveSleeveBtn" style="height:30px;font-size:12px;padding:0 10px;" title="Save active 13F settings as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
               </div>
             </div>
@@ -2248,8 +2251,8 @@
               <option value="stop_loss">Stop-Loss</option>
             </select>
             <div id="guru13fControls">
-              <!-- Row 1: Common Portfolio & Risk (identical order to PIT) -->
-              <div class="wb-ctrl-row-3">
+              <!-- Row 1: Entry & Position Scope (4 controls) -->
+              <div class="wb-ctrl-row-4">
                 <div class="wb-field">
                   <label for="guru13fTopNSelect">Holdings Scope</label>
                   <select id="guru13fTopNSelect">
@@ -2259,59 +2262,6 @@
                     <option value="0">All Stocks &amp; ADRs</option>
                   </select>
                 </div>
-                <div class="wb-field" id="guru13fTrimPctWrap">
-                  <label for="guru13fTrimPctSelect">Parabolic Trim</label>
-                  <select id="guru13fTrimPctSelect">
-                    <option value="off" selected>OFF (No Trim)</option>
-                    <option value="20">20% Trim</option>
-                    <option value="25">25% Trim</option>
-                    <option value="35">35% Trim</option>
-                    <option value="50">50% Trim</option>
-                    <option value="65">65% Trim</option>
-                  </select>
-                </div>
-                <div class="wb-field" id="guru13fStopLossPctWrap">
-                  <label for="guru13fStopLossPctSelect">Hard Stop-Loss</label>
-                  <select id="guru13fStopLossPctSelect">
-                    <option value="off" selected>OFF (No Stop)</option>
-                    <option value="10">-10% Stop</option>
-                    <option value="15">-15% Stop</option>
-                    <option value="20">-20% Stop</option>
-                    <option value="25">-25% Stop</option>
-                    <option value="30">-30% Stop</option>
-                  </select>
-                </div>
-              </div>
-              <!-- Row 2: Common Backtest Window & Tax (identical order to PIT) -->
-              <div class="wb-ctrl-row-3 wb-ctrl-row-sep">
-                <div class="wb-field">
-                  <label for="guru13fWindowModeSelect">Window Direction</label>
-                  <select id="guru13fWindowModeSelect">
-                    <option value="trailing" selected>Trailing (Ending Today)</option>
-                    <option value="forward">Forward (From 2022 Start)</option>
-                  </select>
-                </div>
-                <div class="wb-field">
-                  <label for="guru13fHorizonSelect">Analysis Period</label>
-                  <select id="guru13fHorizonSelect">
-                    <option value="5" selected>5 Years (20 Quarters)</option>
-                    <option value="4">4 Years (16 Quarters)</option>
-                    <option value="3">3 Years (12 Quarters)</option>
-                    <option value="2">2 Years (8 Quarters)</option>
-                    <option value="1">1 Year (4 Quarters)</option>
-                  </select>
-                </div>
-                <div class="wb-field">
-                  <label for="guru13fTaxSelect">FIFO Tax Regime</label>
-                  <select id="guru13fTaxSelect">
-                    <option value="us" selected>US FIFO (37% ST / 23.8% LT)</option>
-                    <option value="india">India FIFO (30% ST / 12.5% LT)</option>
-                    <option value="pretax">Pre-Tax (Gross 0%)</option>
-                  </select>
-                </div>
-              </div>
-              <!-- Row 3: 13F Mode-Specific Controls (3-col aligned with Rows 1 & 2) -->
-              <div class="wb-ctrl-row-3 wb-ctrl-row-sep">
                 <div class="wb-field">
                   <label for="guru13fEntryBaseSelect">Entry Rule</label>
                   <select id="guru13fEntryBaseSelect">
@@ -2339,29 +2289,88 @@
                     <option value="addLower2x">Lower Price (≥2× Qty)</option>
                   </select>
                 </div>
+                <div class="wb-field" id="guru13fConvictionMultWrap">
+                  <label for="guru13fConvictionMultSelect">Conviction Mult</label>
+                  <select id="guru13fConvictionMultSelect" disabled>
+                    <option value="1.5">≥ 1.5× Add</option>
+                    <option value="2" selected>≥ 2× Add</option>
+                    <option value="3">≥ 3× Add</option>
+                  </select>
+                </div>
+              </div>
+              <!-- Row 2: Risk & Exit Overlays (4 controls) -->
+              <div class="wb-ctrl-row-4 wb-ctrl-row-sep">
+                <div class="wb-field" id="guru13fTrimPctWrap">
+                  <label for="guru13fTrimPctSelect">Parabolic Trim</label>
+                  <select id="guru13fTrimPctSelect">
+                    <option value="off" selected>OFF (No Trim)</option>
+                    <option value="20">20% Trim</option>
+                    <option value="25">25% Trim</option>
+                    <option value="35">35% Trim</option>
+                    <option value="50">50% Trim</option>
+                    <option value="65">65% Trim</option>
+                  </select>
+                </div>
+                <div class="wb-field" id="guru13fTrimStretchWrap">
+                  <label for="guru13fTrimStretchSelect">Parabolic Trigger</label>
+                  <select id="guru13fTrimStretchSelect" disabled>
+                    <option value="20">+20% vs 50D</option>
+                    <option value="25">+25% vs 50D</option>
+                    <option value="30" selected>+30% vs 50D (Default)</option>
+                    <option value="40">+40% vs 50D</option>
+                  </select>
+                </div>
+                <div class="wb-field" id="guru13fStopLossPctWrap">
+                  <label for="guru13fStopLossPctSelect">Hard Stop-Loss</label>
+                  <select id="guru13fStopLossPctSelect">
+                    <option value="off" selected>OFF (No Stop)</option>
+                    <option value="10">-10% Stop</option>
+                    <option value="15">-15% Stop</option>
+                    <option value="20">-20% Stop</option>
+                    <option value="25">-25% Stop</option>
+                    <option value="30">-30% Stop</option>
+                  </select>
+                </div>
+                <div class="wb-field" id="guru13fStopLossTypeWrap">
+                  <label for="guru13fStopLossTypeSelect">Stop-Loss Type</label>
+                  <select id="guru13fStopLossTypeSelect" disabled>
+                    <option value="trailing" selected>Trailing (Peak)</option>
+                    <option value="fixed">Fixed (Entry)</option>
+                  </select>
+                </div>
+              </div>
+              <!-- Row 3: Window, Tax & Weighting (4 controls) -->
+              <div class="wb-ctrl-row-4 wb-ctrl-row-sep">
+                <div class="wb-field">
+                  <label for="guru13fWindowModeSelect">Window Direction</label>
+                  <select id="guru13fWindowModeSelect">
+                    <option value="trailing" selected>Trailing (Ending Today)</option>
+                    <option value="forward">Forward (From 2022 Start)</option>
+                  </select>
+                </div>
+                <div class="wb-field">
+                  <label for="guru13fHorizonSelect">Analysis Period</label>
+                  <select id="guru13fHorizonSelect">
+                    <option value="5" selected>5 Years (20 Quarters)</option>
+                    <option value="4">4 Years (16 Quarters)</option>
+                    <option value="3">3 Years (12 Quarters)</option>
+                    <option value="2">2 Years (8 Quarters)</option>
+                    <option value="1">1 Year (4 Quarters)</option>
+                  </select>
+                </div>
+                <div class="wb-field">
+                  <label for="guru13fTaxSelect">FIFO Tax Regime</label>
+                  <select id="guru13fTaxSelect">
+                    <option value="us" selected>US FIFO (37% ST / 23.8% LT)</option>
+                    <option value="india">India FIFO (30% ST / 12.5% LT)</option>
+                    <option value="pretax">Pre-Tax (Gross 0%)</option>
+                  </select>
+                </div>
                 <div class="wb-field">
                   <label for="guru13fWeightSelect">Weighting</label>
                   <select id="guru13fWeightSelect">
                     <option value="13f" selected>13F Conviction Wt</option>
                     <option value="equal">Equal Weight (1/N)</option>
-                  </select>
-                </div>
-              </div>
-              <!-- Collapsible Advanced Rules Drawer -->
-              <div id="guru13fAdvBody" class="wb-ctrl-row-2 wb-ctrl-row-sep" style="display:none;background:#f8fafc;border-radius:8px;padding:10px 12px;border:1px solid var(--border);margin-top:10px;">
-                <div class="wb-field">
-                  <label for="guru13fConvictionMultSelect">Conviction Multiplier (≥N× Add)</label>
-                  <select id="guru13fConvictionMultSelect">
-                    <option value="1.5">1.5× Add</option>
-                    <option value="2" selected>2× Add</option>
-                    <option value="3">3× Add</option>
-                  </select>
-                </div>
-                <div class="wb-field" id="guru13fStopLossTypeWrap">
-                  <label for="guru13fStopLossTypeSelect">Stop-Loss Type</label>
-                  <select id="guru13fStopLossTypeSelect">
-                    <option value="trailing" selected>Trailing (Peak)</option>
-                    <option value="fixed">Fixed (Entry)</option>
                   </select>
                 </div>
               </div>
@@ -3124,7 +3133,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.56</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.57</strong></div>
     </footer>
   </div>
 
@@ -3213,7 +3222,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.56";
+    const APP_VERSION = "v13.57";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -10109,10 +10118,12 @@
       if (trimOn) wbState.guru13fLastTrimPct = Number(trimRaw);
       if (stopLossEnabled) wbState.guru13fLastStopPct = Number(slRaw);
       const trimPct = trimOn ? Number(trimRaw) : (wbState.guru13fLastTrimPct || 35);
+      const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
       const stopLossPct = stopLossEnabled ? Number(slRaw) : (wbState.guru13fLastStopPct || 15);
       const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
       const convictionMult = Number(document.getElementById('guru13fConvictionMultSelect')?.value || 2);
       const taxRegime = document.getElementById('guru13fTaxSelect')?.value || 'us';
+      if (typeof syncGuru13fOverlayControls === 'function') syncGuru13fOverlayControls();
 
       const activeMode = (trimOn && stopLossEnabled) ? 'both' : (trimOn ? 'parabolic' : (stopLossEnabled ? 'stoploss' : 'pure'));
       wbState.guru13fActiveRow = activeMode;
@@ -10126,7 +10137,7 @@
       if (btn) btn.disabled = true;
 
       try {
-        const basePayload = { managerId, horizonYears, windowMode, weighting, topN, entryFilter, convictionMult, overlay, trimPct, stopLossEnabled, stopLossType, stopLossPct, taxRegime };
+        const basePayload = { managerId, horizonYears, windowMode, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct, taxRegime };
         const [exitRes, entryRes] = await Promise.all([
           fetch(`${ACTIVE_WORKER_URL}/api/13f/backtest`, {
             method: 'POST',
@@ -10204,9 +10215,13 @@
       if (Number.isFinite(act.trimPct) && act.overlay !== 'pure' && act.overlay !== 'stop_loss') {
         setSelectIfValid('guru13fTrimPctSelect', String(Math.round(act.trimPct)), false);
       }
+      if (Number.isFinite(act.trimStretch50Pct)) {
+        setSelectIfValid('guru13fTrimStretchSelect', String(Math.round(act.trimStretch50Pct)), false);
+      }
       if (act.stopLossType) {
         setSelectIfValid('guru13fStopLossTypeSelect', act.stopLossType, false);
       }
+      if (typeof syncGuru13fOverlayControls === 'function') syncGuru13fOverlayControls();
       if (Number.isFinite(act.stopLossPct) && (act.overlay === 'stop_loss' || act.stopLossEnabled === true)) {
         const slEl = document.getElementById('guru13fStopLossPctSelect');
         if (slEl) {
@@ -10371,6 +10386,7 @@
             const lastS = String(wbState.guru13fLastStopPct || 15);
             if (trimSel) trimSel.value = (rowId === 'parabolic' || rowId === 'both') ? lastT : 'off';
             if (slSel) slSel.value = (rowId === 'stoploss' || rowId === 'both') ? lastS : 'off';
+            if (typeof syncGuru13fOverlayControls === 'function') syncGuru13fOverlayControls();
             if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
             runGuru13fBacktestUI();
           });
@@ -10525,6 +10541,11 @@
         }
       }
       if (varWrap) varWrap.style.opacity = isAdd ? '1' : '0.55';
+      const multSel = document.getElementById('guru13fConvictionMultSelect');
+      const multWrap = document.getElementById('guru13fConvictionMultWrap');
+      const usesMult = cleanEf === 'conviction2x' || cleanEf === 'addLower2x';
+      if (multSel) multSel.disabled = !usesMult;
+      if (multWrap) multWrap.style.opacity = usesMult ? '1' : '0.55';
 
       // Keep Holdings & Quarters rule dropdowns displaying the exact synced active rule
       const matchLabel = `Rule: Match Top (${guru13fRuleName(cleanEf)})`;
@@ -10535,6 +10556,19 @@
         if (mOpt) mOpt.textContent = matchLabel;
         if (opts.syncTableFilters !== false) sel.value = 'match';
       });
+    }
+
+    function syncGuru13fOverlayControls() {
+      const trimOn = (document.getElementById('guru13fTrimPctSelect')?.value || 'off') !== 'off';
+      const slOn = (document.getElementById('guru13fStopLossPctSelect')?.value || 'off') !== 'off';
+      const trigSel = document.getElementById('guru13fTrimStretchSelect');
+      const trigWrap = document.getElementById('guru13fTrimStretchWrap');
+      if (trigSel) trigSel.disabled = !trimOn;
+      if (trigWrap) trigWrap.style.opacity = trimOn ? '1' : '0.55';
+      const slTypeSel = document.getElementById('guru13fStopLossTypeSelect');
+      const slTypeWrap = document.getElementById('guru13fStopLossTypeWrap');
+      if (slTypeSel) slTypeSel.disabled = !slOn;
+      if (slTypeWrap) slTypeWrap.style.opacity = slOn ? '1' : '0.55';
     }
 
     function renderGuru13fQuartersTable(data, overrideLabel = null) {
@@ -10603,6 +10637,7 @@
             entryFilter: effRule,
             overlay: base.config?.overlay || 'pure',
             trimPct: base.config?.trimPct ?? 35,
+            trimStretch50Pct: base.config?.trimStretch50Pct ?? 30,
             taxRegime: base.config?.taxRegime || 'pretax',
           }),
         });
@@ -11183,6 +11218,8 @@
         if (is13fSource) {
           // Only show Buy/Sell Armed or Triggered pills for actually active overlay strategies (never unrelated GARP/Dislocated/Stage 1)
           if (hasParabolicOv) {
+            const trigPct = Number(usiState.trimStretch50Pct || 30);
+            const armPct = Math.max(12, trigPct - 10);
             if (latestTrimEv?.action === 'PARABOLIC_TRIM') {
               overlayPills.push(`<span class="wb-badge wb-badge-buy">⚡ Buy Re-Entry Armed (Waiting ≥20% Pullback / 13F)</span>`);
             } else if (latestTrimEv?.action === 'PARABOLIC_REBUY' && activeGuruRep?.series?.length) {
@@ -11190,17 +11227,17 @@
               const daysAgo = (Date.parse(`${lastBarDate}T00:00:00Z`) - Date.parse(`${latestTrimEv.date}T00:00:00Z`)) / 86400000;
               if (daysAgo <= 14) {
                 overlayPills.push(`<span class="wb-badge wb-badge-buy">▲ Buy Re-Entry Triggered (${escapeHtml(latestTrimEv.date)})</span>`);
-              } else if (f.ext50Pct >= 30) {
-                overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D)</span>`);
-              } else if (f.ext50Pct >= 20) {
-                overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+              } else if (f.ext50Pct >= trigPct) {
+                overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
+              } else if (f.ext50Pct >= armPct) {
+                overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
               } else {
                 overlayPills.push(`<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${fmtP(f.ext50Pct)} vs 50D)</span>`);
               }
-            } else if (f.ext50Pct >= 30) {
-              overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D)</span>`);
-            } else if (f.ext50Pct >= 20) {
-              overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+            } else if (f.ext50Pct >= trigPct) {
+              overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
+            } else if (f.ext50Pct >= armPct) {
+              overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
             } else {
               overlayPills.push(`<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${fmtP(f.ext50Pct)} vs 50D)</span>`);
             }
@@ -11294,6 +11331,7 @@
       const slOnModal = slRawModal !== 'off';
       const overlay = opts.overlay || (trimOnModal ? 'parabolic_earlier' : (slOnModal ? 'stop_loss' : 'pure'));
       const trimPct = Number(opts.trimPct ?? (trimOnModal ? trimRawModal : (wbState.guru13fLastTrimPct || 35)));
+      const trimStretch50Pct = Number(opts.trimStretch50Pct ?? document.getElementById('guru13fTrimStretchSelect')?.value ?? 30);
       const stopLossType = opts.stopLossType || document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
       const stopLossEnabled = opts.stopLossEnabled != null ? Boolean(opts.stopLossEnabled) : slOnModal;
       const stopLossPct = Number(opts.stopLossPct ?? (slOnModal ? slRawModal : (wbState.guru13fLastStopPct || 15)));
@@ -11314,6 +11352,7 @@
       usiState.overlayMode = overlay;
       usiState.stopLossEnabled = stopLossEnabled;
       usiState.trimPct = trimPct;
+      usiState.trimStretch50Pct = trimStretch50Pct;
       usiState.stopLossType = stopLossType;
       usiState.stopLossPct = stopLossPct;
       usiState.horizonYears = horizonYears;
@@ -11345,6 +11384,7 @@
             horizonYears,
             overlay,
             trimPct,
+            trimStretch50Pct,
             stopLossEnabled,
             stopLossType,
             stopLossPct,
@@ -13619,6 +13659,7 @@
         const stopLossEnabled = slRaw !== 'off';
         const overlay = trimOn ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
         const trimPct = trimOn ? Number(trimRaw) : (wbState.guru13fLastTrimPct || 35);
+        const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
         const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
         const stopLossPct = stopLossEnabled ? Number(slRaw) : (wbState.guru13fLastStopPct || 15);
         const convictionMult = Number(document.getElementById('guru13fConvictionMultSelect')?.value || 2);
@@ -13635,7 +13676,7 @@
               id: `13f-live-s-${managerId}`,
               name: sleeveName,
               kind: 'guru13f',
-              guru13f: { managerId, weighting, topN, entryFilter, convictionMult, overlay, trimPct, stopLossEnabled, stopLossType, stopLossPct },
+              guru13f: { managerId, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct },
             },
           }],
         };
@@ -13655,13 +13696,15 @@
         const stopLossEnabled = slRawSave !== 'off';
         const overlay = trimOnSave ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
         const trimPct = trimOnSave ? Number(trimRawSave) : (wbState.guru13fLastTrimPct || 35);
+        const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
         const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
         const stopLossPct = stopLossEnabled ? Number(slRawSave) : (wbState.guru13fLastStopPct || 15);
         const ruleLbl = guru13fRuleName(entryFilter);
         const scopeLbl = topN > 0 ? `Top ${topN}` : 'All';
         const slBadge = stopLossEnabled ? ` + ${stopLossType === 'fixed' ? 'Fixed' : 'Trail'} -${stopLossPct}% Stop` : '';
+        const trigTag = trimStretch50Pct !== 30 ? `@+${trimStretch50Pct}%` : '';
         const ovLbl = overlay === 'parabolic_earlier'
-          ? ` + ${trimPct}% Trim${slBadge}`
+          ? ` + ${trimPct}% Trim${trigTag}${slBadge}`
           : (overlay === 'stop_loss'
             ? slBadge
             : (overlay === '3layer' ? ` + 3L ${trimPct}%${slBadge}` : ''));
@@ -13671,7 +13714,7 @@
           id: `13f-custom-${Date.now().toString(36)}`,
           name: sleeveName,
           kind: 'guru13f',
-          guru13f: { managerId, weighting, topN, entryFilter, overlay, trimPct, stopLossEnabled, stopLossType, stopLossPct },
+          guru13f: { managerId, weighting, topN, entryFilter, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct },
         };
         const existingIdx = wbState.customSaved.findIndex((x) => x.name === sleeveName);
         if (existingIdx >= 0) {
@@ -13695,21 +13738,16 @@
         syncGuru13fEntryControls(e.target.value, { syncTableFilters: true });
         runGuru13fBacktestUI();
       });
-      ['guru13fManagerSelect', 'guru13fWindowModeSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fTrimPctSelect', 'guru13fStopLossTypeSelect', 'guru13fStopLossPctSelect', 'guru13fConvictionMultSelect', 'guru13fTaxSelect'].forEach((id) => {
+      ['guru13fManagerSelect', 'guru13fWindowModeSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fTrimPctSelect', 'guru13fTrimStretchSelect', 'guru13fStopLossTypeSelect', 'guru13fStopLossPctSelect', 'guru13fConvictionMultSelect', 'guru13fTaxSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => {
           if (id === 'guru13fConvictionMultSelect') {
             syncGuru13fEntryControls(document.getElementById('guru13fEntryFilterSelect')?.value || 'all', { syncTableFilters: false });
           }
+          if (id === 'guru13fTrimPctSelect' || id === 'guru13fStopLossPctSelect') {
+            syncGuru13fOverlayControls();
+          }
           runGuru13fBacktestUI();
         });
-      });
-      document.getElementById('guru13fAdvToggleBtn')?.addEventListener('click', () => {
-        const body = document.getElementById('guru13fAdvBody');
-        const btn = document.getElementById('guru13fAdvToggleBtn');
-        if (!body) return;
-        const open = body.style.display === 'none';
-        body.style.display = open ? '' : 'none';
-        if (btn) btn.textContent = open ? '⚙ Advanced Rules ▴' : '⚙ Advanced Rules ▾';
       });
       document.getElementById('wbSaveSleeveTopBtn')?.addEventListener('click', () => {
         document.getElementById('wbSaveStrategyBtn')?.click();
@@ -14330,8 +14368,10 @@
             entryFilter: document.getElementById('guru13fEntryFilterSelect')?.value || 'all',
             activeRow: wbState.guru13fActiveRow || 'pure',
             trimPct: document.getElementById('guru13fTrimPctSelect')?.value || 'off',
+            trimStretch50Pct: document.getElementById('guru13fTrimStretchSelect')?.value || '30',
             stopLossType: document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing',
             stopLossPct: document.getElementById('guru13fStopLossPctSelect')?.value || 'off',
+            convictionMult: document.getElementById('guru13fConvictionMultSelect')?.value || '2',
             taxRegime: document.getElementById('guru13fTaxSelect')?.value || 'us',
             holdingsRuleFilter: document.getElementById('guru13fHoldingsRuleFilter')?.value || 'match',
             holdingsTopFilter: document.getElementById('guru13fHoldingsTopFilter')?.value || 'match',
@@ -14415,16 +14455,20 @@
             wbState.guru13fActiveRow = saved.guru13f.activeRow;
           }
           setSelectIfValid('guru13fTrimPctSelect', saved.guru13f.trimPct || 'off');
+          setSelectIfValid('guru13fTrimStretchSelect', saved.guru13f.trimStretch50Pct || '30');
           setSelectIfValid('guru13fStopLossTypeSelect', saved.guru13f.stopLossType);
           setSelectIfValid('guru13fStopLossPctSelect', saved.guru13f.stopLossPct || 'off');
+          setSelectIfValid('guru13fConvictionMultSelect', saved.guru13f.convictionMult || '2');
           setSelectIfValid('guru13fTaxSelect', saved.guru13f.taxRegime);
           syncGuru13fEntryControls(document.getElementById('guru13fEntryFilterSelect')?.value || 'all', { syncTableFilters: false });
+          syncGuru13fOverlayControls();
           setSelectIfValid('guru13fHoldingsRuleFilter', saved.guru13f.holdingsRuleFilter);
           setSelectIfValid('guru13fHoldingsTopFilter', saved.guru13f.holdingsTopFilter);
           setSelectIfValid('guru13fQuartersRuleFilter', saved.guru13f.quartersRuleFilter);
           setSelectIfValid('guru13fQuartersTopFilter', saved.guru13f.quartersTopFilter);
         } else {
           syncGuru13fEntryControls(document.getElementById('guru13fEntryFilterSelect')?.value || 'all', { syncTableFilters: false });
+          syncGuru13fOverlayControls();
         }
         // 4. Restore Tab 2 PIT controls
         if (saved.pit) {
