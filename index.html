@@ -7743,7 +7743,7 @@
       mountSharedControlsBar();
       syncPeriodRescanSlot();
       syncAgentPillsFromState();
-      if (typeof wbState !== 'undefined' && typeof mountInheritedControlsForView === 'function') mountInheritedControlsForView();
+      if (wbState && typeof mountInheritedControlsForView === 'function') mountInheritedControlsForView();
 
       document.querySelectorAll('[data-ws-view]').forEach((b) => {
         b.classList.toggle('active', b.dataset.wsView === topTab);
@@ -7753,14 +7753,14 @@
       document.querySelectorAll('.ws-view').forEach((v) => v.classList.remove('active'));
       if (topTab === 'builder') {
         document.getElementById('view-builder')?.classList.add('active');
-        if (typeof wbState !== 'undefined' && wbState.pitInlineDirtyFromPit) {
+        if (wbState && wbState.pitInlineDirtyFromPit) {
           wbState.pitInlineDirtyFromPit = false;
           if (wbState.builderMode === 'single') {
             if (typeof previewBuilderScreen === 'function') previewBuilderScreen();
             if (typeof schedulePitInlineMatrix === 'function') schedulePitInlineMatrix(60);
           }
         }
-        if (typeof wbState !== 'undefined' && wbState.guru13fDirtyFromPit) {
+        if (wbState && wbState.guru13fDirtyFromPit) {
           wbState.guru13fDirtyFromPit = false;
           if (wbState.builderMode === 'guru13f' && typeof runGuru13fBacktestUI === 'function') {
             runGuru13fBacktestUI();
@@ -9763,7 +9763,7 @@
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-    const wbState = {
+    var wbState = {
       meta: null,
       builtinStrategies: [],
       builtinPortfolios: [],
