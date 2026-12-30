@@ -14293,20 +14293,18 @@
         const isPureBh = (portfolio?.sleeves || []).every((sl) => sl?.strategy?.sellRule?.mode === 'buy-and-hold');
         let data;
         if (!isPureBh) {
-          // Sequential 1-horizon chunks prevent CF Workers free-tier CPU/503 spikes even with 151-stock All-Passing Waterfall
-          let dBase = null;
-          const cumulative = [];
-          for (const h of [1, 2, 3, 4, 5]) {
-            const dh = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [h] });
-            if (seq !== pitBtReqSeq) return;
-            if (!dBase) dBase = dh;
-            if (Array.isArray(dh?.cumulative)) cumulative.push(...dh.cumulative);
-          }
+          // 4 lightweight sequential chunks isolate heavy 4Y and 5Y sims while minimizing request overhead
+          const dCum1 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [1, 2, 3] });
+          if (seq !== pitBtReqSeq) return;
+          const dCum2 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [4] });
+          if (seq !== pitBtReqSeq) return;
+          const dCum3 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [5] });
+          if (seq !== pitBtReqSeq) return;
           const dCal = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'calendar' });
           if (seq !== pitBtReqSeq) return;
           data = {
-            ...dBase,
-            cumulative,
+            ...dCum1,
+            cumulative: [...(dCum1.cumulative || []), ...(dCum2.cumulative || []), ...(dCum3.cumulative || [])],
             calendarYears: dCal.calendarYears || [],
           };
         } else {
