@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.59)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.60)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1701,8 +1701,24 @@
     .wb-ctrl-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     .wb-ctrl-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     .wb-ctrl-row-sep { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .wf-row-tag { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-secondary); flex-wrap: wrap; }
+    .wf-flow-pill { display: inline-flex; align-items: center; gap: 4px; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 800; }
+    .wf-flow-pill.exit { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .wf-pair { position: relative; background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .wf-pair.active-entry { border-color: #cbd5e1; border-left: 3px solid #0f766e; }
+    .wf-pair.active-exit { border-color: #cbd5e1; border-left: 3px solid #b45309; }
+    .wf-pair.stage-off { background: #f8fafc; border-left: 3px solid #cbd5e1; }
+    .wf-pair label { font-size: 10px; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.03em; display: flex; align-items: center; justify-content: space-between; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wf-stage-badge { font-size: 9px; font-weight: 800; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 4px; padding: 0 4px; line-height: 1.4; flex-shrink: 0; }
+    .wf-stage-badge.exit { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .wf-stage-badge.off { color: var(--ink-secondary); background: #f1f5f9; border-color: var(--border); }
+    .wf-arrow { position: absolute; right: -9px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; border-radius: 999px; background: #fff; border: 1px solid var(--border-strong); color: #0f766e; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); pointer-events: none; }
+    .wf-arrow.exit { color: #b45309; }
+    .wf-pair select.wf-sub-select { height: 30px; font-size: 11.5px; font-weight: 600; color: #334155; }
+    .wf-pair select:disabled { opacity: 0.65; cursor: not-allowed; background: #f1f5f9; color: #94a3b8; }
     @media (max-width: 960px) {
       .wb-ctrl-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wf-arrow { display: none; }
     }
     @media (max-width: 820px) {
       .wb-steps-grid, .wb-kpi-grid, .wb-board-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1726,7 +1742,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.59</span>
+        <span class="version-badge" id="versionBadge">v13.60</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1834,39 +1850,183 @@
           </div>
         </div>
 
-        <!-- ── MODE A: UNIFIED SINGLE STRATEGY (3-ROW PARITY CONTROL CARD + COLLAPSIBLE ADVANCED RULES) ── -->
+        <!-- ── MODE A: STANDARDIZED OPTION A 4×4 PAIRED INLINE WATERFALL CONTROLS (NO ADVANCED DRAWER) ── -->
         <div class="wb-card" id="wbSingleModeWrap">
           <div class="wb-card-head" style="margin-bottom:8px;">
             <div style="flex:1 1 320px;min-width:0;">
-              <div class="wb-card-title" id="wbQuickTitle">⚡ PIT Strategy Controls (Zero Survivorship)</div>
-              <div class="wb-card-sub">Strictly causal PIT rules — click any row in the Entry-Criteria or Exit-Rule comparison tables below to switch active rules.</div>
+              <div class="wb-card-title" id="wbQuickTitle">⚡ PIT Strategy Controls (Zero-Survivorship Waterfall)</div>
+              <div class="wb-card-sub">Strict left-to-right pass/fail waterfall (Stage 1 → 2 → 3). Click any row in the Entry-Waterfall or Exit-Rule table below to switch active rules.</div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0;margin-left:auto;">
-              <button type="button" class="wb-btn-secondary" id="wbToggleAdvRulesBtn" style="height:30px;font-size:12px;padding:0 10px;">⚙ Advanced Rules ▾</button>
-              <button type="button" class="wb-btn-secondary" id="wbSaveSleeveTopBtn" style="height:30px;font-size:12px;padding:0 10px;" title="Save active PIT strategy as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
+              <button type="button" class="wb-btn-secondary" id="wbSaveSleeveTopBtn" style="height:30px;font-size:12px;padding:0 10px;" title="Save active PIT waterfall strategy as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
             </div>
           </div>
+
+          <input type="hidden" id="wbScreenType" value="garp" />
+          <input type="hidden" id="wbStrategyName" value="GARP Compounders" />
+
           <div id="wbQuickControlBar">
-            <!-- Row 1: Common Portfolio & Risk (identical order to 13F) -->
-            <div class="wb-ctrl-row-3">
-              <div class="wb-field">
-                <label for="wbQuickTopN">Holdings Scope</label>
-                <select id="wbQuickTopN">
-                  <option value="10">Top 10 Positions</option>
-                  <option value="15" selected>Top 15 Positions</option>
-                  <option value="20">Top 20 Positions</option>
-                  <option value="25">Top 25 Positions</option>
+            <!-- Row 1: Scope & Universe + Left-to-Right Entry Waterfall (4 cols) -->
+            <div class="wf-row-tag">
+              <span>Row 1 · Scope &amp; Entry Waterfall</span>
+              <span class="wf-flow-pill">S1 Price → S2 Fundamentals → S3 Dissonance (Pass/Fail · PIT MCap)</span>
+            </div>
+            <div class="wb-ctrl-row-4">
+              <div class="wf-pair">
+                <div class="wb-field">
+                  <label for="wbQuickTopN">Holdings Scope</label>
+                  <select id="wbQuickTopN">
+                    <option value="10">Top 10 Positions</option>
+                    <option value="15" selected>Top 15 Positions</option>
+                    <option value="20">Top 20 Positions</option>
+                    <option value="25">Top 25 Positions</option>
+                    <option value="0">All Passing Stocks</option>
+                  </select>
+                </div>
+                <select id="wbQuickUniverse" class="wf-sub-select" aria-label="Stock Universe" title="Zero-survivorship PIT pool or thematic universe">
+                  <option value="tech-pit" selected>Pure Tech PIT Pool (151)</option>
+                  <option value="tech-150">Current Top 150 Tech</option>
+                  <option value="tech-100">Current Top 100 Tech</option>
+                  <option value="ndx-100">NASDAQ-100 (100)</option>
+                  <option value="ai-semis">AI Semis (15)</option>
+                  <option value="cloud-cyber">Cloud &amp; Cyber (12)</option>
+                  <option value="mag-7">Magnificent 7 (7)</option>
+                  <option value="custom">Custom Tickers...</option>
                 </select>
               </div>
+              <div class="wf-pair active-entry" id="wfEntryPriceBox">
+                <div class="wb-field">
+                  <label for="wfEntryPriceMode"><span>Entry · Price Action</span><span class="wf-stage-badge" id="wfEntryPriceBadge">S1</span></label>
+                  <select id="wfEntryPriceMode">
+                    <option value="off">OFF (Skip Stage)</option>
+                    <option value="uptrend" selected>Uptrend (&gt;200D MA)</option>
+                    <option value="pullback">Pullback (Off 52W High)</option>
+                    <option value="pullback_stab">Pullback + Stabilizing</option>
+                    <option value="breakout">Fresh Breakout (MA)</option>
+                  </select>
+                </div>
+                <select id="wfEntryPriceParam" class="wf-sub-select" aria-label="Entry Price Action Filter"></select>
+                <span class="wf-arrow">→</span>
+              </div>
+              <div class="wf-pair active-entry" id="wfEntryFundBox">
+                <div class="wb-field">
+                  <label for="wfEntryFundMode"><span>Entry · Fundamentals</span><span class="wf-stage-badge" id="wfEntryFundBadge">S2</span></label>
+                  <select id="wfEntryFundMode">
+                    <option value="off">OFF (Skip Stage)</option>
+                    <option value="earnings_peg" selected>Earnings &amp; PEG Quality</option>
+                    <option value="accel_rev">Accelerating Revenue</option>
+                    <option value="intact_comp">Intact Compounder</option>
+                    <option value="turnaround">Turnaround (Neg→Pos)</option>
+                  </select>
+                </div>
+                <select id="wfEntryFundParam" class="wf-sub-select" aria-label="Entry Fundamentals Filter"></select>
+                <span class="wf-arrow">→</span>
+              </div>
+              <div class="wf-pair stage-off" id="wfEntryDissBox">
+                <div class="wb-field">
+                  <label for="wfEntryDissMode"><span>Entry · Dissonance</span><span class="wf-stage-badge off" id="wfEntryDissBadge">OFF</span></label>
+                  <select id="wfEntryDissMode">
+                    <option value="off" selected>OFF (Skip Stage)</option>
+                    <option value="val_reset">Valuation Reset (P/S)</option>
+                    <option value="bathwater">Bathwater Selloff</option>
+                    <option value="no_bubble">Exclude Bubble Peak</option>
+                  </select>
+                </div>
+                <select id="wfEntryDissParam" class="wf-sub-select" aria-label="Entry Dissonance Filter" disabled></select>
+              </div>
+            </div>
+
+            <div id="wbCustomTickersBar" style="display:none;margin-top:8px;">
+              <div class="wb-field">
+                <label for="wbCustomTickers">Custom Tickers (comma-separated)</label>
+                <input id="wbCustomTickers" type="text" placeholder="NVDA, AMD, AVGO, MSFT, META, CRWD..." style="height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:7px;font-size:12.5px;" />
+              </div>
+            </div>
+
+            <!-- Row 2: Left-to-Right Exit Waterfall + Idle Cash Redeploy (4 cols) -->
+            <div class="wb-ctrl-row-sep" style="margin-top:10px;padding-top:9px;">
+              <div class="wf-row-tag">
+                <span>Row 2 · Exit Waterfall (100% Cash Exit) &amp; Redeploy</span>
+                <span class="wf-flow-pill exit">S1 Price AND S2 Fundamentals AND S3 Dissonance</span>
+              </div>
+              <div class="wb-ctrl-row-4">
+                <div class="wf-pair active-exit" id="wfExitPriceBox">
+                  <div class="wb-field">
+                    <label for="wfExitPriceMode"><span>Exit · Price Action</span><span class="wf-stage-badge exit" id="wfExitPriceBadge">S1</span></label>
+                    <select id="wfExitPriceMode">
+                      <option value="off">OFF (Skip Stage)</option>
+                      <option value="below50" selected>Crack Below 50DMA</option>
+                      <option value="below10">Crack Below 10DMA</option>
+                      <option value="below200">Crack Below 200DMA</option>
+                    </select>
+                  </div>
+                  <select id="wfExitPriceParam" class="wf-sub-select" aria-label="Exit Price Action Trigger"></select>
+                  <span class="wf-arrow exit">→</span>
+                </div>
+                <div class="wf-pair active-exit" id="wfExitFundBox">
+                  <div class="wb-field">
+                    <label for="wfExitFundMode"><span>Exit · Fundamentals</span><span class="wf-stage-badge exit" id="wfExitFundBadge">S2</span></label>
+                    <select id="wfExitFundMode">
+                      <option value="off">OFF (Skip Stage)</option>
+                      <option value="breakdown" selected>Earnings / Rev Breakdown</option>
+                      <option value="rev_decel">Revenue Decel Only</option>
+                      <option value="margin_drop">Op Margin Compression</option>
+                      <option value="broken_peg">Broken PEG</option>
+                    </select>
+                  </div>
+                  <select id="wfExitFundParam" class="wf-sub-select" aria-label="Exit Fundamentals Trigger"></select>
+                  <span class="wf-arrow exit">→</span>
+                </div>
+                <div class="wf-pair stage-off" id="wfExitDissBox">
+                  <div class="wb-field">
+                    <label for="wfExitDissMode"><span>Exit · Dissonance</span><span class="wf-stage-badge off" id="wfExitDissBadge">OFF</span></label>
+                    <select id="wfExitDissMode">
+                      <option value="off" selected>OFF (Skip Stage)</option>
+                      <option value="ps_blowout">Multiple Blowout (P/S)</option>
+                      <option value="euphoria">Euphoria Divergence</option>
+                    </select>
+                  </div>
+                  <select id="wfExitDissParam" class="wf-sub-select" aria-label="Exit Dissonance Trigger" disabled></select>
+                </div>
+                <div class="wf-pair" id="wfCashBox">
+                  <div class="wb-field">
+                    <label for="wbQuickCashMode">Idle Cash Redeploy</label>
+                    <select id="wbQuickCashMode">
+                      <option value="fresh-scan-60d" selected>Fresh-Scan Replacement</option>
+                      <option value="same-basket-60d">Same-Basket Rebuy</option>
+                      <option value="none">Hold Cash (5% T-Bill)</option>
+                    </select>
+                  </div>
+                  <select id="wfRedeployParam" class="wf-sub-select" aria-label="Redeploy Wait and Tranche Size">
+                    <option value="30:3" selected>30d Wait · 3 Buys/Tranche</option>
+                    <option value="60:3">60d Wait · 3 Buys/Tranche</option>
+                    <option value="30:5">30d Wait · 5 Buys/Tranche</option>
+                    <option value="60:5">60d Wait · 5 Buys/Tranche</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: Parabolic Trim & Hard Stop-Loss (100% identical to 13F Row 2) -->
+            <div class="wb-ctrl-row-4 wb-ctrl-row-sep">
               <div class="wb-field" id="wbQuickTrimPctWrap">
                 <label for="wbQuickTrimPct">Parabolic Trim</label>
                 <select id="wbQuickTrimPct">
                   <option value="off">OFF (No Trim)</option>
                   <option value="20">20% Trim</option>
                   <option value="25">25% Trim</option>
-                  <option value="35">35% Trim</option>
-                  <option value="50" selected>50% Trim</option>
+                  <option value="35" selected>35% Trim</option>
+                  <option value="50">50% Trim</option>
                   <option value="65">65% Trim</option>
+                </select>
+              </div>
+              <div class="wb-field">
+                <label for="wbQuickTrimStretch">Parabolic Trigger</label>
+                <select id="wbQuickTrimStretch">
+                  <option value="20">+20% vs 50D (Earlier)</option>
+                  <option value="25">+25% vs 50D</option>
+                  <option value="30" selected>+30% vs 50D (Default)</option>
+                  <option value="40">+40% vs 50D (Wider)</option>
                 </select>
               </div>
               <div class="wb-field" id="wbQuickStopLossWrap">
@@ -1880,9 +2040,17 @@
                   <option value="30">-30% Stop</option>
                 </select>
               </div>
+              <div class="wb-field">
+                <label for="wbQuickStopLossType">Stop-Loss Type</label>
+                <select id="wbQuickStopLossType" disabled>
+                  <option value="trailing" selected>Trailing (Peak)</option>
+                  <option value="fixed">Fixed (Entry)</option>
+                </select>
+              </div>
             </div>
-            <!-- Row 2: Common Backtest Window & Tax (identical order to 13F, synced with Tab 2) -->
-            <div class="wb-ctrl-row-3 wb-ctrl-row-sep">
+
+            <!-- Row 4: Window, Tax & Benchmark (100% identical to 13F Row 3) -->
+            <div class="wb-ctrl-row-4 wb-ctrl-row-sep">
               <div class="wb-field">
                 <label for="wbWindowModeSelect">Window Direction</label>
                 <select id="wbWindowModeSelect">
@@ -1908,277 +2076,21 @@
                   <option value="pretax">Pre-Tax (Gross 0%)</option>
                 </select>
               </div>
-            </div>
-            <!-- Row 3: PIT Mode-Specific Controls -->
-            <div class="wb-ctrl-row-3 wb-ctrl-row-sep">
               <div class="wb-field">
-                <label for="wbQuickUniverse">Universe</label>
-                <select id="wbQuickUniverse">
-                  <option value="tech-pit">Pure Tech PIT Pool (151)</option>
-                  <option value="tech-150">Current Top 150 Tech</option>
-                  <option value="tech-100">Current Top 100 Tech</option>
-                  <option value="ndx-100">NASDAQ-100 (100)</option>
-                  <option value="ai-semis">AI Semis (15)</option>
-                  <option value="cloud-cyber">Cloud &amp; Cyber (12)</option>
-                  <option value="mag-7">Magnificent 7 (7)</option>
-                  <option value="custom">Custom Tickers...</option>
-                </select>
-              </div>
-              <div class="wb-field">
-                <label for="wbQuickSellMode">Sell / Exit Rule</label>
-                <select id="wbQuickSellMode">
-                  <option value="3-layer">3-Layer Trim + Fund Exit</option>
-                  <option value="parabolic_earlier">Parabolic Trim (≥+30% vs 50D)</option>
-                  <option value="fundamental-stop">Fundamentals &amp;/or Stop-Loss</option>
-                  <option value="buy-and-hold">Pure Buy &amp; Hold</option>
-                </select>
-              </div>
-              <div class="wb-field" id="wbQuickCashModeWrap">
-                <label for="wbQuickCashMode">Idle Cash Redeploy</label>
-                <select id="wbQuickCashMode">
-                  <option value="fresh-scan-60d">Fresh-Scan (60d)</option>
-                  <option value="same-basket-60d">Same-Basket (60d)</option>
-                  <option value="none">Hold Cash (5%)</option>
+                <label for="wbBenchmarkSelect">Benchmark</label>
+                <select id="wbBenchmarkSelect">
+                  <option value="XLK" selected>XLK (Tech Sector)</option>
+                  <option value="QQQ">QQQ (Nasdaq-100)</option>
+                  <option value="SPY">SPY (S&amp;P 500)</option>
+                  <option value="^NDX">^NDX (Index)</option>
                 </select>
               </div>
             </div>
           </div>
-          <div id="wbActiveModeSummary" style="font-size:11.5px;color:var(--ink-secondary);margin-top:4px;display:none;"></div>
-          <div class="wb-steps-grid" id="wbAdvStepsGrid" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-            <!-- Step 1: Custom Tickers only (Universe lives in top bar; PIT cutoff defaults silently for parity) -->
-            <div class="wb-step" id="wbStep1Card" style="display:none;">
-              <div class="wb-step-head"><span class="wb-step-num">1</span><span class="wb-step-title">Custom Ticker List</span></div>
-              <div class="wb-fields">
-                <div class="wb-field full" style="display:none;">
-                  <label for="wbUniverse">Stock Universe</label>
-                  <select id="wbUniverse">
-                    <option value="tech-pit">Pure Tech PIT Pool (151 incl. fallen angels)</option>
-                    <option value="tech-150">Current Top 150 Pure Tech</option>
-                    <option value="tech-100">Current Top 100 Pure Tech</option>
-                    <option value="ndx-100">NASDAQ-100 (100 stocks)</option>
-                    <option value="ai-semis">AI Semiconductors (15 stocks)</option>
-                    <option value="cloud-cyber">Cloud &amp; Cybersecurity (12 stocks)</option>
-                    <option value="mag-7">Magnificent 7 (7 stocks)</option>
-                    <option value="custom">Custom Tickers</option>
-                  </select>
-                </div>
-                <div class="wb-field full" id="wbPitMcapWrap" style="display:none;">
-                  <label for="wbPitTopMcap">PIT Market-Cap Cutoff at Each Start Date</label>
-                  <select id="wbPitTopMcap">
-                    <option value="100" selected>Top 100 of 151 Pool by PIT Market Cap (zero survivorship)</option>
-                    <option value="50">Top 50 of 151 Pool by PIT Market Cap (mega-cap focus)</option>
-                    <option value="150">Top 150 of 151 Pool by PIT Market Cap (broad tech)</option>
-                    <option value="0">All 151 Stocks in Pool (no cap cutoff)</option>
-                  </select>
-                  <div style="font-size:11px;color:var(--ink-secondary);margin-top:4px;">Ranks all 151 pool stocks (incl. fallen angels) by historical market cap on each backtest start date and screens only the Top N.</div>
-                </div>
-                <div class="wb-field full" id="wbUniverseFixedNote" style="display:none;">
-                  <div class="wb-step-note" id="wbUniverseFixedNoteText">Fixed thematic universe — PIT market-cap cutoff does not apply.</div>
-                </div>
-                <div class="wb-field full" id="wbCustomTickersWrap" style="display:none;">
-                  <label for="wbCustomTickers">Custom Tickers (comma-separated)</label>
-                  <input id="wbCustomTickers" type="text" placeholder="NVDA, AMD, AVGO, MSFT, META, CRWD..." />
-                </div>
-              </div>
-            </div>
 
-            <!-- Step 2: Screen Criteria (locked to active selected strategy) -->
-            <div class="wb-step" id="wbStep2Card">
-              <div class="wb-step-head"><span class="wb-step-num">2</span><span class="wb-step-title" id="wbStep2Title">Screen Criteria (Fundamental + Technical)</span></div>
-              <div class="wb-fields">
-                <div class="wb-field full" style="display:none;">
-                  <label for="wbScreenType">Screen Archetype</label>
-                  <select id="wbScreenType">
-                    <option value="garp">GARP Compounders (Trend + PEG + EPS/MRQ)</option>
-                    <option value="dislocated">Dislocated Compounders (52W Drop + Accel)</option>
-                    <option value="combo">GARP + Dislocated (Highest Score Across Both)</option>
-                  </select>
-                </div>
-                <div class="wb-field" data-screen-for="garp,combo">
-                  <label for="wbMinEpsYoY">Min EPS Growth YoY (%)</label>
-                  <input id="wbMinEpsYoY" type="number" min="-50" max="200" step="5" value="10" />
-                </div>
-                <div class="wb-field" data-screen-for="garp,combo">
-                  <label for="wbMaxPeg">Max Effective PEG</label>
-                  <input id="wbMaxPeg" type="number" min="0.2" max="10" step="0.1" value="3.5" />
-                </div>
-                <div class="wb-field" data-screen-for="dislocated,combo">
-                  <label for="wbMinDrop52">Min 52W Drop %</label>
-                  <input id="wbMinDrop52" type="number" min="5" max="60" step="5" value="20" />
-                </div>
-                <div class="wb-field" data-screen-for="garp,dislocated,combo">
-                  <label for="wbMaxPe">Max TTM P/E (blank = any)</label>
-                  <input id="wbMaxPe" type="number" min="5" max="200" step="5" placeholder="Any" />
-                </div>
-                <div class="wb-field" data-screen-for="garp,combo">
-                  <label for="wbMaxExt50">Max 50DMA Stretch (%)</label>
-                  <input id="wbMaxExt50" type="number" min="0" max="60" step="5" value="25" />
-                </div>
-                <div class="wb-field" data-screen-for="garp,dislocated,combo">
-                  <label for="wbMinMrqRevYoY">Min MRQ Rev YoY % (blank = any)</label>
-                  <input id="wbMinMrqRevYoY" type="number" min="-50" max="200" step="5" placeholder="Any" />
-                </div>
-                <div class="wb-field" data-screen-for="dislocated,combo">
-                  <label for="wbMaxSalesDecelPp">Min QoQ Rev YoY Δ (pp)</label>
-                  <input id="wbMaxSalesDecelPp" type="number" min="-50" max="10" step="2" value="-10" />
-                </div>
-                <div class="wb-field full">
-                  <div class="wb-check-row">
-                    <label class="wb-check" data-screen-for="garp,combo"><input type="checkbox" id="wbAbove200" checked /> Above 200DMA</label>
-                    <label class="wb-check" data-screen-for="dislocated,combo"><input type="checkbox" id="wbCapexPass" checked /> CapEx Margin Pass</label>
-                    <label class="wb-check" data-screen-for="dislocated,combo"><input type="checkbox" id="wbStabilizingOnly" /> Stabilizing Only (≥20D)</label>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div id="wbActiveModeSummary" style="font-size:11.5px;color:#334155;margin-top:9px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);line-height:1.4;"></div>
 
-            <!-- Step 3: Buy / Re-entry Recipe (only applies to 3-Layer Trim mode) -->
-            <div class="wb-step" id="wbStep3Card">
-              <div class="wb-step-head"><span class="wb-step-num">3</span><span class="wb-step-title">3-Layer Re-Entry Recipe</span></div>
-              <div class="wb-step-note" id="wbStep3BhNote" style="display:none;">Inactive in current mode.</div>
-              <div class="wb-fields" id="wbStep3Fields">
-                <div class="wb-field full">
-                  <label for="wbBuyMode" id="wbBuyModeLabel">Re-Entry Rule After a 50% Trim</label>
-                  <select id="wbBuyMode">
-                    <option value="cooldown-reclaim">Cooldown ≤ +5% vs 50DMA &amp; Reclaim 20DMA</option>
-                    <option value="day0-only">Day-0 Entry Only (No Re-Adds)</option>
-                  </select>
-                </div>
-                <div class="wb-field">
-                  <label for="wbReaddMaxExt50">Re-Add Max 50DMA Stretch (%)</label>
-                  <input id="wbReaddMaxExt50" type="number" min="-10" max="20" step="1" value="5" />
-                </div>
-                <div class="wb-field full">
-                  <div class="wb-check-row">
-                    <label class="wb-check"><input type="checkbox" id="wbNeverRebuyHigher" checked /> Never Rebuy Above Last Trim Price</label>
-                    <label class="wb-check"><input type="checkbox" id="wbReaddRequireMa20" checked /> Require Above 20DMA on Re-Add</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Step 4: 3-Layer Trim Threshold & Guards (Trading Mode & Trim Size live in top bar) -->
-            <div class="wb-step" id="wbStep4Card">
-              <div class="wb-step-head"><span class="wb-step-num">4</span><span class="wb-step-title">3-Layer Trim Threshold &amp; Guards</span></div>
-              <div class="wb-fields">
-                <div class="wb-field full" style="display:none;">
-                  <label for="wbSellMode">Active Trading Mode</label>
-                  <select id="wbSellMode">
-                    <option value="3-layer">3-Layer Trim (Parabolic Trim + Fund Exit)</option>
-                    <option value="parabolic_earlier">Parabolic Trim (≥+30% vs 50D · Rebuy ≥20% Pullback)</option>
-                    <option value="fundamental-stop">Fundamentals &amp;/or Stop-Loss Exit (No Parabolic Trims)</option>
-                    <option value="buy-and-hold">Pure Buy &amp; Hold (No Active Trading)</option>
-                  </select>
-                </div>
-                <div class="wb-field" id="wbTrimStretchWrap">
-                  <div>
-                    <label for="wbTrimStretch">Arm Trim Above 50DMA (%)</label>
-                    <input id="wbTrimStretch" type="number" min="8" max="50" step="2" value="20" />
-                  </div>
-                  <div style="display:none;">
-                    <label for="wbTrimFractionSelect">Parabolic Trim Size</label>
-                    <select id="wbTrimFractionSelect">
-                      <option value="20">20% Trim</option>
-                      <option value="25">25% Trim</option>
-                      <option value="35">35% Trim</option>
-                      <option value="50" selected>50% Trim</option>
-                      <option value="65">65% Trim</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="wb-field">
-                  <label for="wbExitBelow50Pct">Fund Exit Below 50DMA (%)</label>
-                  <input id="wbExitBelow50Pct" type="number" min="1" max="25" step="1" value="6" />
-                </div>
-                <div class="wb-field full" id="wbSellGuardsWrap">
-                  <div class="wb-check-row">
-                    <label class="wb-check" id="wbGarpExitGuardLabel"><input type="checkbox" id="wbGarpExitGuard" checked /> GARP Criteria Exit Guard</label>
-                    <label class="wb-check"><input type="checkbox" id="wbTaxTrimGuard" /> Tax-Aware Trim Guard</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Step 4B: Composable Fundamental & Hard Stop-Loss Exit Rules (available in ALL active modes) -->
-            <div class="wb-step" id="wbStep4FundStopCard" style="display:none;">
-              <div class="wb-step-head"><span class="wb-step-num">4B</span><span class="wb-step-title">Fundamental &amp; Stop-Loss Exit (Composable)</span></div>
-              <div class="wb-fields">
-                <div class="wb-field full">
-                  <div class="wb-check-row">
-                    <label class="wb-check"><input type="checkbox" id="wbUseFundExit" checked /> Fundamental Deterioration Exit (EPS YoY &lt; 0% or QoQ Rev Δ &lt; -12pp)</label>
-                    <label class="wb-check"><input type="checkbox" id="wbUseStopLoss" /> Hard Stop-Loss Exit (100% Cash)</label>
-                  </div>
-                </div>
-                <div class="wb-field" id="wbStopLossTypeWrap">
-                  <label for="wbStopLossType">Stop-Loss Reference</label>
-                  <select id="wbStopLossType">
-                    <option value="trailing" selected>Trailing Stop (from Peak High)</option>
-                    <option value="fixed">Fixed Stop (from Entry Cost)</option>
-                  </select>
-                </div>
-                <div class="wb-field" id="wbStopLossPctWrap">
-                  <label for="wbStopLossPct">Stop-Loss Threshold (%)</label>
-                  <input id="wbStopLossPct" type="number" min="5" max="40" step="1" value="15" />
-                </div>
-                <div class="wb-field full" id="wbFundStopGarpGuardWrap">
-                  <div class="wb-check-row">
-                    <label class="wb-check"><input type="checkbox" id="wbFundStopGarpGuard" checked /> GARP Criteria Exit Guard (skip fundamental exit if EPS &amp; PEG still pass)</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Step 5: Cash Redeploy Wait Window (Cash Mode lives in top bar) -->
-            <div class="wb-step" id="wbStep5Card">
-              <div class="wb-step-head"><span class="wb-step-num">5</span><span class="wb-step-title">Cash Redeploy Wait Window</span></div>
-              <div class="wb-step-note" id="wbStep5BhNote" style="display:none;">Inactive in Pure Buy &amp; Hold mode — 100% invested from Day 0 with no trim/exit cash.</div>
-              <div class="wb-fields" id="wbStep5Fields">
-                <div class="wb-field full" style="display:none;">
-                  <label for="wbCashMode">Idle Trim / Exit Cash Deployment</label>
-                  <select id="wbCashMode">
-                    <option value="fresh-scan-60d">Fresh-Scan PIT Replacement (Re-run Screen)</option>
-                    <option value="same-basket-60d">Same-Basket Rebuy (Add to Active Holdings)</option>
-                    <option value="none">Hold Cash (Earn 5% T-Bill Yield)</option>
-                  </select>
-                </div>
-                <div class="wb-field" id="wbWaitDaysWrap">
-                  <label for="wbWaitDays">Redeploy Wait (Trading Days)</label>
-                  <input id="wbWaitDays" type="number" min="5" max="180" step="5" value="60" />
-                </div>
-                <div class="wb-field">
-                  <label for="wbFreshScanBuyCount" title="When trimmed/exited cash matures after the wait window in Fresh-Scan mode, split that cash tranche equally across the top N new stocks from that day's PIT screen.">Fresh-Scan Buys / Tranche</label>
-                  <input id="wbFreshScanBuyCount" type="number" min="1" max="10" step="1" value="3" title="When trimmed/exited cash matures after the wait window in Fresh-Scan mode, split that cash tranche equally across the top N new stocks from that day's PIT screen." />
-                </div>
-                <div class="wb-field full">
-                  <label for="wbCashYieldPct">Idle Cash T-Bill Yield (%/yr)</label>
-                  <input id="wbCashYieldPct" type="number" min="0" max="12" step="0.5" value="5" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Step 6: Save Strategy (Max Holdings lives in top bar) -->
-            <div class="wb-step" id="wbStep6Card">
-              <div class="wb-step-head"><span class="wb-step-num">6</span><span class="wb-step-title">Save Strategy</span></div>
-              <div class="wb-fields">
-                <div class="wb-field" style="display:none;">
-                  <label for="wbTopN">Max Holdings (Equal Weight)</label>
-                  <input id="wbTopN" type="number" min="3" max="30" step="1" value="15" />
-                </div>
-                <div class="wb-field full">
-                  <label for="wbStrategyName">Strategy Name</label>
-                  <input id="wbStrategyName" type="text" value="GARP Compounders" />
-                </div>
-                <div class="wb-field full">
-                  <div class="wb-check-row" style="justify-content:space-between;">
-                    <span id="wbSaveStrategyHint" style="font-size:11.5px;color:var(--ink-secondary);">Saved strategies become selectable sleeves in Multi-Sleeve Portfolios &amp; Copilot.</span>
-                    <button type="button" class="wb-btn-secondary" id="wbSaveStrategyBtn" style="height:30px;font-size:11.5px;padding:0 10px;">✓ Save Strategy</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="wb-actions-bar" style="margin-top:14px;">
+          <div class="wb-actions-bar" style="margin-top:11px;">
             <span id="wbBuilderStatus" style="font-size:12px;color:var(--ink-secondary);">Ready — zero LLM tokens for PIT screening &amp; backtesting.</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="wb-btn-secondary" id="wbOpenLiveBoardBtn" style="height:32px;font-size:12px;padding:0 12px;">📋 Check Today's Actions</button>
@@ -2634,7 +2546,7 @@
           <div id="pitQuickControlsBar" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
               <span style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.03em;">⚡ Active Strategy Rules (synced with Builder — auto-runs on change)</span>
-              <button type="button" class="wb-btn-secondary" id="pitEditAdvRulesBtn" style="height:26px;font-size:11px;padding:0 9px;">⚙ Advanced Screen Rules →</button>
+              <button type="button" class="wb-btn-secondary" id="pitEditAdvRulesBtn" style="height:26px;font-size:11px;padding:0 9px;">⚡ Edit Waterfall Rules →</button>
             </div>
             <div class="wb-fields" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));">
               <div class="wb-field">
@@ -3147,7 +3059,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.59</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.60</strong></div>
     </footer>
   </div>
 
@@ -3237,7 +3149,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.59";
+    const APP_VERSION = "v13.60";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9699,6 +9611,12 @@
                   pitTopMcap: st.pitTopMcap,
                   screenType: st.screen.type,
                   topN: st.screen.topN,
+                  entryWaterfall: st.entryWaterfall,
+                  exitWaterfall: st.exitWaterfall,
+                  parabolicTrimEnabled: st.sellRule.parabolicTrimEnabled,
+                  benchmark: document.getElementById('wbBenchmarkSelect')?.value || document.getElementById('pitBenchmarkSelect')?.value || 'XLK',
+                  windowMode: document.getElementById('wbWindowModeSelect')?.value || 'trailing',
+                  horizonYears: Number(document.getElementById('wbHorizonSelect')?.value || 3),
                   minEpsYoY: st.screen.minEpsYoY,
                   maxPeg: st.screen.maxPeg,
                   maxPe: st.screen.maxPe,
@@ -9879,7 +9797,8 @@
       ],
       activePresetId: 'garp-15',
       activeSavedId: 'garp-15',
-      pitLastTrimPct: 50,
+      pitLastTrimPct: 35,
+      pitLastStopPct: 15,
       returnTarget: 'live',
       pitResult: null,
       pinnedRuns: [],
@@ -9983,67 +9902,313 @@
       return [...bi, ...savedSingles];
     }
 
-    function syncQuickControlBarFromForm() {
-      const uVal = document.getElementById('wbUniverse')?.value || 'tech-pit';
-      const nVal = String(document.getElementById('wbTopN')?.value || '15');
-      const sVal = document.getElementById('wbSellMode')?.value || '3-layer';
-      const tVal = String(document.getElementById('wbTrimFractionSelect')?.value || '50');
-      const useSL = Boolean(document.getElementById('wbUseStopLoss')?.checked);
-      const slPctVal = String(Math.round(Number(document.getElementById('wbStopLossPct')?.value || 15)));
-      const cVal = document.getElementById('wbCashMode')?.value || 'fresh-scan-60d';
-      const waitDays = Math.max(5, Number(document.getElementById('wbWaitDays')?.value || 60));
+    const WF_ENTRY_PARAMS = {
+      price: {
+        off: [{ v: 'off', l: '— Stage Off' }],
+        uptrend: [
+          { v: '12', l: '≤ +12% vs 50D (Coiled)' },
+          { v: '20', l: '≤ +20% vs 50D' },
+          { v: '25', l: '≤ +25% vs 50D (Default)' },
+          { v: '999', l: 'Any Extension' },
+        ],
+        pullback: [
+          { v: '15', l: '≥ 15% Off 52W High' },
+          { v: '20', l: '≥ 20% Off 52W High' },
+          { v: '25', l: '≥ 25% Off 52W High' },
+          { v: '35', l: '≥ 35% Off 52W High' },
+          { v: '50', l: '≥ 50% Off 52W High' },
+        ],
+        pullback_stab: [
+          { v: '15', l: '≥ 15% Off High & ≥ 20D MA' },
+          { v: '20', l: '≥ 20% Off High & ≥ 20D MA' },
+          { v: '25', l: '≥ 25% Off High & ≥ 20D MA' },
+          { v: '35', l: '≥ 35% Off High & ≥ 20D MA' },
+        ],
+        breakout: [
+          { v: 'ma50', l: 'Reclaim 50DMA (10D)' },
+          { v: 'ma200', l: 'Reclaim 200DMA (15D)' },
+        ],
+      },
+      fundamentals: {
+        off: [{ v: 'off', l: '— Stage Off' }],
+        earnings_peg: [
+          { v: 'std', l: 'EPS ≥10% · PEG ≤3.5' },
+          { v: 'val', l: 'EPS ≥15% · PEG ≤2.0' },
+          { v: 'hi', l: 'EPS ≥20% · PEG ≤3.5' },
+        ],
+        accel_rev: [
+          { v: 'qoq0', l: 'QoQ Rev Δ ≥ 0pp' },
+          { v: 'qoq2', l: 'QoQ Rev Δ ≥ +2pp' },
+          { v: 'mrq15', l: 'MRQ Rev YoY ≥ 15%' },
+          { v: 'mrq25', l: 'MRQ Rev YoY ≥ 25%' },
+        ],
+        intact_comp: [
+          { v: 'dec10', l: 'Rev Decel ≥ -10pp' },
+          { v: 'dec5', l: 'Rev Decel ≥ -5pp' },
+          { v: 'dec0', l: 'Zero Decel (≥ 0pp)' },
+        ],
+        turnaround: [
+          { v: 'rev5', l: 'EPS Turn + Rev ≥5%' },
+          { v: 'rev15', l: 'EPS Turn + Rev ≥15%' },
+        ],
+      },
+      dissonance: {
+        off: [{ v: 'off', l: '— Stage Off' }],
+        val_reset: [
+          { v: 'ps35', l: '2Y P/S Pct ≤ 35%' },
+          { v: 'ps20', l: '2Y P/S Pct ≤ 20%' },
+          { v: 'roc25', l: '6M P/S Drop ≤ -25%' },
+        ],
+        bathwater: [
+          { v: 'b20', l: 'Drop ≥20% & Rev Δ≥0pp' },
+          { v: 'b30', l: 'Drop ≥30% & Rev Δ≥+2pp' },
+        ],
+        no_bubble: [
+          { v: 'ps15', l: 'P/S ≤ 15×' },
+          { v: 'ps10', l: 'P/S ≤ 10×' },
+          { v: 'pct70', l: '2Y P/S Pct ≤ 70%' },
+        ],
+      },
+    };
 
-      const syncOneBar = (prefix) => {
-        const qU = document.getElementById(`${prefix}Universe`);
-        const qN = document.getElementById(`${prefix}TopN`);
-        const qS = document.getElementById(`${prefix}SellMode`);
-        const qT = document.getElementById(`${prefix}TrimPct`);
-        const qTW = document.getElementById(`${prefix}TrimPctWrap`);
-        const qSL = document.getElementById(`${prefix}StopLoss`);
-        const qSLW = document.getElementById(`${prefix}StopLossWrap`);
-        const qC = document.getElementById(`${prefix}CashMode`);
-        const qCW = document.getElementById(`${prefix}CashModeWrap`);
-        if (qU) qU.value = uVal;
-        if (qN) {
-          if (![...qN.options].some((o) => o.value === nVal)) {
-            const opt = document.createElement('option');
-            opt.value = nVal; opt.textContent = `Top ${nVal} Positions`;
-            qN.appendChild(opt);
-          }
-          qN.value = nVal;
-        }
-        if (qS) qS.value = sVal;
-        if (qT) {
-          const trimOn = (sVal === '3-layer' || sVal === 'parabolic_earlier');
-          qT.value = trimOn ? tVal : 'off';
-          qT.disabled = false;
-        }
-        if (qTW && prefix !== 'wbQuick') qTW.style.display = (sVal === '3-layer' || sVal === 'parabolic_earlier') ? '' : 'none';
-        if (qSLW && prefix !== 'wbQuick') qSLW.style.display = sVal !== 'buy-and-hold' ? '' : 'none';
-        if (qSL) {
-          const want = useSL ? slPctVal : 'off';
-          if (useSL && ![...qSL.options].some((o) => o.value === want)) {
-            const opt = document.createElement('option');
-            opt.value = want; opt.textContent = `-${want}% Stop`;
-            qSL.appendChild(opt);
-          }
-          qSL.value = want;
-          qSL.disabled = false;
-        }
-        if (qC) {
-          const optFresh = qC.querySelector('option[value="fresh-scan-60d"]');
-          const optSame = qC.querySelector('option[value="same-basket-60d"]');
-          if (optFresh) optFresh.textContent = `Fresh-Scan (${waitDays}d)`;
-          if (optSame) optSame.textContent = `Same-Basket (${waitDays}d)`;
-          qC.value = cVal;
-          if (prefix === 'wbQuick') qC.disabled = (sVal === 'buy-and-hold');
-        }
-        if (qCW && prefix !== 'wbQuick') qCW.style.display = sVal === 'buy-and-hold' ? 'none' : '';
-      };
+    const WF_EXIT_PARAMS = {
+      price: {
+        off: [{ v: 'off', l: '— Stage Off' }],
+        below50: [
+          { v: '0', l: 'Close < 50DMA' },
+          { v: '6', l: '< -6% Below 50DMA' },
+          { v: '10', l: '< -10% Below 50DMA' },
+        ],
+        below10: [
+          { v: '0', l: 'Close < 10DMA' },
+          { v: '20', l: '< 10DMA After +20% 50D' },
+          { v: '30', l: '< 10DMA After +30% 50D' },
+        ],
+        below200: [
+          { v: '0', l: 'Close < 200DMA' },
+          { v: '5', l: '< -5% Below 200DMA' },
+        ],
+      },
+      fundamentals: {
+        off: [{ v: 'off', l: '— Stage Off' }],
+        breakdown: [
+          { v: 'std', l: 'EPS<0 or Rev Δ<-12pp' },
+          { v: 'strict', l: 'EPS<0 or Rev Δ<-8pp' },
+          { v: 'garp', l: 'Breakdown (GARP Guard)' },
+        ],
+        rev_decel: [
+          { v: 'd8', l: 'QoQ Rev Δ < -8pp' },
+          { v: 'd10', l: 'QoQ Rev Δ < -10pp' },
+          { v: 'd15', l: 'QoQ Rev Δ < -15pp' },
+        ],
+        margin_drop: [
+          { v: 'm2', l: 'Op Margin Δ < -2pp' },
+          { v: 'm4', l: 'Op Margin Δ < -4pp' },
+        ],
+        broken_peg: [
+          { v: 'peg4', l: 'Live PEG > 4.0' },
+          { v: 'peg5', l: 'Live PEG > 5.0' },
+        ],
+      },
+      dissonance: {
+        off: [{ v: 'off', l: '— Stage Off' }],
+        ps_blowout: [
+          { v: 'p90', l: '2Y P/S Pct ≥ 90%' },
+          { v: 'p95', l: '2Y P/S Pct ≥ 95%' },
+        ],
+        euphoria: [
+          { v: 'e35', l: '6M P/S +35% & Rev Δ<0' },
+          { v: 'e50', l: '6M P/S +50% & Rev Δ<0' },
+        ],
+      },
+    };
 
-      syncOneBar('wbQuick');
-      syncOneBar('pitQuick');
+    const WF_DEFAULTS = {
+      entry: {
+        price: { uptrend: '25', pullback: '20', pullback_stab: '20', breakout: 'ma50', off: 'off' },
+        fundamentals: { earnings_peg: 'std', accel_rev: 'qoq2', intact_comp: 'dec10', turnaround: 'rev5', off: 'off' },
+        dissonance: { val_reset: 'ps35', bathwater: 'b20', no_bubble: 'ps15', off: 'off' },
+      },
+      exit: {
+        price: { below50: '6', below10: '20', below200: '0', off: 'off' },
+        fundamentals: { breakdown: 'std', rev_decel: 'd10', margin_drop: 'm2', broken_peg: 'peg4', off: 'off' },
+        dissonance: { ps_blowout: 'p90', euphoria: 'e35', off: 'off' },
+      },
+    };
+
+    function setWfParamOptions(kind, stage, mode, preferredVal = null) {
+      const prefix = kind === 'entry' ? 'wfEntry' : 'wfExit';
+      const cap = stage === 'price' ? 'Price' : (stage === 'fundamentals' ? 'Fund' : 'Diss');
+      const paramEl = document.getElementById(`${prefix}${cap}Param`);
+      if (!paramEl) return 'off';
+      const map = kind === 'entry' ? WF_ENTRY_PARAMS : WF_EXIT_PARAMS;
+      const list = (map[stage] && map[stage][mode]) ? map[stage][mode] : [{ v: 'off', l: '— Stage Off' }];
+      const curVal = preferredVal != null ? String(preferredVal) : String(paramEl.value || '');
+      const defVal = WF_DEFAULTS[kind]?.[stage]?.[mode] ?? list[0].v;
+      const key = `${mode}|${list.map((o) => o.v).join(',')}`;
+      if (paramEl.dataset.wfKey !== key) {
+        paramEl.innerHTML = list.map((o) => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.l)}</option>`).join('');
+        paramEl.dataset.wfKey = key;
+      }
+      const target = list.some((o) => o.v === curVal) ? curVal : (list.some((o) => o.v === defVal) ? defVal : list[0].v);
+      paramEl.value = target;
+      paramEl.disabled = mode === 'off';
+      return target;
+    }
+
+    function fmtWfShort(kind, stage, mode, param) {
+      if (!mode || mode === 'off') return '';
+      if (kind === 'entry') {
+        if (stage === 'price') {
+          if (mode === 'uptrend') return param === '999' ? '>200D' : `>200D ≤+${param}% 50D`;
+          if (mode === 'pullback') return `Drop ≥${param}%`;
+          if (mode === 'pullback_stab') return `Drop ≥${param}% & ≥20D`;
+          if (mode === 'breakout') return `Reclaim ${param === 'ma200' ? '200D' : '50D'}`;
+        } else if (stage === 'fundamentals') {
+          if (mode === 'earnings_peg') return param === 'val' ? 'EPS≥15% · PEG≤2' : (param === 'hi' ? 'EPS≥20% · PEG≤3.5' : 'EPS≥10% · PEG≤3.5');
+          if (mode === 'accel_rev') return param === 'qoq0' ? 'Rev Δ≥0pp' : (param === 'mrq15' ? 'MRQ≥15%' : (param === 'mrq25' ? 'MRQ≥25%' : 'Rev Δ≥+2pp'));
+          if (mode === 'intact_comp') return `Intact (Δ≥${param === 'dec0' ? '0' : (param === 'dec5' ? '-5' : '-10')}pp)`;
+          if (mode === 'turnaround') return `Turnaround (Rev≥${param === 'rev15' ? '15' : '5'}%)`;
+        } else if (stage === 'dissonance') {
+          if (mode === 'val_reset') return param === 'ps20' ? 'P/S Pct≤20%' : (param === 'roc25' ? '6M P/S≤-25%' : 'P/S Pct≤35%');
+          if (mode === 'bathwater') return `Bathwater (≥${param === 'b30' ? '30' : '20'}%)`;
+          if (mode === 'no_bubble') return param === 'ps10' ? 'P/S≤10×' : (param === 'pct70' ? 'P/S Pct≤70%' : 'P/S≤15×');
+        }
+      } else {
+        if (stage === 'price') {
+          if (mode === 'below50') return Number(param) > 0 ? `<-${param}% 50D` : '<50D';
+          if (mode === 'below10') return Number(param) > 0 ? `<10D (Arm +${param}%)` : '<10D';
+          if (mode === 'below200') return Number(param) > 0 ? `<-${param}% 200D` : '<200D';
+        } else if (stage === 'fundamentals') {
+          if (mode === 'breakdown') return param === 'garp' ? 'Breakdown (Guard)' : (param === 'strict' ? 'EPS<0/Δ<-8pp' : 'EPS<0/Δ<-12pp');
+          if (mode === 'rev_decel') return `Rev Δ<-${String(param).slice(1)}pp`;
+          if (mode === 'margin_drop') return `OpM Δ<-${String(param).slice(1)}pp`;
+          if (mode === 'broken_peg') return `PEG>${param === 'peg5' ? '5.0' : '4.0'}`;
+        } else if (stage === 'dissonance') {
+          if (mode === 'ps_blowout') return `P/S Pct≥${String(param).slice(1)}%`;
+          if (mode === 'euphoria') return `Euphoria (+${String(param).slice(1)}%)`;
+        }
+      }
+      return '';
+    }
+
+    function syncPitWaterfallControls() {
+      const stages = [['price', 'Price', 'S1'], ['fundamentals', 'Fund', 'S2'], ['dissonance', 'Diss', 'S3']];
+      const entryParts = [];
+      const exitParts = [];
+
+      for (const [stage, cap, numLbl] of stages) {
+        const eMode = document.getElementById(`wfEntry${cap}Mode`)?.value || 'off';
+        const eParam = setWfParamOptions('entry', stage, eMode);
+        const eBox = document.getElementById(`wfEntry${cap}Box`);
+        const eBadge = document.getElementById(`wfEntry${cap}Badge`);
+        const eOn = eMode !== 'off';
+        if (eBox) {
+          eBox.classList.toggle('active-entry', eOn);
+          eBox.classList.toggle('stage-off', !eOn);
+        }
+        if (eBadge) {
+          eBadge.textContent = eOn ? numLbl : 'OFF';
+          eBadge.classList.toggle('off', !eOn);
+        }
+        if (eOn) entryParts.push(fmtWfShort('entry', stage, eMode, eParam));
+
+        const xMode = document.getElementById(`wfExit${cap}Mode`)?.value || 'off';
+        const xParam = setWfParamOptions('exit', stage, xMode);
+        const xBox = document.getElementById(`wfExit${cap}Box`);
+        const xBadge = document.getElementById(`wfExit${cap}Badge`);
+        const xOn = xMode !== 'off';
+        if (xBox) {
+          xBox.classList.toggle('active-exit', xOn);
+          xBox.classList.toggle('stage-off', !xOn);
+        }
+        if (xBadge) {
+          xBadge.textContent = xOn ? numLbl : 'OFF';
+          xBadge.classList.toggle('off', !xOn);
+        }
+        if (xOn) exitParts.push(fmtWfShort('exit', stage, xMode, xParam));
+      }
+
+      const uVal = document.getElementById('wbQuickUniverse')?.value || 'tech-pit';
+      const customBar = document.getElementById('wbCustomTickersBar');
+      if (customBar) customBar.style.display = uVal === 'custom' ? '' : 'none';
+
+      const cVal = document.getElementById('wbQuickCashMode')?.value || 'fresh-scan-60d';
+      const rpEl = document.getElementById('wfRedeployParam');
+      const [waitDaysStr, buyCountStr] = (rpEl?.value || '30:3').split(':');
+      const waitDays = Math.max(5, Number(waitDaysStr) || 30);
+      if (rpEl) rpEl.disabled = (cVal === 'none');
+
+      const trimRaw = document.getElementById('wbQuickTrimPct')?.value || 'off';
+      const trimOn = trimRaw !== 'off';
+      if (trimOn && Number(trimRaw) > 0) wbState.pitLastTrimPct = Number(trimRaw);
+      const stretchEl = document.getElementById('wbQuickTrimStretch');
+      if (stretchEl) stretchEl.disabled = !trimOn;
+
+      const slRaw = document.getElementById('wbQuickStopLoss')?.value || 'off';
+      const slOn = slRaw !== 'off';
+      if (slOn && Number(slRaw) > 0) wbState.pitLastStopPct = Number(slRaw);
+      const slTypeEl = document.getElementById('wbQuickStopLossType');
+      if (slTypeEl) slTypeEl.disabled = !slOn;
+
+      const stretchPct = Number(stretchEl?.value || 30);
+      const slType = slTypeEl?.value === 'fixed' ? 'Fixed' : 'Trailing';
+
+      const sumEl = document.getElementById('wbActiveModeSummary');
+      if (sumEl) {
+        sumEl.style.display = '';
+        const topN = Number(document.getElementById('wbQuickTopN')?.value ?? 15);
+        const scopeTxt = topN === 0 ? 'All Passing' : `Top ${topN}`;
+        const entryTxt = entryParts.length ? entryParts.join(' → ') : 'All Universe Stocks';
+        const exits = [];
+        if (exitParts.length) exits.push(`WF (${exitParts.join(' AND ')})`);
+        if (trimOn) exits.push(`Parabolic ${trimRaw}% Trim @+${stretchPct}%`);
+        if (slOn) exits.push(`${slType} -${slRaw}% Stop`);
+        const exitTxt = exits.length ? exits.join(' + ') : 'Pure Buy & Hold (All Exits OFF)';
+        const cashTxt = cVal === 'none' ? 'Hold Cash (5%)' : `${cVal === 'same-basket-60d' ? 'Same-Basket' : 'Fresh-Scan'} (${waitDays}d · ${buyCountStr || 3}/tranche)`;
+        sumEl.textContent = `Entry (${scopeTxt} · PIT MCap): ${entryTxt}  |  Exit: ${exitTxt}${exits.length ? `  |  Cash: ${cashTxt}` : ''}`;
+      }
+
+      const nVal = String(document.getElementById('wbQuickTopN')?.value ?? '15');
+      const wfAnyOn = exitParts.length > 0;
+      const derivedSellMode = trimOn ? 'parabolic_earlier' : ((wfAnyOn || slOn) ? 'fundamental-stop' : 'buy-and-hold');
+      const qU = document.getElementById('pitQuickUniverse');
+      const qN = document.getElementById('pitQuickTopN');
+      const qS = document.getElementById('pitQuickSellMode');
+      const qT = document.getElementById('pitQuickTrimPct');
+      const qTW = document.getElementById('pitQuickTrimPctWrap');
+      const qSL = document.getElementById('pitQuickStopLoss');
+      const qSLW = document.getElementById('pitQuickStopLossWrap');
+      const qC = document.getElementById('pitQuickCashMode');
+      const qCW = document.getElementById('pitQuickCashModeWrap');
+      if (qU) qU.value = uVal;
+      if (qN) {
+        if (![...qN.options].some((o) => o.value === nVal)) {
+          const opt = document.createElement('option');
+          opt.value = nVal;
+          opt.textContent = nVal === '0' ? 'All Passing Stocks' : `Top ${nVal} Positions`;
+          qN.appendChild(opt);
+        }
+        qN.value = nVal;
+      }
+      if (qS) qS.value = derivedSellMode;
+      if (qT) qT.value = trimOn ? trimRaw : 'off';
+      if (qTW) qTW.style.display = '';
+      if (qSLW) qSLW.style.display = '';
+      if (qSL) qSL.value = slOn ? slRaw : 'off';
+      if (qC) {
+        const optFresh = qC.querySelector('option[value="fresh-scan-60d"]');
+        const optSame = qC.querySelector('option[value="same-basket-60d"]');
+        if (optFresh) optFresh.textContent = `Fresh-Scan (${waitDays}d)`;
+        if (optSame) optSame.textContent = `Same-Basket (${waitDays}d)`;
+        qC.value = cVal;
+      }
+      if (qCW) qCW.style.display = derivedSellMode === 'buy-and-hold' ? 'none' : '';
       syncPitTabControlsVisibility();
+    }
+
+    function syncQuickControlBarFromForm() {
+      syncPitWaterfallControls();
     }
 
     function syncPitTabControlsVisibility() {
@@ -11836,18 +12001,40 @@
             overlayPills.push(`<span class="wb-badge ${cls}">PIT: ${escapeHtml(lastT.actionLabel || lastT.action)} (${escapeHtml(lastT.date)})</span>`);
           }
         } else {
-          // Opened from PIT Builder / Tab 2 Backtest / Tab 3 Live Board: show ONLY the active PIT screen status
-          const screenType = document.getElementById('wbScreenType')?.value || 'garp';
-          if (screenType === 'garp' || screenType === 'combo') {
-            overlayPills.push(`<span class="wb-badge ${f.garpPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">GARP: ${f.garpPasses ? `Buy Qualified (${f.garpScore})` : 'No Pass'}</span>`);
+          if (f.waterfallEval) {
+            const we = f.waterfallEval;
+            const stagePill = (lbl, st) => st === 'off'
+              ? ''
+              : `<span class="wb-badge ${st === 'pass' ? 'wb-badge-buy' : 'wb-badge-exit'}">${lbl} ${st === 'pass' ? '✓' : '✕'}</span>`;
+            const wfPills = [stagePill('S1 Price', we.s1), stagePill('S2 Fund', we.s2), stagePill('S3 Diss', we.s3)].filter(Boolean);
+            overlayPills.push(`<span class="wb-badge ${we.passed ? 'wb-badge-buy' : 'wb-badge-hold'}">Waterfall: ${we.passed ? 'Buy Qualified' : 'No Pass'}</span>`);
+            overlayPills.push(...wfPills);
+          } else {
+            const screenType = document.getElementById('wbScreenType')?.value || 'garp';
+            if (screenType === 'garp' || screenType === 'combo') {
+              overlayPills.push(`<span class="wb-badge ${f.garpPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">GARP: ${f.garpPasses ? `Buy Qualified (${f.garpScore})` : 'No Pass'}</span>`);
+            }
+            if (screenType === 'dislocated' || screenType === 'combo') {
+              overlayPills.push(`<span class="wb-badge ${f.dislocatedPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">Dislocated: ${f.dislocatedPasses ? `Buy Qualified (${f.dislocatedScore})` : 'No Pass'}</span>`);
+            }
           }
-          if (screenType === 'dislocated' || screenType === 'combo') {
-            overlayPills.push(`<span class="wb-badge ${f.dislocatedPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">Dislocated: ${f.dislocatedPasses ? `Buy Qualified (${f.dislocatedScore})` : 'No Pass'}</span>`);
+          const isStoppedOut = hasStopOv && latestStopEv?.action === 'STOP_EXIT'
+            && (!latestTrimEv || String(latestStopEv.date || '') >= String(latestTrimEv.date || ''));
+          if (hasParabolicOv && !isStoppedOut && f.ext50Pct != null) {
+            const trigPct = Number(usiState.trimStretch50Pct || 30);
+            const armPct = Math.max(12, trigPct - 10);
+            if (f.ext50Pct >= trigPct) overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
+            else if (f.ext50Pct >= armPct) overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
+            else overlayPills.push(`<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${fmtP(f.ext50Pct)} vs 50D)</span>`);
           }
-          const activeSellMode = document.getElementById('wbQuickSellMode')?.value || '3-layer';
-          if (activeSellMode !== 'buy-and-hold' && f.ext50Pct != null) {
-            if (f.ext50Pct >= 30) overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D)</span>`);
-            else if (f.ext50Pct >= 20) overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+          if (hasStopOv) {
+            if (latestStopEv?.action === 'STOP_EXIT') {
+              overlayPills.push(`<span class="wb-badge wb-badge-exit">✕ Sell Stop Triggered (Cash · Waiting Re-Entry)</span>`);
+            } else if (f.dd52Pct != null && f.dd52Pct <= -(slPct * 0.75)) {
+              overlayPills.push(`<span class="wb-badge wb-badge-exit">⚡ Sell Stop Armed (${fmtP(f.dd52Pct)} DD · Stop -${slPct}%)</span>`);
+            } else {
+              overlayPills.push(`<span class="wb-badge wb-badge-hold">● Stop-Loss (-${slPct}%): Clear</span>`);
+            }
           }
         }
 
@@ -11901,28 +12088,29 @@
       if (!sym || !modal) return;
 
       const source = opts.source || 'pit';
+      const is13fSrc = source === 'guru13f';
       const preferredGuru = opts.managerId || document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
-      const horizonYears = Number(opts.horizonYears ?? document.getElementById('guru13fHorizonSelect')?.value ?? 5);
-      const trimRawModal = document.getElementById('guru13fTrimPctSelect')?.value || 'off';
-      const slRawModal = document.getElementById('guru13fStopLossPctSelect')?.value || 'off';
+      const horizonYears = Number(opts.horizonYears ?? (is13fSrc ? document.getElementById('guru13fHorizonSelect')?.value : document.getElementById('wbHorizonSelect')?.value) ?? 5);
+      const trimRawModal = (is13fSrc ? document.getElementById('guru13fTrimPctSelect')?.value : document.getElementById('wbQuickTrimPct')?.value) || 'off';
+      const slRawModal = (is13fSrc ? document.getElementById('guru13fStopLossPctSelect')?.value : document.getElementById('wbQuickStopLoss')?.value) || 'off';
       const trimOnModal = trimRawModal !== 'off';
       const slOnModal = slRawModal !== 'off';
       const overlay = opts.overlay || (trimOnModal ? 'parabolic_earlier' : (slOnModal ? 'stop_loss' : 'pure'));
-      const trimPct = Number(opts.trimPct ?? (trimOnModal ? trimRawModal : (wbState.guru13fLastTrimPct || 35)));
-      const trimStretch50Pct = Number(opts.trimStretch50Pct ?? document.getElementById('guru13fTrimStretchSelect')?.value ?? 30);
-      const stopLossType = opts.stopLossType || document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
+      const trimPct = Number(opts.trimPct ?? (trimOnModal ? trimRawModal : (is13fSrc ? (wbState.guru13fLastTrimPct || 35) : (wbState.pitLastTrimPct || 35))));
+      const trimStretch50Pct = Number(opts.trimStretch50Pct ?? (is13fSrc ? document.getElementById('guru13fTrimStretchSelect')?.value : document.getElementById('wbQuickTrimStretch')?.value) ?? 30);
+      const stopLossType = opts.stopLossType || (is13fSrc ? document.getElementById('guru13fStopLossTypeSelect')?.value : document.getElementById('wbQuickStopLossType')?.value) || 'trailing';
       const stopLossEnabled = opts.stopLossEnabled != null ? Boolean(opts.stopLossEnabled) : slOnModal;
-      const stopLossPct = Number(opts.stopLossPct ?? (slOnModal ? slRawModal : (wbState.guru13fLastStopPct || 15)));
+      const stopLossPct = Number(opts.stopLossPct ?? (slOnModal ? slRawModal : (is13fSrc ? (wbState.guru13fLastStopPct || 15) : (wbState.pitLastStopPct || 15))));
 
       const r = wbState.selectedRowObj;
       const pfId = source === 'builder'
         ? (wbState.activeSavedId || 'draft')
-        : (document.getElementById('pitPortfolioSelect')?.value || 'pf-garp-15');
+        : (document.getElementById('pitPortfolioSelect')?.value || 'garp-15');
       const portfolio = resolvePortfolioById(pfId);
-      const taxRegime = source === 'guru13f'
+      const taxRegime = is13fSrc
         ? (document.getElementById('guru13fTaxSelect')?.value || 'us')
-        : (document.getElementById('pitTaxSelect')?.value || 'us');
-      const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
+        : (source === 'builder' ? (document.getElementById('wbTaxRegimeSelect')?.value || 'us') : (document.getElementById('pitTaxSelect')?.value || 'us'));
+      const benchmark = document.getElementById('wbBenchmarkSelect')?.value || document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
 
       wbState.modalTicker = sym;
       usiState.ticker = sym;
@@ -11943,8 +12131,8 @@
       usiState.chartEndDate = null;
       usiState.showStrategy = source !== 'guru13f';
       usiState.activeGurus = new Set();
-      usiState.showParabolic = source === 'guru13f' && (overlay === 'parabolic_earlier' || overlay === '3layer' || (opts.overlay == null && trimOnModal));
-      usiState.showStopLoss = source === 'guru13f' && stopLossEnabled;
+      usiState.showParabolic = (overlay === 'parabolic_earlier' || overlay === '3layer' || (opts.overlay == null && trimOnModal));
+      usiState.showStopLoss = stopLossEnabled;
 
       const perfStripEl = document.getElementById('usiPerfStrip');
       if (perfStripEl) perfStripEl.style.display = 'none';
@@ -12435,7 +12623,7 @@
       const horizonYears = Number(document.getElementById('wbHorizonSelect')?.value || 3);
       const rawTax = document.getElementById('wbTaxRegimeSelect')?.value || 'us';
       const taxRegime = rawTax === 'none' ? 'pretax' : rawTax;
-      const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
+      const benchmark = document.getElementById('wbBenchmarkSelect')?.value || document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
       if (statusEl) statusEl.textContent = `Running ${horizonYears}Y ${windowMode === 'forward' ? 'Forward' : 'Trailing'} PIT comparison matrix...`;
       if (splitEl) splitEl.style.opacity = '0.55';
       try {
@@ -12537,29 +12725,24 @@
           tr.addEventListener('click', () => {
             const rowId = tr.getAttribute('data-pit-entry-row');
             const rowObj = (Array.isArray(data.entryMatrix) ? data.entryMatrix : []).find((r) => r.id === rowId);
-            if (!rowObj || !rowObj.screenPatch || rowObj.active) return;
-            const patch = rowObj.screenPatch;
-            const setNum = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : String(v); };
-            const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
-            if ('minEpsYoY' in patch) setNum('wbMinEpsYoY', patch.minEpsYoY);
-            if ('maxPeg' in patch) setNum('wbMaxPeg', patch.maxPeg);
-            if ('minDrop52Pct' in patch) setNum('wbMinDrop52', patch.minDrop52Pct);
-            if ('maxExt50Pct' in patch) setNum('wbMaxExt50', patch.maxExt50Pct);
-            if ('stabilizingOnly' in patch) setChk('wbStabilizingOnly', patch.stabilizingOnly);
-            if ('above200Only' in patch) setChk('wbAbove200', patch.above200Only);
-            if ('minMrqRevYoY' in patch) {
-              setNum('wbMinMrqRevYoY', patch.minMrqRevYoY);
-              wbState.adv.minMrqRevYoY = patch.minMrqRevYoY ?? null;
+            if (!rowObj || rowObj.active) return;
+            if (rowObj.entryWaterfall) {
+              const ew = rowObj.entryWaterfall;
+              const applyStage = (stage, cap, obj) => {
+                const mEl = document.getElementById(`wfEntry${cap}Mode`);
+                const mode = obj?.mode || 'off';
+                if (mEl) mEl.value = mode;
+                setWfParamOptions('entry', stage, mode, obj?.param ?? null);
+              };
+              applyStage('price', 'Price', ew.price);
+              applyStage('fundamentals', 'Fund', ew.fundamentals);
+              applyStage('dissonance', 'Diss', ew.dissonance);
+              wbState.activeSavedId = 'draft';
+              syncPitWaterfallControls();
+              syncDraftOptionLabel();
+              saveWorkbenchSession();
+              schedulePreviewBuilderScreen();
             }
-            if ('maxSalesDecelPp' in patch) {
-              setNum('wbMaxSalesDecelPp', patch.maxSalesDecelPp);
-              wbState.adv.maxSalesDecelPp = patch.maxSalesDecelPp;
-            }
-            wbState.activeSavedId = 'draft';
-            syncBuilderControlsVisibility();
-            syncQuickControlBarFromForm();
-            saveWorkbenchSession();
-            schedulePreviewBuilderScreen();
           });
         });
       }
@@ -12605,33 +12788,45 @@
         exitEl.querySelectorAll('tr[data-pit-exit-row]').forEach((tr) => {
           tr.addEventListener('click', () => {
             const rowId = tr.getAttribute('data-pit-exit-row');
-            const mappedMode = rowId === '3layer' ? '3-layer' : rowId;
-            const qSell = document.getElementById('wbQuickSellMode');
-            const hSell = document.getElementById('wbSellMode');
-            if (!mappedMode || !hSell || hSell.value === mappedMode) return;
-            hSell.value = mappedMode;
-            if (qSell) qSell.value = mappedMode;
-            if (mappedMode === 'fundamental-stop') {
-              const fCb = document.getElementById('wbUseFundExit');
-              const sCb = document.getElementById('wbUseStopLoss');
-              const qSl = document.getElementById('wbQuickStopLoss');
-              if (fCb) fCb.checked = true;
-              if (sCb && qSl) sCb.checked = qSl.value !== 'off';
-            } else if (mappedMode === 'buy-and-hold') {
-              const fCb = document.getElementById('wbUseFundExit');
-              const sCb = document.getElementById('wbUseStopLoss');
-              if (fCb) fCb.checked = false;
-              if (sCb) sCb.checked = false;
-            } else if (mappedMode === 'parabolic_earlier' || mappedMode === '3-layer') {
-              const tSel = document.getElementById('wbTrimFractionSelect');
-              if (tSel) {
-                tSel.value = String(wbState.pitLastTrimPct || 50);
-                wbState.adv.trimFraction = (wbState.pitLastTrimPct || 50) / 100;
+            const rowObj = (Array.isArray(data.exitMatrix) ? data.exitMatrix : []).find((r) => r.id === rowId);
+            if (!rowObj || rowObj.active) return;
+            const setExitStage = (stage, cap, mode, param) => {
+              const mEl = document.getElementById(`wfExit${cap}Mode`);
+              if (mEl) mEl.value = mode;
+              setWfParamOptions('exit', stage, mode, param);
+            };
+            const qTrim = document.getElementById('wbQuickTrimPct');
+            const qSl = document.getElementById('wbQuickStopLoss');
+            const wfAnyOn = (document.getElementById('wfExitPriceMode')?.value || 'off') !== 'off'
+              || (document.getElementById('wfExitFundMode')?.value || 'off') !== 'off'
+              || (document.getElementById('wfExitDissMode')?.value || 'off') !== 'off';
+            if (rowId === 'wf-pure' || rowId === 'buy-and-hold') {
+              setExitStage('price', 'Price', 'off', 'off');
+              setExitStage('fundamentals', 'Fund', 'off', 'off');
+              setExitStage('dissonance', 'Diss', 'off', 'off');
+              if (qTrim) qTrim.value = 'off';
+              if (qSl) qSl.value = 'off';
+            } else if (rowId === 'wf-only' || rowId === 'fundamental-stop') {
+              if (!wfAnyOn) {
+                setExitStage('price', 'Price', 'below50', '6');
+                setExitStage('fundamentals', 'Fund', 'breakdown', 'std');
+                setExitStage('dissonance', 'Diss', 'off', 'off');
               }
+              if (qTrim) qTrim.value = 'off';
+              if (qSl) qSl.value = 'off';
+            } else if (rowId === 'wf-parabolic' || rowId === 'parabolic_earlier' || rowId === '3layer') {
+              if (qTrim) qTrim.value = String(wbState.pitLastTrimPct || 35);
+              if (qSl) qSl.value = 'off';
+            } else if (rowId === 'wf-stoploss') {
+              if (qTrim) qTrim.value = 'off';
+              if (qSl) qSl.value = String(wbState.pitLastStopPct || 15);
+            } else if (rowId === 'wf-both') {
+              if (qTrim) qTrim.value = String(wbState.pitLastTrimPct || 35);
+              if (qSl) qSl.value = String(wbState.pitLastStopPct || 15);
             }
             wbState.activeSavedId = 'draft';
-            syncBuilderControlsVisibility();
-            syncQuickControlBarFromForm();
+            syncPitWaterfallControls();
+            syncDraftOptionLabel();
             saveWorkbenchSession();
             runPitInlineMatrixUI();
           });
@@ -12746,57 +12941,97 @@
     function readStrategyFromForm() {
       const customRaw = document.getElementById('wbCustomTickers')?.value || '';
       const customTickers = customRaw.split(/[,\s]+/).map((s) => s.trim().toUpperCase()).filter(Boolean);
-      const maxPeRaw = document.getElementById('wbMaxPe')?.value;
-      const minMrqRaw = document.getElementById('wbMinMrqRevYoY')?.value;
-      const decelRaw = document.getElementById('wbMaxSalesDecelPp')?.value;
-      const cashYieldPctVal = Number(document.getElementById('wbCashYieldPct')?.value ?? 5);
+      const univ = document.getElementById('wbQuickUniverse')?.value || 'tech-pit';
+      const topN = Number(document.getElementById('wbQuickTopN')?.value ?? 15);
+
+      const ePriceMode = document.getElementById('wfEntryPriceMode')?.value || 'off';
+      const ePriceParam = document.getElementById('wfEntryPriceParam')?.value || '25';
+      const eFundMode = document.getElementById('wfEntryFundMode')?.value || 'off';
+      const eFundParam = document.getElementById('wfEntryFundParam')?.value || 'std';
+      const eDissMode = document.getElementById('wfEntryDissMode')?.value || 'off';
+      const eDissParam = document.getElementById('wfEntryDissParam')?.value || 'b20';
+
+      const xPriceMode = document.getElementById('wfExitPriceMode')?.value || 'off';
+      const xPriceParam = document.getElementById('wfExitPriceParam')?.value || '6';
+      const xFundMode = document.getElementById('wfExitFundMode')?.value || 'off';
+      const xFundParam = document.getElementById('wfExitFundParam')?.value || 'std';
+      const xDissMode = document.getElementById('wfExitDissMode')?.value || 'off';
+      const xDissParam = document.getElementById('wfExitDissParam')?.value || 'p90';
+
+      const trimRaw = document.getElementById('wbQuickTrimPct')?.value || 'off';
+      const trimOn = trimRaw !== 'off';
+      const trimFrac = trimOn ? Math.max(0.1, Math.min(0.9, Number(trimRaw) / 100)) : Math.max(0.1, Math.min(0.9, (wbState.pitLastTrimPct || 35) / 100));
+      const trimStretch50Pct = Number(document.getElementById('wbQuickTrimStretch')?.value || 30);
+
+      const slRaw = document.getElementById('wbQuickStopLoss')?.value || 'off';
+      const slOn = slRaw !== 'off';
+      const slPct = slOn ? Number(slRaw) : (wbState.pitLastStopPct || 15);
+      const slType = document.getElementById('wbQuickStopLossType')?.value === 'fixed' ? 'fixed' : 'trailing';
+
+      const wfExitAny = xPriceMode !== 'off' || xFundMode !== 'off' || xDissMode !== 'off';
+      const sellMode = trimOn ? 'parabolic_earlier' : ((wfExitAny || slOn) ? 'fundamental-stop' : 'buy-and-hold');
+
+      const cashMode = document.getElementById('wbQuickCashMode')?.value || 'fresh-scan-60d';
+      const [waitStr, buyCntStr] = (document.getElementById('wfRedeployParam')?.value || '30:3').split(':');
+      const waitDays = Number(waitStr) || 30;
+      const freshScanBuyCount = Number(buyCntStr) || 3;
+
       return {
         id: 'draft',
-        name: (document.getElementById('wbStrategyName')?.value || 'Custom Strategy').trim(),
-        universe: document.getElementById('wbUniverse')?.value || 'tech-pit',
-        pitTopMcap: Number(document.getElementById('wbPitTopMcap')?.value || 100),
+        name: (document.getElementById('wbStrategyName')?.value || 'Custom Waterfall Strategy').trim(),
+        universe: univ,
+        pitTopMcap: 0,
         customTickers,
+        entryWaterfall: {
+          enabled: true,
+          price: { mode: ePriceMode, param: ePriceParam },
+          fundamentals: { mode: eFundMode, param: eFundParam },
+          dissonance: { mode: eDissMode, param: eDissParam },
+        },
+        exitWaterfall: {
+          enabled: true,
+          price: { mode: xPriceMode, param: xPriceParam },
+          fundamentals: { mode: xFundMode, param: xFundParam },
+          dissonance: { mode: xDissMode, param: xDissParam },
+        },
         screen: {
           type: document.getElementById('wbScreenType')?.value || 'garp',
-          topN: Number(document.getElementById('wbTopN')?.value || 15),
-          minEpsYoY: Number(document.getElementById('wbMinEpsYoY')?.value || 10),
-          maxPeg: Number(document.getElementById('wbMaxPeg')?.value || 3.5),
-          maxPe: maxPeRaw !== '' && maxPeRaw != null ? Number(maxPeRaw) : null,
-          minDrop52Pct: Number(document.getElementById('wbMinDrop52')?.value || 20),
-          maxExt50Pct: Number(document.getElementById('wbMaxExt50')?.value || 25),
-          above200Only: Boolean(document.getElementById('wbAbove200')?.checked),
-          capexMarginPass: Boolean(document.getElementById('wbCapexPass')?.checked),
-          stabilizingOnly: Boolean(document.getElementById('wbStabilizingOnly')?.checked),
-          minMrqRevYoY: minMrqRaw !== '' && minMrqRaw != null ? Number(minMrqRaw) : null,
-          maxSalesDecelPp: decelRaw !== '' && decelRaw != null ? Number(decelRaw) : -10,
+          topN,
+          minEpsYoY: 10,
+          maxPeg: 3.5,
+          maxPe: null,
+          minDrop52Pct: ePriceMode === 'pullback' || ePriceMode === 'pullback_stab' ? (Number(ePriceParam) || 20) : 20,
+          maxExt50Pct: ePriceMode === 'uptrend' ? (Number(ePriceParam) || 25) : 25,
+          above200Only: ePriceMode === 'uptrend',
+          capexMarginPass: true,
+          stabilizingOnly: ePriceMode === 'pullback_stab',
+          minMrqRevYoY: null,
+          maxSalesDecelPp: -10,
         },
         buyRule: {
-          mode: document.getElementById('wbBuyMode')?.value || 'cooldown-reclaim',
-          neverRebuyHigher: Boolean(document.getElementById('wbNeverRebuyHigher')?.checked),
-          readdMaxExt50Pct: Number(document.getElementById('wbReaddMaxExt50')?.value ?? 5),
-          readdRequireMa20: document.getElementById('wbReaddRequireMa20') ? Boolean(document.getElementById('wbReaddRequireMa20').checked) : true,
+          mode: 'cooldown-reclaim',
+          neverRebuyHigher: true,
+          readdMaxExt50Pct: 5,
+          readdRequireMa20: true,
         },
         sellRule: {
-          mode: document.getElementById('wbSellMode')?.value || '3-layer',
-          trimStretch50Pct: Number(document.getElementById('wbTrimStretch')?.value || 20),
-          trimFraction: (() => {
-            const el = document.getElementById('wbTrimFractionSelect');
-            const v = el ? Number(el.value) / 100 : wbState.adv.trimFraction;
-            return Number.isFinite(v) && v >= 0.1 && v <= 0.9 ? v : 0.5;
-          })(),
-          exitBelow50Pct: Number(document.getElementById('wbExitBelow50Pct')?.value ?? 6),
-          garpExitGuard: Boolean(document.getElementById('wbGarpExitGuard')?.checked),
-          taxAwareTrimGuard: Boolean(document.getElementById('wbTaxTrimGuard')?.checked),
-          useFundamentalExit: document.getElementById('wbUseFundExit') ? Boolean(document.getElementById('wbUseFundExit').checked) : true,
-          useStopLoss: document.getElementById('wbUseStopLoss') ? Boolean(document.getElementById('wbUseStopLoss').checked) : false,
-          stopLossType: document.getElementById('wbStopLossType')?.value || 'trailing',
-          stopLossPct: Number(document.getElementById('wbStopLossPct')?.value || 15),
+          mode: sellMode,
+          parabolicTrimEnabled: trimOn,
+          trimStretch50Pct,
+          trimFraction: trimFrac,
+          exitBelow50Pct: xPriceMode === 'below50' ? (Number(xPriceParam) || 6) : 6,
+          garpExitGuard: xFundMode === 'breakdown' && xFundParam === 'garp',
+          taxAwareTrimGuard: false,
+          useFundamentalExit: xFundMode !== 'off',
+          useStopLoss: slOn,
+          stopLossType: slType,
+          stopLossPct: slPct,
         },
         cashRule: {
-          mode: document.getElementById('wbCashMode')?.value || 'fresh-scan-60d',
-          waitDays: Number(document.getElementById('wbWaitDays')?.value || 60),
-          cashYieldAnnual: Number.isFinite(cashYieldPctVal) ? cashYieldPctVal / 100 : 0.05,
-          freshScanBuyCount: Number(document.getElementById('wbFreshScanBuyCount')?.value || 3),
+          mode: cashMode,
+          waitDays,
+          cashYieldAnnual: 0.05,
+          freshScanBuyCount,
         },
       };
     }
@@ -12843,180 +13078,111 @@
     const FIXED_UNIVERSE_CAPS = { 'ai-semis': 15, 'cloud-cyber': 12, 'mag-7': 7 };
 
     function syncBuilderControlsVisibility() {
-      const univ = document.getElementById('wbUniverse')?.value || 'tech-pit';
-      const screenType = document.getElementById('wbScreenType')?.value || 'garp';
-      const sellMode = document.getElementById('wbSellMode')?.value || '3-layer';
-      const cashMode = document.getElementById('wbCashMode')?.value || 'fresh-scan-60d';
-      const trimPct = Number(document.getElementById('wbTrimFractionSelect')?.value || 50);
-      const isFixedUniv = univ === 'custom' || Object.prototype.hasOwnProperty.call(FIXED_UNIVERSE_CAPS, univ);
-
-      // Step 1: Hide redundant Universe / Market-Cap card inside Advanced Rules; only show for Custom Tickers
-      const step1Card = document.getElementById('wbStep1Card');
-      const mcapWrap = document.getElementById('wbPitMcapWrap');
-      const fixedNote = document.getElementById('wbUniverseFixedNote');
-      const customWrap = document.getElementById('wbCustomTickersWrap');
-      if (step1Card) step1Card.style.display = univ === 'custom' ? '' : 'none';
-      if (mcapWrap) mcapWrap.style.display = 'none';
-      if (fixedNote) fixedNote.style.display = 'none';
-      if (customWrap) customWrap.style.display = univ === 'custom' ? '' : 'none';
-
-      // Clamp Max Holdings (Top N) so it never conflicts with universe size or PIT Top-K
-      const topNEl = document.getElementById('wbTopN');
-      if (topNEl) {
-        const pitCap = isFixedUniv ? (FIXED_UNIVERSE_CAPS[univ] || 30) : Number(document.getElementById('wbPitTopMcap')?.value || 100);
-        const maxHoldings = pitCap > 0 ? Math.min(30, pitCap) : 30;
-        topNEl.max = String(maxHoldings);
-        if (Number(topNEl.value) > maxHoldings) topNEl.value = String(maxHoldings);
-      }
-
-      // Step 2: Update title & show ONLY criteria that apply to the active selected strategy
-      const s2Title = document.getElementById('wbStep2Title');
-      if (s2Title) {
-        const sLbl = screenType === 'dislocated' ? 'Dislocated Compounders' : (screenType === 'combo' ? 'GARP + Dislocated Combo' : 'GARP Compounders');
-        s2Title.textContent = `${sLbl} — Screen Criteria`;
-      }
-      document.querySelectorAll('[data-screen-for]').forEach((el) => {
-        const allowed = String(el.dataset.screenFor || '').split(',');
-        el.style.display = allowed.includes(screenType) ? '' : 'none';
-      });
-
-      // Strictly hide Steps 3, 4, 4B, 5 cards when they do not apply to the active trading mode
-      const isBH = sellMode === 'buy-and-hold';
-      const isParabolic = sellMode === 'parabolic_earlier';
-      const isFundStop = sellMode === 'fundamental-stop';
-      const is3Layer = sellMode === '3-layer';
-
-      const s3Card = document.getElementById('wbStep3Card');
-      const s4Card = document.getElementById('wbStep4Card');
-      const s4FSCard = document.getElementById('wbStep4FundStopCard');
-      const s5Card = document.getElementById('wbStep5Card');
-      if (s3Card) s3Card.style.display = is3Layer ? '' : 'none';
-      if (s4Card) s4Card.style.display = is3Layer ? '' : 'none';
-      // Step 4B (Fundamental & Hard Stop-Loss Exit) is composable across ALL active modes!
-      if (s4FSCard) s4FSCard.style.display = !isBH ? '' : 'none';
-      if (s5Card) s5Card.style.display = !isBH ? '' : 'none';
-
-      // Dynamic trim % label in Step 3 & hide GARP Exit Guard on Dislocated-only
-      const buyLbl = document.getElementById('wbBuyModeLabel');
-      if (buyLbl) buyLbl.textContent = `Re-Entry Rule After a ${trimPct}% Trim`;
-      const garpGuardLbl = document.getElementById('wbGarpExitGuardLabel');
-      if (garpGuardLbl) garpGuardLbl.style.display = (screenType === 'garp' || screenType === 'combo') ? '' : 'none';
-      const fsGarpWrap = document.getElementById('wbFundStopGarpGuardWrap');
-      if (fsGarpWrap) fsGarpWrap.style.display = (screenType === 'garp' || screenType === 'combo') ? '' : 'none';
-
-      // Enable/disable stop-loss type & % inputs inside Step 4B
-      const useSL = Boolean(document.getElementById('wbUseStopLoss')?.checked);
-      const useFund = Boolean(document.getElementById('wbUseFundExit')?.checked);
-      const slType = document.getElementById('wbStopLossType')?.value || 'trailing';
-      const slPct = Math.round(Number(document.getElementById('wbStopLossPct')?.value || 15));
-      const slTW = document.getElementById('wbStopLossTypeWrap');
-      const slPW = document.getElementById('wbStopLossPctWrap');
-      if (slTW) slTW.style.display = useSL ? '' : 'none';
-      if (slPW) slPW.style.display = useSL ? '' : 'none';
-
-      // Clear contextual summary strip right under the top Quick Bar
-      const sumEl = document.getElementById('wbActiveModeSummary');
-      if (sumEl) {
-        const extraExits = [];
-        if (useFund) extraExits.push('Fundamental Exit');
-        if (useSL) extraExits.push(`${slType === 'fixed' ? 'Fixed' : 'Trailing'} Stop -${slPct}%`);
-        if (isParabolic) {
-          sumEl.style.display = '';
-          sumEl.textContent = `Parabolic ${trimPct}% Trim (≥+30% vs 50D & ≥+15% 20D · rebuy ≥20% DD)${extraExits.length ? ` + ${extraExits.join(' + ')}` : ''}.`;
-        } else if (isFundStop) {
-          sumEl.style.display = '';
-          sumEl.textContent = extraExits.length
-            ? `Fundamental &/or Stop-Loss Exit (zero parabolic trims): exits 100% to cash on ${extraExits.join(' OR ')}.`
-            : `Both Fundamental Exit and Stop-Loss are unchecked — enable at least one in Advanced Screen Rules.`;
-        } else if (isBH) {
-          sumEl.style.display = '';
-          sumEl.textContent = `Pure Buy & Hold active: 100% invested from Day 0 with zero trims, exits, or idle cash redeployment.`;
-        } else if (useSL) {
-          sumEl.style.display = '';
-          sumEl.textContent = `3-Layer Trim (${trimPct}%) + ${slType === 'fixed' ? 'Fixed' : 'Trailing'} Stop-Loss (-${slPct}%)${useFund ? ' + 50DMA Fundamental Exit' : ''}.`;
-        } else {
-          sumEl.style.display = 'none';
-        }
-      }
-
-      syncQuickControlBarFromForm();
+      syncPitWaterfallControls();
     }
 
     function populateFormFromPortfolio(pf) {
       const isMulti = Array.isArray(pf?.sleeves) && pf.sleeves.length > 1;
       const st = (Array.isArray(pf?.sleeves) ? pf.sleeves[0]?.strategy : pf) || {};
       const sc = st.screen || {};
-      const bu = st.buyRule || {};
       const se = st.sellRule || {};
       const ca = st.cashRule || {};
 
       const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = String(v); };
-      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+      const applyWfStage = (kind, stage, cap, obj) => {
+        const prefix = kind === 'entry' ? 'wfEntry' : 'wfExit';
+        const mode = obj?.mode || 'off';
+        setVal(`${prefix}${cap}Mode`, mode);
+        setWfParamOptions(kind, stage, mode, obj?.param ?? null);
+      };
 
-      setVal('wbStrategyName', pf?.name || st.name || 'Custom Strategy');
-      if (typeof syncSaveStrategyHint === 'function') syncSaveStrategyHint();
-      setVal('wbUniverse', st.universe || 'tech-pit');
-      setVal('wbPitTopMcap', st.pitTopMcap ?? 100);
-      setVal('wbTopN', sc.topN ?? 15);
+      setVal('wbStrategyName', pf?.name || st.name || 'Custom Waterfall Strategy');
+      setVal('wbQuickUniverse', st.universe || 'tech-pit');
       setVal('wbCustomTickers', (st.customTickers || []).join(', '));
-      const cWrap = document.getElementById('wbCustomTickersWrap');
-      if (cWrap) cWrap.style.display = (st.universe === 'custom') ? '' : 'none';
-
+      const topNSel = document.getElementById('wbQuickTopN');
+      if (topNSel) {
+        const tv = String(sc.topN ?? 15);
+        if (![...topNSel.options].some((o) => o.value === tv)) {
+          const opt = document.createElement('option');
+          opt.value = tv; opt.textContent = tv === '0' ? 'All Passing Stocks' : `Top ${tv} Positions`;
+          topNSel.appendChild(opt);
+        }
+        topNSel.value = tv;
+      }
       setVal('wbScreenType', sc.type || 'garp');
-      setVal('wbMinEpsYoY', sc.minEpsYoY ?? 10);
-      setVal('wbMaxPeg', sc.maxPeg ?? 3.5);
-      setVal('wbMinDrop52', sc.minDrop52Pct ?? 20);
-      setVal('wbMaxPe', sc.maxPe != null ? sc.maxPe : '');
-      setVal('wbMaxExt50', sc.maxExt50Pct ?? 25);
-      setVal('wbMinMrqRevYoY', sc.minMrqRevYoY != null ? sc.minMrqRevYoY : '');
-      setVal('wbMaxSalesDecelPp', sc.maxSalesDecelPp ?? -10);
-      setChk('wbAbove200', sc.above200Only !== false);
-      setChk('wbCapexPass', sc.capexMarginPass !== false);
-      setChk('wbStabilizingOnly', Boolean(sc.stabilizingOnly));
 
-      setVal('wbBuyMode', bu.mode || 'cooldown-reclaim');
-      setChk('wbNeverRebuyHigher', bu.neverRebuyHigher !== false);
-      setVal('wbReaddMaxExt50', bu.readdMaxExt50Pct ?? 5);
-      setChk('wbReaddRequireMa20', bu.readdRequireMa20 !== false);
+      if (st.entryWaterfall?.enabled) {
+        applyWfStage('entry', 'price', 'Price', st.entryWaterfall.price);
+        applyWfStage('entry', 'fundamentals', 'Fund', st.entryWaterfall.fundamentals);
+        applyWfStage('entry', 'dissonance', 'Diss', st.entryWaterfall.dissonance);
+      } else {
+        const stType = sc.type || 'garp';
+        if (stType === 'dislocated') {
+          applyWfStage('entry', 'price', 'Price', { mode: 'pullback', param: '20' });
+          applyWfStage('entry', 'fundamentals', 'Fund', { mode: 'intact_comp', param: 'dec10' });
+          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'off', param: 'b20' });
+        } else if (stType === 'combo') {
+          applyWfStage('entry', 'price', 'Price', { mode: 'pullback_stab', param: '20' });
+          applyWfStage('entry', 'fundamentals', 'Fund', { mode: 'accel_rev', param: 'qoq2' });
+          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'bathwater', param: 'b20' });
+        } else {
+          applyWfStage('entry', 'price', 'Price', { mode: 'uptrend', param: '25' });
+          applyWfStage('entry', 'fundamentals', 'Fund', { mode: 'earnings_peg', param: 'std' });
+          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'off', param: 'b20' });
+        }
+      }
 
       const sMode = se.mode || '3-layer';
-      setVal('wbSellMode', sMode);
-      setVal('wbTrimStretch', se.trimStretch50Pct ?? 20);
-      setVal('wbExitBelow50Pct', se.exitBelow50Pct ?? 6);
-      const tfPct = Math.round((se.trimFraction ?? 0.5) * 100);
-      const tfEl = document.getElementById('wbTrimFractionSelect');
-      if (tfEl) {
-        const tfStr = String(tfPct);
-        if (![...tfEl.options].some((o) => o.value === tfStr)) {
-          const opt = document.createElement('option');
-          opt.value = tfStr;
-          opt.textContent = `${tfPct}% Trim`;
-          tfEl.appendChild(opt);
-        }
-        tfEl.value = tfStr;
+      if (st.exitWaterfall?.enabled) {
+        applyWfStage('exit', 'price', 'Price', st.exitWaterfall.price);
+        applyWfStage('exit', 'fundamentals', 'Fund', st.exitWaterfall.fundamentals);
+        applyWfStage('exit', 'dissonance', 'Diss', st.exitWaterfall.dissonance);
+      } else if (sMode === 'buy-and-hold') {
+        applyWfStage('exit', 'price', 'Price', { mode: 'off', param: 'off' });
+        applyWfStage('exit', 'fundamentals', 'Fund', { mode: 'off', param: 'off' });
+        applyWfStage('exit', 'dissonance', 'Diss', { mode: 'off', param: 'off' });
+      } else {
+        applyWfStage('exit', 'price', 'Price', { mode: 'below50', param: '6' });
+        applyWfStage('exit', 'fundamentals', 'Fund', { mode: 'breakdown', param: se.garpExitGuard === false ? 'std' : 'garp' });
+        applyWfStage('exit', 'dissonance', 'Diss', { mode: 'off', param: 'p90' });
       }
-      setChk('wbGarpExitGuard', se.garpExitGuard !== false);
-      setChk('wbFundStopGarpGuard', se.garpExitGuard !== false);
-      setChk('wbTaxTrimGuard', Boolean(se.taxAwareTrimGuard));
-      setChk('wbUseFundExit', typeof se.useFundamentalExit === 'boolean' ? se.useFundamentalExit : (sMode === '3-layer' || sMode === 'fundamental-stop'));
-      setChk('wbUseStopLoss', typeof se.useStopLoss === 'boolean' ? se.useStopLoss : (sMode === 'fundamental-stop'));
-      setVal('wbStopLossType', se.stopLossType === 'fixed' ? 'fixed' : 'trailing');
-      setVal('wbStopLossPct', se.stopLossPct ?? 15);
 
-      setVal('wbCashMode', ca.mode || 'fresh-scan-60d');
-      setVal('wbWaitDays', ca.waitDays ?? 60);
-      setVal('wbFreshScanBuyCount', ca.freshScanBuyCount ?? 3);
-      setVal('wbCashYieldPct', Math.round((ca.cashYieldAnnual ?? 0.05) * 1000) / 10);
-      wbState.adv = {
-        minMrqRevYoY: sc.minMrqRevYoY ?? null,
-        maxSalesDecelPp: sc.maxSalesDecelPp ?? -10,
-        readdMaxExt50Pct: bu.readdMaxExt50Pct ?? 5,
-        readdRequireMa20: bu.readdRequireMa20 !== false,
-        trimFraction: se.trimFraction ?? 0.5,
-        exitBelow50Pct: se.exitBelow50Pct ?? 6,
-        cashYieldAnnual: ca.cashYieldAnnual ?? 0.05,
-        freshScanBuyCount: ca.freshScanBuyCount ?? 3,
-      };
+      const trimOn = st.exitWaterfall?.enabled
+        ? Boolean(se.parabolicTrimEnabled)
+        : (sMode === '3-layer' || sMode === 'parabolic_earlier');
+      const tfPct = String(Math.round((se.trimFraction ?? 0.35) * 100));
+      const trimEl = document.getElementById('wbQuickTrimPct');
+      if (trimEl) {
+        if (trimOn && ![...trimEl.options].some((o) => o.value === tfPct)) {
+          const opt = document.createElement('option'); opt.value = tfPct; opt.textContent = `${tfPct}% Trim`;
+          trimEl.appendChild(opt);
+        }
+        trimEl.value = trimOn ? tfPct : 'off';
+        if (trimOn) wbState.pitLastTrimPct = Number(tfPct) || 35;
+      }
+      const trigPct = String(Math.round(Number(se.trimStretch50Pct || 30)));
+      const strEl = document.getElementById('wbQuickTrimStretch');
+      if (strEl) {
+        if ([...strEl.options].some((o) => o.value === trigPct)) strEl.value = trigPct;
+        else strEl.value = '30';
+      }
+      const slOn = Boolean(se.useStopLoss) || sMode === 'fundamental-stop';
+      const slPct = String(Math.round(Number(se.stopLossPct || 15)));
+      const slEl = document.getElementById('wbQuickStopLoss');
+      if (slEl) {
+        if (slOn && ![...slEl.options].some((o) => o.value === slPct)) {
+          const opt = document.createElement('option'); opt.value = slPct; opt.textContent = `-${slPct}% Stop`;
+          slEl.appendChild(opt);
+        }
+        slEl.value = slOn ? slPct : 'off';
+        if (slOn) wbState.pitLastStopPct = Number(slPct) || 15;
+      }
+      setVal('wbQuickStopLossType', se.stopLossType === 'fixed' ? 'fixed' : 'trailing');
+
+      setVal('wbQuickCashMode', ca.mode || 'fresh-scan-60d');
+      const wd = Number(ca.waitDays || 30) >= 50 ? '60' : '30';
+      const bc = Number(ca.freshScanBuyCount || 3) >= 4 ? '5' : '3';
+      setVal('wfRedeployParam', `${wd}:${bc}`);
 
       if (isMulti) {
         wbState.multiSleeves = pf.sleeves.map((sl) => ({
@@ -13041,7 +13207,7 @@
         if (document.getElementById('wbSinglePresetBar')) document.getElementById('wbSinglePresetBar').style.display = '';
         if (document.getElementById('wbMultiPresetBar')) document.getElementById('wbMultiPresetBar').style.display = 'none';
       }
-      syncBuilderControlsVisibility();
+      syncPitWaterfallControls();
     }
 
     function applyCopilotPitStrategy(act) {
@@ -13085,59 +13251,80 @@
       }
 
       if (act.name) setV('wbStrategyName', act.name);
-      if (act.universe) setV('wbUniverse', act.universe);
-      if (act.pitTopMcap != null) setV('wbPitTopMcap', act.pitTopMcap);
+      if (act.universe) setV('wbQuickUniverse', act.universe);
       if (Array.isArray(act.customTickers)) {
-        setV('wbUniverse', 'custom');
+        setV('wbQuickUniverse', 'custom');
         setV('wbCustomTickers', act.customTickers.join(', '));
       }
       if (act.screenType) setV('wbScreenType', act.screenType);
-      if (act.topN != null) setV('wbTopN', act.topN);
-      if (act.minEpsYoY != null) setV('wbMinEpsYoY', act.minEpsYoY);
-      if (act.maxPeg != null) setV('wbMaxPeg', act.maxPeg);
-      if (act.maxPe !== undefined) setV('wbMaxPe', act.maxPe === null ? '' : act.maxPe);
-      if (act.minMrqRevYoY !== undefined) { wbState.adv.minMrqRevYoY = act.minMrqRevYoY; setV('wbMinMrqRevYoY', act.minMrqRevYoY === null ? '' : act.minMrqRevYoY); }
-      if (act.maxSalesDecelPp != null) { wbState.adv.maxSalesDecelPp = act.maxSalesDecelPp; setV('wbMaxSalesDecelPp', act.maxSalesDecelPp); }
-      if (act.maxExt50Pct != null) setV('wbMaxExt50', act.maxExt50Pct);
-      if (act.minDrop52Pct != null) setV('wbMinDrop52', act.minDrop52Pct);
-      if (typeof act.above200Only === 'boolean') setC('wbAbove200', act.above200Only);
-      if (typeof act.capexMarginPass === 'boolean') setC('wbCapexPass', act.capexMarginPass);
-      if (typeof act.stabilizingOnly === 'boolean') setC('wbStabilizingOnly', act.stabilizingOnly);
-      if (act.buyMode) setV('wbBuyMode', act.buyMode);
-      if (typeof act.neverRebuyHigher === 'boolean') setC('wbNeverRebuyHigher', act.neverRebuyHigher);
-      if (act.readdMaxExt50Pct != null) { wbState.adv.readdMaxExt50Pct = act.readdMaxExt50Pct; setV('wbReaddMaxExt50', act.readdMaxExt50Pct); }
-      if (typeof act.readdRequireMa20 === 'boolean') { wbState.adv.readdRequireMa20 = act.readdRequireMa20; setC('wbReaddRequireMa20', act.readdRequireMa20); }
-      if (act.sellMode) setV('wbSellMode', act.sellMode);
-      if (act.trimStretch50Pct != null) setV('wbTrimStretch', act.trimStretch50Pct);
-      if (act.trimFraction != null) {
-        wbState.adv.trimFraction = act.trimFraction;
-        const tfEl = document.getElementById('wbTrimFractionSelect');
-        if (tfEl) {
-          const tfPct = Math.round(act.trimFraction * 100);
-          const tfStr = String(tfPct);
-          if (![...tfEl.options].some((o) => o.value === tfStr)) {
-            const opt = document.createElement('option');
-            opt.value = tfStr;
-            opt.textContent = `${tfPct}% Trim`;
-            tfEl.appendChild(opt);
+      if (act.topN != null) {
+        const el = document.getElementById('wbQuickTopN');
+        const tv = String(act.topN);
+        if (el) {
+          if (![...el.options].some((o) => o.value === tv)) {
+            const opt = document.createElement('option'); opt.value = tv; opt.textContent = tv === '0' ? 'All Passing Stocks' : `Top ${tv} Positions`;
+            el.appendChild(opt);
           }
-          tfEl.value = tfStr;
+          el.value = tv;
         }
       }
-      if (act.exitBelow50Pct != null) { wbState.adv.exitBelow50Pct = act.exitBelow50Pct; setV('wbExitBelow50Pct', act.exitBelow50Pct); }
-      if (typeof act.garpExitGuard === 'boolean') {
-        setC('wbGarpExitGuard', act.garpExitGuard);
-        setC('wbFundStopGarpGuard', act.garpExitGuard);
+      const applyCopWf = (kind, obj) => {
+        if (!obj || typeof obj !== 'object') return;
+        const prefix = kind === 'entry' ? 'wfEntry' : 'wfExit';
+        for (const [stage, cap] of [['price', 'Price'], ['fundamentals', 'Fund'], ['dissonance', 'Diss']]) {
+          if (obj[stage] && typeof obj[stage] === 'object') {
+            const m = obj[stage].mode || 'off';
+            setV(`${prefix}${cap}Mode`, m);
+            setWfParamOptions(kind, stage, m, obj[stage].param ?? null);
+          }
+        }
+      };
+      if (act.entryWaterfall) applyCopWf('entry', act.entryWaterfall);
+      if (act.exitWaterfall) applyCopWf('exit', act.exitWaterfall);
+      if (act.parabolicTrimEnabled === false) setV('wbQuickTrimPct', 'off');
+      else if (act.trimFraction != null) {
+        const pct = String(Math.round(act.trimFraction * 100));
+        const el = document.getElementById('wbQuickTrimPct');
+        if (el) {
+          if (![...el.options].some((o) => o.value === pct)) {
+            const opt = document.createElement('option'); opt.value = pct; opt.textContent = `${pct}% Trim`;
+            el.appendChild(opt);
+          }
+          el.value = pct;
+        }
+        wbState.pitLastTrimPct = Number(pct) || 35;
+      } else if (act.parabolicTrimEnabled === true) {
+        setV('wbQuickTrimPct', String(wbState.pitLastTrimPct || 35));
       }
-      if (typeof act.taxAwareTrimGuard === 'boolean') setC('wbTaxTrimGuard', act.taxAwareTrimGuard);
-      if (typeof act.useFundamentalExit === 'boolean') setC('wbUseFundExit', act.useFundamentalExit);
-      if (typeof act.useStopLoss === 'boolean') setC('wbUseStopLoss', act.useStopLoss);
-      if (act.stopLossType) setV('wbStopLossType', act.stopLossType);
-      if (act.stopLossPct != null) setV('wbStopLossPct', act.stopLossPct);
-      if (act.cashMode) setV('wbCashMode', act.cashMode);
-      if (act.waitDays != null) setV('wbWaitDays', act.waitDays);
-      if (act.cashYieldAnnual != null) { wbState.adv.cashYieldAnnual = act.cashYieldAnnual; setV('wbCashYieldPct', Math.round(act.cashYieldAnnual * 1000) / 10); }
-      if (act.freshScanBuyCount != null) { wbState.adv.freshScanBuyCount = act.freshScanBuyCount; setV('wbFreshScanBuyCount', act.freshScanBuyCount); }
+      if (act.trimStretch50Pct != null) setV('wbQuickTrimStretch', String(act.trimStretch50Pct));
+      if (act.useStopLoss === false) setV('wbQuickStopLoss', 'off');
+      else if (act.stopLossPct != null && act.useStopLoss !== false) {
+        const sp = String(Math.round(Number(act.stopLossPct)));
+        const el = document.getElementById('wbQuickStopLoss');
+        if (el) {
+          if (![...el.options].some((o) => o.value === sp)) {
+            const opt = document.createElement('option'); opt.value = sp; opt.textContent = `-${sp}% Stop`;
+            el.appendChild(opt);
+          }
+          el.value = sp;
+        }
+        wbState.pitLastStopPct = Number(sp) || 15;
+      }
+      if (act.stopLossType) setV('wbQuickStopLossType', act.stopLossType);
+      if (act.sellMode === 'buy-and-hold') {
+        setV('wfExitPriceMode', 'off'); setV('wfExitFundMode', 'off'); setV('wfExitDissMode', 'off');
+        setV('wbQuickTrimPct', 'off'); setV('wbQuickStopLoss', 'off');
+      }
+      if (act.cashMode) setV('wbQuickCashMode', act.cashMode);
+      if (act.waitDays != null || act.freshScanBuyCount != null) {
+        const cur = (document.getElementById('wfRedeployParam')?.value || '30:3').split(':');
+        const wd = act.waitDays != null ? (Number(act.waitDays) >= 50 ? '60' : '30') : cur[0];
+        const bc = act.freshScanBuyCount != null ? (Number(act.freshScanBuyCount) >= 4 ? '5' : '3') : cur[1];
+        setV('wfRedeployParam', `${wd}:${bc}`);
+      }
+      if (act.windowMode) setV('wbWindowModeSelect', act.windowMode);
+      if (act.horizonYears != null) setV('wbHorizonSelect', String(act.horizonYears));
+      if (act.benchmark) { setV('wbBenchmarkSelect', act.benchmark); setV('pitBenchmarkSelect', act.benchmark); }
 
       wbState.activeSavedId = 'draft';
       if (act.screenType) {
@@ -13147,10 +13334,11 @@
           document.querySelectorAll('[data-wb-preset], [data-wb-guru]').forEach((b) => b.classList.toggle('active', b.dataset.wbPreset === targetPreset));
         }
       }
-      syncBuilderControlsVisibility();
+      syncPitWaterfallControls();
       syncDraftOptionLabel();
-      if (act.saveStrategy) {
-        document.getElementById('wbSaveStrategyBtn')?.click();
+      saveWorkbenchSession();
+      if (act.saveStrategy && typeof window.__wbSaveCurrentStrategy === 'function') {
+        window.__wbSaveCurrentStrategy(false);
       }
       previewBuilderScreen();
     }
@@ -13438,25 +13626,28 @@
           cols = ['close', 'ma50', 'ext50Pct', 'ma200', 'ext200Pct', 'high52', 'dd52Pct', 'low52', 'upLow52Pct', 'ret20dPct', 'ret60dPct'].map((k) => SP_COL_MAP[k]);
         }
 
+        const isWfPicks = picks.some((p) => p.lens === 'waterfall');
         headEl.innerHTML = `
           <tr>
             <th># · Ticker</th>
-            ${includeScoreTag ? '<th>Score</th>' : ''}
+            ${includeScoreTag ? `<th>${isWfPicks ? 'Stages' : 'Score'}</th>` : ''}
             ${cols.map((c) => `<th>${escapeHtml(c.label)}</th>`).join('')}
-            ${includeScoreTag ? '<th>Tag</th>' : ''}
+            ${includeScoreTag ? `<th>${isWfPicks ? 'Rank Basis' : 'Tag'}</th>` : ''}
           </tr>
         `;
         const colSpan = 1 + cols.length + (includeScoreTag ? 2 : 0);
         if (!picks.length) {
-          bodyEl.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;color:var(--ink-secondary);padding:18px;">No stocks matched these criteria on ${escapeHtml(wbState.lastScreenAsOfDate || 'latest date')}. Try relaxing Min EPS YoY, Max PEG, or Min 52W Drop.</td></tr>`;
+          bodyEl.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;color:var(--ink-secondary);padding:18px;">No stocks matched these criteria on ${escapeHtml(wbState.lastScreenAsOfDate || 'latest date')}. Try relaxing a Stage 1–3 Waterfall filter.</td></tr>`;
           return;
         }
         bodyEl.innerHTML = picks.map((r, i) => `
           <tr data-pit-ticker="${escapeHtml(r.ticker)}" title="Click to inspect ${escapeHtml(r.ticker)} in Unified Stock Inspector">
             ${tickerCell(r, i)}
-            ${includeScoreTag ? `<td><strong>${r.score}</strong></td>` : ''}
+            ${includeScoreTag ? (isWfPicks
+              ? `<td style="white-space:nowrap;"><span class="wb-badge wb-badge-buy" style="font-size:10.5px;">${escapeHtml(r.tag || 'WF ✓')}</span></td>`
+              : `<td><strong>${r.score}</strong></td>`) : ''}
             ${cols.map((c) => `<td class="${c.cls ? c.cls(r) : ''}">${c.render(r)}</td>`).join('')}
-            ${includeScoreTag ? tagCell(r) : ''}
+            ${includeScoreTag ? (isWfPicks ? `<td style="font-size:11px;color:var(--ink-secondary);">PIT MCap</td>` : tagCell(r)) : ''}
           </tr>
         `).join('');
       }
@@ -14205,25 +14396,35 @@
       loadCustomSavedStrategies();
       renderCustomSavedPillsAndSelects();
 
-      const onBuilderInput = () => {
+      const onWfControlChange = (needsPreview = true) => {
         wbState.activeSavedId = 'draft';
-        syncBuilderControlsVisibility();
-        schedulePreviewBuilderScreen();
+        syncPitWaterfallControls();
+        syncDraftOptionLabel();
+        saveWorkbenchSession();
+        if (needsPreview) schedulePreviewBuilderScreen();
+        else schedulePitInlineMatrix(60);
       };
       for (const id of [
-        'wbUniverse', 'wbPitTopMcap', 'wbScreenType', 'wbMinEpsYoY', 'wbMaxPeg',
-        'wbMinDrop52', 'wbMaxPe', 'wbMaxExt50', 'wbAbove200', 'wbCapexPass',
-        'wbStabilizingOnly', 'wbTopN', 'wbCustomTickers',
+        'wbQuickTopN', 'wbQuickUniverse', 'wbCustomTickers',
+        'wfEntryPriceMode', 'wfEntryPriceParam',
+        'wfEntryFundMode', 'wfEntryFundParam',
+        'wfEntryDissMode', 'wfEntryDissParam',
       ]) {
         const el = document.getElementById(id);
         if (!el) continue;
-        el.addEventListener('change', onBuilderInput);
-        if (el.tagName === 'INPUT' && (el.type === 'number' || el.type === 'text')) {
-          el.addEventListener('input', onBuilderInput);
-        }
+        el.addEventListener('change', () => onWfControlChange(true));
+        if (id === 'wbCustomTickers') el.addEventListener('input', () => onWfControlChange(true));
       }
-      document.getElementById('wbSellMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
-      document.getElementById('wbCashMode')?.addEventListener('change', () => { wbState.activeSavedId = 'draft'; syncBuilderControlsVisibility(); syncDraftOptionLabel(); });
+      for (const id of [
+        'wfExitPriceMode', 'wfExitPriceParam',
+        'wfExitFundMode', 'wfExitFundParam',
+        'wfExitDissMode', 'wfExitDissParam',
+        'wbQuickCashMode', 'wfRedeployParam',
+        'wbQuickTrimPct', 'wbQuickTrimStretch',
+        'wbQuickStopLoss', 'wbQuickStopLossType',
+      ]) {
+        document.getElementById(id)?.addEventListener('change', () => onWfControlChange(false));
+      }
 
       // 3-Pill Mode Switcher (Single Strategy vs Multi-Sleeve Portfolio vs 13F Guru Clones)
       document.getElementById('wbModeSingleBtn')?.addEventListener('click', () => setBuilderMode('single'));
@@ -14345,7 +14546,12 @@
         });
       });
       document.getElementById('wbSaveSleeveTopBtn')?.addEventListener('click', () => {
-        document.getElementById('wbSaveStrategyBtn')?.click();
+        const curName = (document.getElementById('wbStrategyName')?.value || 'Custom Waterfall Strategy').trim();
+        const entered = window.prompt('Name for this PIT Waterfall strategy sleeve:', curName);
+        if (entered === null) return;
+        const nameEl = document.getElementById('wbStrategyName');
+        if (nameEl) nameEl.value = entered.trim() || curName;
+        if (typeof window.__wbSaveCurrentStrategy === 'function') window.__wbSaveCurrentStrategy(false);
       });
       document.getElementById('wbPitOpenLabBtn')?.addEventListener('click', () => {
         goToPit();
@@ -14370,14 +14576,10 @@
         saveWorkbenchSession();
         schedulePitInlineMatrix(60);
       });
-      document.getElementById('wbTrimFractionSelect')?.addEventListener('change', () => {
-        const num = Number(document.getElementById('wbTrimFractionSelect')?.value || 50);
-        wbState.pitLastTrimPct = num;
-        wbState.adv.trimFraction = num / 100;
-        wbState.activeSavedId = 'draft';
-        syncBuilderControlsVisibility();
-        syncQuickControlBarFromForm();
-        syncDraftOptionLabel();
+      document.getElementById('wbBenchmarkSelect')?.addEventListener('change', (e) => {
+        const v = e.target.value;
+        const pitBm = document.getElementById('pitBenchmarkSelect');
+        if (pitBm) pitBm.value = v;
         saveWorkbenchSession();
         schedulePitInlineMatrix(60);
       });
@@ -14518,7 +14720,7 @@
         const stEl = document.getElementById(isMulti ? 'wbPortfolioStatus' : 'wbBuilderStatus');
         if (stEl) stEl.textContent = `✓ ${verb} ${isMulti ? 'portfolio' : 'strategy'} "${finalName}".`;
       };
-      document.getElementById('wbSaveStrategyBtn')?.addEventListener('click', () => saveCurrentItem(false));
+      window.__wbSaveCurrentStrategy = saveCurrentItem;
       document.getElementById('wbSavePortfolioBtn')?.addEventListener('click', () => saveCurrentItem(true));
 
       document.querySelectorAll('[data-wb-preset]').forEach((btn) => {
@@ -14555,55 +14757,7 @@
         });
       });
 
-      // Unified GuruFocus-style compact PIT controls <-> underlying form fields
-      document.getElementById('wbToggleAdvRulesBtn')?.addEventListener('click', () => {
-        const grid = document.getElementById('wbAdvStepsGrid');
-        const btn = document.getElementById('wbToggleAdvRulesBtn');
-        if (!grid) return;
-        const opening = grid.style.display === 'none';
-        grid.style.display = opening ? 'grid' : 'none';
-        if (btn) btn.textContent = opening ? '⚙ Advanced Rules ▴' : '⚙ Advanced Rules ▾';
-      });
-      const bindQuickSync = (quickId, targetId) => {
-        document.getElementById(quickId)?.addEventListener('change', () => {
-          const q = document.getElementById(quickId);
-          const t = document.getElementById(targetId);
-          if (!q || !t) return;
-          t.value = q.value;
-          t.dispatchEvent(new Event('change', { bubbles: true }));
-          syncQuickControlBarFromForm();
-        });
-      };
-      const applyPitTrimSelection = (val) => {
-        const hSell = document.getElementById('wbSellMode');
-        const hTrim = document.getElementById('wbTrimFractionSelect');
-        if (val === 'off') {
-          const useFund = Boolean(document.getElementById('wbUseFundExit')?.checked);
-          const useSL = Boolean(document.getElementById('wbUseStopLoss')?.checked);
-          if (hSell) hSell.value = (useFund || useSL) ? 'fundamental-stop' : 'buy-and-hold';
-        } else {
-          const num = Number(val) || 50;
-          wbState.pitLastTrimPct = num;
-          wbState.adv.trimFraction = num / 100;
-          if (hTrim) hTrim.value = String(num);
-          if (hSell && (hSell.value === 'buy-and-hold' || hSell.value === 'fundamental-stop')) {
-            hSell.value = 'parabolic_earlier';
-          }
-        }
-        wbState.activeSavedId = 'draft';
-        syncBuilderControlsVisibility();
-        syncQuickControlBarFromForm();
-        syncDraftOptionLabel();
-        saveWorkbenchSession();
-        schedulePitInlineMatrix(60);
-      };
-      bindQuickSync('wbQuickUniverse', 'wbUniverse');
-      bindQuickSync('wbQuickTopN', 'wbTopN');
-      bindQuickSync('wbQuickSellMode', 'wbSellMode');
-      document.getElementById('wbQuickTrimPct')?.addEventListener('change', (e) => applyPitTrimSelection(e.target.value));
-      bindQuickSync('wbQuickCashMode', 'wbCashMode');
-
-      // Tab 2 Synced Quick Controls — editing in Tab 2 updates builder form, switches pitPortfolioSelect to draft, keeps Tab 1 in sync, and auto-runs PIT backtest
+      // Tab 2 Synced Quick Controls — editing in Tab 2 updates Tab 1 4x4 waterfall controls & auto-runs PIT backtest
       let pitAutoRunTimer = null;
       const schedulePitAutoRun = () => {
         clearTimeout(pitAutoRunTimer);
@@ -14611,39 +14765,52 @@
           if (typeof runPitBacktestUI === 'function') runPitBacktestUI();
         }, 120);
       };
-      const bindPitQuickSync = (pitId, targetId) => {
-        document.getElementById(pitId)?.addEventListener('change', () => {
-          const q = document.getElementById(pitId);
-          const t = document.getElementById(targetId);
-          if (!q || !t) return;
-          t.value = q.value;
-          t.dispatchEvent(new Event('change', { bubbles: true }));
+      const bindPitToWb = (pitId, wbId, needsPreview = false) => {
+        document.getElementById(pitId)?.addEventListener('change', (e) => {
+          const target = document.getElementById(wbId);
+          if (target) {
+            if (![...target.options].some((o) => o.value === e.target.value)) {
+              const opt = document.createElement('option');
+              opt.value = e.target.value;
+              opt.textContent = e.target.value === '0' ? 'All Passing Stocks' : e.target.value;
+              target.appendChild(opt);
+            }
+            target.value = e.target.value;
+          }
           wbState.activeSavedId = 'draft';
+          syncPitWaterfallControls();
           syncDraftOptionLabel();
           const pfSel = document.getElementById('pitPortfolioSelect');
           if (pfSel) pfSel.value = 'draft';
-          syncQuickControlBarFromForm();
           saveWorkbenchSession();
+          if (needsPreview) schedulePreviewBuilderScreen();
           schedulePitAutoRun();
         });
       };
-      bindPitQuickSync('pitQuickUniverse', 'wbUniverse');
-      bindPitQuickSync('pitQuickTopN', 'wbTopN');
-      bindPitQuickSync('pitQuickSellMode', 'wbSellMode');
-      document.getElementById('pitQuickTrimPct')?.addEventListener('change', (e) => {
-        applyPitTrimSelection(e.target.value);
-        const pfSel = document.getElementById('pitPortfolioSelect');
-        if (pfSel) pfSel.value = 'draft';
-        saveWorkbenchSession();
-        schedulePitAutoRun();
-      });
-      bindPitQuickSync('pitQuickCashMode', 'wbCashMode');
-      document.getElementById('pitQuickStopLoss')?.addEventListener('change', (e) => {
-        const wbSl = document.getElementById('wbQuickStopLoss');
-        if (wbSl) {
-          wbSl.value = e.target.value;
-          wbSl.dispatchEvent(new Event('change', { bubbles: true }));
+      bindPitToWb('pitQuickUniverse', 'wbQuickUniverse', true);
+      bindPitToWb('pitQuickTopN', 'wbQuickTopN', true);
+      bindPitToWb('pitQuickTrimPct', 'wbQuickTrimPct', false);
+      bindPitToWb('pitQuickStopLoss', 'wbQuickStopLoss', false);
+      bindPitToWb('pitQuickCashMode', 'wbQuickCashMode', false);
+      document.getElementById('pitQuickSellMode')?.addEventListener('change', (e) => {
+        const mode = e.target.value;
+        const qTrim = document.getElementById('wbQuickTrimPct');
+        const qSl = document.getElementById('wbQuickStopLoss');
+        const setExit = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        if (mode === 'buy-and-hold') {
+          setExit('wfExitPriceMode', 'off'); setExit('wfExitFundMode', 'off'); setExit('wfExitDissMode', 'off');
+          if (qTrim) qTrim.value = 'off';
+          if (qSl) qSl.value = 'off';
+        } else if (mode === 'fundamental-stop') {
+          setExit('wfExitPriceMode', 'below50'); setExit('wfExitFundMode', 'breakdown');
+          if (qTrim) qTrim.value = 'off';
+        } else {
+          setExit('wfExitPriceMode', 'below50'); setExit('wfExitFundMode', 'breakdown');
+          if (qTrim && qTrim.value === 'off') qTrim.value = String(wbState.pitLastTrimPct || 35);
         }
+        wbState.activeSavedId = 'draft';
+        syncPitWaterfallControls();
+        syncDraftOptionLabel();
         const pfSel = document.getElementById('pitPortfolioSelect');
         if (pfSel) pfSel.value = 'draft';
         saveWorkbenchSession();
@@ -14652,74 +14819,8 @@
       document.getElementById('pitEditAdvRulesBtn')?.addEventListener('click', () => {
         setActiveView('builder');
         setBuilderMode('single');
-        const grid = document.getElementById('wbAdvStepsGrid');
-        const btn = document.getElementById('wbAdvToggleBtn');
-        if (grid) grid.style.display = '';
-        if (btn) btn.textContent = '⚙ Advanced Screen Rules ▴';
       });
-      ['wbMinMrqRevYoY', 'wbMaxSalesDecelPp', 'wbReaddMaxExt50', 'wbReaddRequireMa20', 'wbExitBelow50Pct', 'wbFreshScanBuyCount', 'wbCashYieldPct'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const evName = el.type === 'checkbox' ? 'change' : 'input';
-        el.addEventListener(evName, () => {
-          wbState.activeSavedId = 'draft';
-          syncDraftOptionLabel();
-          saveWorkbenchSession();
-          schedulePreviewBuilderScreen();
-        });
-      });
-      document.getElementById('wbQuickStopLoss')?.addEventListener('change', (e) => {
-        const v = e.target.value;
-        const chk = document.getElementById('wbUseStopLoss');
-        const fundChk = document.getElementById('wbUseFundExit');
-        const pct = document.getElementById('wbStopLossPct');
-        const hSell = document.getElementById('wbSellMode');
-        if (v === 'off') {
-          if (chk) chk.checked = false;
-        } else {
-          if (chk) chk.checked = true;
-          if (pct) pct.value = v;
-          if (hSell && hSell.value === 'buy-and-hold') {
-            hSell.value = 'fundamental-stop';
-            if (fundChk) fundChk.checked = false;
-          }
-        }
-        wbState.activeSavedId = 'draft';
-        syncBuilderControlsVisibility();
-        syncQuickControlBarFromForm();
-        syncDraftOptionLabel();
-        saveWorkbenchSession();
-        schedulePitInlineMatrix(60);
-      });
-      ['wbUseFundExit', 'wbUseStopLoss', 'wbStopLossType', 'wbStopLossPct'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const evName = id === 'wbStopLossPct' ? 'input' : 'change';
-        el.addEventListener(evName, () => {
-          wbState.activeSavedId = 'draft';
-          syncBuilderControlsVisibility();
-          syncQuickControlBarFromForm();
-          syncDraftOptionLabel();
-          saveWorkbenchSession();
-          schedulePitInlineMatrix(60);
-        });
-      });
-      document.getElementById('wbFundStopGarpGuard')?.addEventListener('change', (e) => {
-        const mainG = document.getElementById('wbGarpExitGuard');
-        if (mainG) mainG.checked = Boolean(e.target.checked);
-        wbState.activeSavedId = 'draft';
-        syncDraftOptionLabel();
-        saveWorkbenchSession();
-      });
-      document.getElementById('wbGarpExitGuard')?.addEventListener('change', (e) => {
-        const fsG = document.getElementById('wbFundStopGarpGuard');
-        if (fsG) fsG.checked = Boolean(e.target.checked);
-      });
-      ['input', 'change'].forEach((ev) => {
-        document.getElementById('wbWaitDays')?.addEventListener(ev, () => syncQuickControlBarFromForm());
-      });
-      document.getElementById('wbTrimFractionSelect')?.addEventListener('change', () => syncBuilderControlsVisibility());
-      syncQuickControlBarFromForm();
+      syncPitWaterfallControls();
 
       // Live Screen Preview 4 Sub-Tabs + Financials Absolute/YoY Toggle + Summary Column Picker
       document.querySelectorAll('[data-sp-tab]').forEach((btn) => {
@@ -14900,7 +15001,12 @@
         saveWorkbenchSession();
         if (wbState.pitResult) runPitBacktestUI();
       });
-      document.getElementById('pitBenchmarkSelect')?.addEventListener('change', () => { saveWorkbenchSession(); if (wbState.pitResult) runPitBacktestUI(); });
+      document.getElementById('pitBenchmarkSelect')?.addEventListener('change', (e) => {
+        const wbBm = document.getElementById('wbBenchmarkSelect');
+        if (wbBm) wbBm.value = e.target.value;
+        saveWorkbenchSession();
+        if (wbState.pitResult) runPitBacktestUI();
+      });
       document.getElementById('pitPortfolioSelect')?.addEventListener('change', () => {
         const pfId = document.getElementById('pitPortfolioSelect')?.value || 'garp-15';
         if (pfId !== 'draft') {
@@ -15082,7 +15188,9 @@
         if (saved.pit) {
           setSelectIfValid('pitPortfolioSelect', saved.pit.portfolioId);
           setSelectIfValid('pitTaxSelect', saved.pit.taxRegime);
+          setSelectIfValid('wbTaxRegimeSelect', saved.pit.taxRegime === 'none' ? 'pretax' : saved.pit.taxRegime);
           setSelectIfValid('pitBenchmarkSelect', saved.pit.benchmark);
+          setSelectIfValid('wbBenchmarkSelect', saved.pit.benchmark);
           setSelectIfValid('wbWindowModeSelect', saved.pit.wbWindowMode);
           setSelectIfValid('wbHorizonSelect', saved.pit.wbHorizon);
         }
