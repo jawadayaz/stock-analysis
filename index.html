@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.54)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.55)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1708,7 +1708,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.54</span>
+        <span class="version-badge" id="versionBadge">v13.55</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2310,11 +2310,16 @@
                   </select>
                 </div>
               </div>
-              <!-- Row 3: 13F Mode-Specific Controls -->
-              <div class="wb-ctrl-row-2 wb-ctrl-row-sep">
+              <!-- Row 3: 13F Mode-Specific Controls (3-col aligned with Rows 1 & 2) -->
+              <div class="wb-ctrl-row-3 wb-ctrl-row-sep">
                 <div class="wb-field">
-                  <label for="guru13fEntryFilterSelect">Entry Rule</label>
-                  <select id="guru13fEntryFilterSelect">
+                  <label for="guru13fEntryBaseSelect">Entry Rule</label>
+                  <select id="guru13fEntryBaseSelect">
+                    <option value="all" selected>All 13F Positions</option>
+                    <option value="add">2nd Buy / Add</option>
+                    <option value="weight5pct">Position Weight ≥ 5%</option>
+                  </select>
+                  <select id="guru13fEntryFilterSelect" style="display:none;" aria-hidden="true" tabindex="-1">
                     <option value="all" selected>All 13F Positions</option>
                     <option value="addAny">Any 2nd Buy (Any Price &amp; Qty)</option>
                     <option value="conviction2x">2nd Buy (≥2× Add)</option>
@@ -2322,6 +2327,16 @@
                     <option value="addLower">2nd Buy Lower (≥+5%)</option>
                     <option value="addLower2x">2nd Buy Lower (≥2×)</option>
                     <option value="weight5pct">Position Weight ≥ 5%</option>
+                  </select>
+                </div>
+                <div class="wb-field" id="guru13fAddVariantWrap">
+                  <label for="guru13fAddVariantSelect">2nd-Buy Filter</label>
+                  <select id="guru13fAddVariantSelect" disabled>
+                    <option value="addAny" selected>Any Price &amp; Any Qty</option>
+                    <option value="addHigher">Higher Price (≥+5% Add)</option>
+                    <option value="conviction2x">Conviction Add (≥2× Qty)</option>
+                    <option value="addLower">Lower Price (≥+5% Add)</option>
+                    <option value="addLower2x">Lower Price (≥2× Qty)</option>
                   </select>
                 </div>
                 <div class="wb-field">
@@ -3109,7 +3124,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.54</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.55</strong></div>
     </footer>
   </div>
 
@@ -3198,7 +3213,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.54";
+    const APP_VERSION = "v13.55";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -10160,8 +10175,12 @@
         }
       }
       if (act.entryFilter) {
-        const es = document.getElementById('guru13fEntryFilterSelect');
-        if (es) es.value = act.entryFilter;
+        if (typeof syncGuru13fEntryControls === 'function') {
+          syncGuru13fEntryControls(act.entryFilter, { syncTableFilters: true });
+        } else {
+          const es = document.getElementById('guru13fEntryFilterSelect');
+          if (es) es.value = act.entryFilter;
+        }
       }
       if (act.overlay || typeof act.stopLossEnabled === 'boolean') {
         const trimSel = document.getElementById('guru13fTrimPctSelect');
@@ -10275,7 +10294,7 @@
             const ef = tr.getAttribute('data-entry-row');
             const efSel = document.getElementById('guru13fEntryFilterSelect');
             if (!ef || !efSel || efSel.value === ef) return;
-            efSel.value = ef;
+            syncGuru13fEntryControls(ef, { syncTableFilters: true });
             if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
             runGuru13fBacktestUI();
           });
@@ -10453,12 +10472,58 @@
 
     function guru13fRuleName(ef) {
       if (ef === 'addAny') return 'Any 2nd Buy';
-      if (ef === 'conviction2x') return '≥2× Add';
+      if (ef === 'conviction2x') return `≥${document.getElementById('guru13fConvictionMultSelect')?.value || 2}× Add`;
       if (ef === 'addHigher') return '2nd Buy Higher';
       if (ef === 'addLower') return '2nd Buy Lower (≥5%)';
-      if (ef === 'addLower2x') return '2nd Buy Lower (≥2×)';
+      if (ef === 'addLower2x') return `2nd Buy Lower (≥${document.getElementById('guru13fConvictionMultSelect')?.value || 2}×)`;
       if (ef === 'weight5pct') return 'Position Weight ≥ 5%';
       return 'All 13F';
+    }
+
+    function syncGuru13fEntryControls(ef, opts = {}) {
+      const VALID = ['all', 'addAny', 'conviction2x', 'addHigher', 'addLower', 'addLower2x', 'weight5pct'];
+      const ADD_VARIANTS = ['addAny', 'addHigher', 'conviction2x', 'addLower', 'addLower2x'];
+      const cleanEf = VALID.includes(ef) ? ef : 'all';
+      const mult = document.getElementById('guru13fConvictionMultSelect')?.value || '2';
+
+      const canonSel = document.getElementById('guru13fEntryFilterSelect');
+      const baseSel = document.getElementById('guru13fEntryBaseSelect');
+      const varSel = document.getElementById('guru13fAddVariantSelect');
+      const varWrap = document.getElementById('guru13fAddVariantWrap');
+
+      if (canonSel) canonSel.value = cleanEf;
+      if (varSel) {
+        const c2xOpt = [...varSel.options].find((o) => o.value === 'conviction2x');
+        const l2xOpt = [...varSel.options].find((o) => o.value === 'addLower2x');
+        if (c2xOpt) c2xOpt.textContent = `Conviction Add (≥${mult}× Qty)`;
+        if (l2xOpt) l2xOpt.textContent = `Lower Price (≥${mult}× Qty)`;
+      }
+
+      const isAdd = ADD_VARIANTS.includes(cleanEf);
+      if (baseSel) baseSel.value = isAdd ? 'add' : cleanEf;
+      if (varSel) {
+        if (isAdd) {
+          varSel.disabled = false;
+          varSel.value = cleanEf;
+          wbState.guru13fLastAddVariant = cleanEf;
+        } else {
+          varSel.disabled = true;
+          if (wbState.guru13fLastAddVariant && ADD_VARIANTS.includes(wbState.guru13fLastAddVariant)) {
+            varSel.value = wbState.guru13fLastAddVariant;
+          }
+        }
+      }
+      if (varWrap) varWrap.style.opacity = isAdd ? '1' : '0.55';
+
+      // Keep Holdings & Quarters rule dropdowns displaying the exact synced active rule
+      const matchLabel = `Rule: Match Top (${guru13fRuleName(cleanEf)})`;
+      ['guru13fHoldingsRuleFilter', 'guru13fQuartersRuleFilter'].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const mOpt = [...sel.options].find((o) => o.value === 'match');
+        if (mOpt) mOpt.textContent = matchLabel;
+        if (opts.syncTableFilters !== false) sel.value = 'match';
+      });
     }
 
     function renderGuru13fQuartersTable(data, overrideLabel = null) {
@@ -13543,8 +13608,23 @@
         const statusEl = document.getElementById('guru13fStatus');
         if (statusEl) statusEl.textContent = `✓ Saved "${sleeveName}" — now selectable as a sleeve in Multi-Sleeve Portfolio & Tab 2 PIT Backtest Lab!`;
       });
-      ['guru13fManagerSelect', 'guru13fWindowModeSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fEntryFilterSelect', 'guru13fTrimPctSelect', 'guru13fStopLossTypeSelect', 'guru13fStopLossPctSelect', 'guru13fConvictionMultSelect', 'guru13fTaxSelect'].forEach((id) => {
-        document.getElementById(id)?.addEventListener('change', runGuru13fBacktestUI);
+      document.getElementById('guru13fEntryBaseSelect')?.addEventListener('change', (e) => {
+        const baseVal = e.target.value;
+        const nextEf = baseVal === 'add' ? (wbState.guru13fLastAddVariant || 'addAny') : baseVal;
+        syncGuru13fEntryControls(nextEf, { syncTableFilters: true });
+        runGuru13fBacktestUI();
+      });
+      document.getElementById('guru13fAddVariantSelect')?.addEventListener('change', (e) => {
+        syncGuru13fEntryControls(e.target.value, { syncTableFilters: true });
+        runGuru13fBacktestUI();
+      });
+      ['guru13fManagerSelect', 'guru13fWindowModeSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fTrimPctSelect', 'guru13fStopLossTypeSelect', 'guru13fStopLossPctSelect', 'guru13fConvictionMultSelect', 'guru13fTaxSelect'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          if (id === 'guru13fConvictionMultSelect') {
+            syncGuru13fEntryControls(document.getElementById('guru13fEntryFilterSelect')?.value || 'all', { syncTableFilters: false });
+          }
+          runGuru13fBacktestUI();
+        });
       });
       document.getElementById('guru13fAdvToggleBtn')?.addEventListener('click', () => {
         const body = document.getElementById('guru13fAdvBody');
@@ -14261,10 +14341,13 @@
           setSelectIfValid('guru13fStopLossTypeSelect', saved.guru13f.stopLossType);
           setSelectIfValid('guru13fStopLossPctSelect', saved.guru13f.stopLossPct || 'off');
           setSelectIfValid('guru13fTaxSelect', saved.guru13f.taxRegime);
+          syncGuru13fEntryControls(document.getElementById('guru13fEntryFilterSelect')?.value || 'all', { syncTableFilters: false });
           setSelectIfValid('guru13fHoldingsRuleFilter', saved.guru13f.holdingsRuleFilter);
           setSelectIfValid('guru13fHoldingsTopFilter', saved.guru13f.holdingsTopFilter);
           setSelectIfValid('guru13fQuartersRuleFilter', saved.guru13f.quartersRuleFilter);
           setSelectIfValid('guru13fQuartersTopFilter', saved.guru13f.quartersTopFilter);
+        } else {
+          syncGuru13fEntryControls(document.getElementById('guru13fEntryFilterSelect')?.value || 'all', { syncTableFilters: false });
         }
         // 4. Restore Tab 2 PIT controls
         if (saved.pit) {
