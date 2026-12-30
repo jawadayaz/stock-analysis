@@ -12628,26 +12628,42 @@
       if (splitEl) splitEl.style.opacity = '0.55';
       try {
         const reqPayload = { strategy, windowMode, horizonYears, taxRegime, benchmark };
-        // 4 lightweight sequential 2-sim chunks stay well under CF Workers free-tier 10ms CPU limit
-        const eA = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'entryA' }, 1);
+        // Lightweight 1-sim chunks stay safely under CF Workers free-tier 10ms CPU limit even with 151-stock 30d Fresh-Scan
+        const main = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'main' }, 2);
         if (seq !== pitInlineReqSeq) return;
-        if (eA?.error) throw new Error(eA.error);
-        const eB = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'entryB' }, 1);
-        if (seq !== pitInlineReqSeq) return;
-        if (eB?.error) throw new Error(eB.error);
-        const xA = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'exitA' }, 1);
-        if (seq !== pitInlineReqSeq) return;
-        if (xA?.error) throw new Error(xA.error);
-        const xB = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'exitB' }, 1);
-        if (seq !== pitInlineReqSeq) return;
-        if (xB?.error) throw new Error(xB.error);
-        const entryMatrix = [
-          ...(eA.entryMatrix || []).filter((r) => r.id !== 'custom-active'),
-          ...(eB.entryMatrix || []),
-          ...(eA.entryMatrix || []).filter((r) => r.id === 'custom-active'),
-        ];
-        const exitMatrix = [...(xA.exitMatrix || []), ...(xB.exitMatrix || [])];
-        const data = { ...eA, entryMatrix, exitMatrix };
+        if (main?.error) throw new Error(main.error);
+
+        const entryArr = new Array(4).fill(null);
+        let customEntryRow = null;
+        if (main.activeEntryIdx >= 0 && main.activeEntryIdx < 4 && main.activeEntryRow) {
+          entryArr[main.activeEntryIdx] = main.activeEntryRow;
+        } else if (main.activeEntryRow) {
+          customEntryRow = main.activeEntryRow;
+        }
+        for (let i = 0; i < 4; i++) {
+          if (entryArr[i]) continue;
+          const res = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: `e${i}` }, 2);
+          if (seq !== pitInlineReqSeq) return;
+          if (res?.error) throw new Error(res.error);
+          if (res?.entryRow) entryArr[i] = res.entryRow;
+        }
+
+        const exitArr = new Array(4).fill(null);
+        if (main.activeExitIdx >= 0 && main.activeExitIdx < 4 && main.activeExitRow) {
+          exitArr[main.activeExitIdx] = main.activeExitRow;
+        }
+        for (let i = 0; i < 4; i++) {
+          if (exitArr[i]) continue;
+          const res = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: `x${i}` }, 2);
+          if (seq !== pitInlineReqSeq) return;
+          if (res?.error) throw new Error(res.error);
+          if (res?.exitRow) exitArr[i] = res.exitRow;
+        }
+
+        const entryMatrix = entryArr.filter(Boolean);
+        if (customEntryRow) entryMatrix.push(customEntryRow);
+        const exitMatrix = exitArr.filter(Boolean);
+        const data = { ...main, entryMatrix, exitMatrix };
         wbState.pitInlineResult = data;
         renderPitInlineMatrix(data);
         if (statusEl) {
@@ -14270,21 +14286,23 @@
       if (btn) { btn.disabled = true; btn.textContent = '⟳ Running PIT...'; }
       if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Running zero-survivorship PIT across 1Y–5Y + 2022–2026...</td></tr>`;
       const t0 = performance.now();
-      const postPit = (payload) => postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/backtest`, payload, 1);
+      const postPit = (payload) => postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/backtest`, payload, 2);
       try {
-        const isHeavyMulti = (portfolio?.sleeves?.length || 1) >= 3;
+        const isPureBh = (portfolio?.sleeves || []).every((sl) => sl?.strategy?.sellRule?.mode === 'buy-and-hold');
         let data;
-        if (isHeavyMulti) {
-          // Sequential chunks prevent CF Workers free-tier parallel CPU/503 spikes
-          const dCumA = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [1, 2, 3] });
+        if (!isPureBh) {
+          // Sequential small horizon chunks prevent CF Workers free-tier CPU/503 spikes even with 30d Fresh-Scan + Waterfall
+          const dCum1 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [1, 2] });
           if (seq !== pitBtReqSeq) return;
-          const dCumB = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [4, 5] });
+          const dCum2 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [3, 4] });
+          if (seq !== pitBtReqSeq) return;
+          const dCum3 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [5] });
           if (seq !== pitBtReqSeq) return;
           const dCal = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'calendar' });
           if (seq !== pitBtReqSeq) return;
           data = {
-            ...dCumA,
-            cumulative: [...(dCumA.cumulative || []), ...(dCumB.cumulative || [])],
+            ...dCum1,
+            cumulative: [...(dCum1.cumulative || []), ...(dCum2.cumulative || []), ...(dCum3.cumulative || [])],
             calendarYears: dCal.calendarYears || [],
           };
         } else {
