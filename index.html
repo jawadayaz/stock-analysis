@@ -13176,7 +13176,9 @@
         trimEl.value = trimOn ? tfPct : 'off';
         if (trimOn) wbState.pitLastTrimPct = Number(tfPct) || 35;
       }
-      const trigPct = String(Math.round(Number(se.trimStretch50Pct || 30)));
+      const trigPct = st.exitWaterfall?.enabled
+        ? String(Math.round(Number(se.trimStretch50Pct || 30)))
+        : '30';
       const strEl = document.getElementById('wbQuickTrimStretch');
       if (strEl) {
         if ([...strEl.options].some((o) => o.value === trigPct)) strEl.value = trigPct;
@@ -13660,7 +13662,7 @@
           <tr data-pit-ticker="${escapeHtml(r.ticker)}" title="Click to inspect ${escapeHtml(r.ticker)} in Unified Stock Inspector">
             ${tickerCell(r, i)}
             ${includeScoreTag ? (isWfPicks
-              ? `<td style="white-space:nowrap;"><span class="wb-badge wb-badge-buy" style="font-size:10.5px;">${escapeHtml(r.tag || 'WF ✓')}</span></td>`
+              ? `<td style="white-space:nowrap;"><span class="wb-badge wb-badge-buy" style="font-size:10.5px;">${escapeHtml(r.stageSummary || r.tag || 'WF ✓')}</span></td>`
               : `<td><strong>${r.score}</strong></td>`) : ''}
             ${cols.map((c) => `<td class="${c.cls ? c.cls(r) : ''}">${c.render(r)}</td>`).join('')}
             ${includeScoreTag ? (isWfPicks ? `<td style="font-size:11px;color:var(--ink-secondary);">PIT MCap</td>` : tagCell(r)) : ''}
@@ -14291,18 +14293,20 @@
         const isPureBh = (portfolio?.sleeves || []).every((sl) => sl?.strategy?.sellRule?.mode === 'buy-and-hold');
         let data;
         if (!isPureBh) {
-          // Sequential small horizon chunks prevent CF Workers free-tier CPU/503 spikes even with 30d Fresh-Scan + Waterfall
-          const dCum1 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [1, 2] });
-          if (seq !== pitBtReqSeq) return;
-          const dCum2 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [3, 4] });
-          if (seq !== pitBtReqSeq) return;
-          const dCum3 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [5] });
-          if (seq !== pitBtReqSeq) return;
+          // Sequential 1-horizon chunks prevent CF Workers free-tier CPU/503 spikes even with 151-stock All-Passing Waterfall
+          let dBase = null;
+          const cumulative = [];
+          for (const h of [1, 2, 3, 4, 5]) {
+            const dh = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [h] });
+            if (seq !== pitBtReqSeq) return;
+            if (!dBase) dBase = dh;
+            if (Array.isArray(dh?.cumulative)) cumulative.push(...dh.cumulative);
+          }
           const dCal = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'calendar' });
           if (seq !== pitBtReqSeq) return;
           data = {
-            ...dCum1,
-            cumulative: [...(dCum1.cumulative || []), ...(dCum2.cumulative || []), ...(dCum3.cumulative || [])],
+            ...dBase,
+            cumulative,
             calendarYears: dCal.calendarYears || [],
           };
         } else {
