@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.55)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.56)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1708,7 +1708,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.55</span>
+        <span class="version-badge" id="versionBadge">v13.56</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2437,7 +2437,7 @@
                     <th>Value ($M)</th>
                     <th>QoQ Action</th>
                     <th>Share Δ</th>
-                    <th>Since Filing</th>
+                    <th id="guru13fSinceFilingTh">Since Filing</th>
                     <th>Last Price</th>
                   </tr>
                 </thead>
@@ -3124,7 +3124,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.55</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.56</strong></div>
     </footer>
   </div>
 
@@ -3213,7 +3213,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.55";
+    const APP_VERSION = "v13.56";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -10126,13 +10126,24 @@
       if (btn) btn.disabled = true;
 
       try {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/backtest`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ managerId, horizonYears, windowMode, weighting, topN, entryFilter, convictionMult, overlay, trimPct, stopLossEnabled, stopLossType, stopLossPct, taxRegime }),
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+        const basePayload = { managerId, horizonYears, windowMode, weighting, topN, entryFilter, convictionMult, overlay, trimPct, stopLossEnabled, stopLossType, stopLossPct, taxRegime };
+        const [exitRes, entryRes] = await Promise.all([
+          fetch(`${ACTIVE_WORKER_URL}/api/13f/backtest`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...basePayload, matrixPart: 'exit' }),
+          }),
+          fetch(`${ACTIVE_WORKER_URL}/api/13f/backtest`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...basePayload, matrixPart: 'entry' }),
+          }),
+        ]);
+        const [data, entryData] = await Promise.all([exitRes.json(), entryRes.json()]);
+        if (!exitRes.ok || data.error) throw new Error(data.error || `HTTP ${exitRes.status}`);
+        if (entryRes.ok && Array.isArray(entryData?.entryMatrix)) {
+          data.entryMatrix = entryData.entryMatrix;
+        }
         wbState.guru13fResult = data;
         renderGuru13fResult(data);
         if (statusEl) {
@@ -10639,6 +10650,10 @@
       if (hTitle) hTitle.textContent = `Latest 13F-HR Common Stock Holdings (${snap.reportDate} · Filed ${snap.filingDate})`;
       if (hSub) hSub.textContent = `Filtered to ${ruleLbl} (${scopeLbl}) · Common stocks & ADRs only (${snap.skippedOptions || 0} option lines excluded). Total common equity: $${(snap.totalValueK / 1e6).toFixed(2)}B. Click any row for annotated chart.`;
       if (hBadge) hBadge.textContent = `Showing ${filtered.length} of ${allRows.length} · ${ruleLbl} · ${scopeLbl}`;
+      const sinceTh = document.getElementById('guru13fSinceFilingTh');
+      if (sinceTh) {
+        sinceTh.innerHTML = `Since Filing${snap.filingDate ? `<div style="font-size:9.5px;font-weight:600;color:var(--ink-secondary);letter-spacing:0;text-transform:none;">${escapeHtml(snap.filingDate)}</div>` : ''}`;
+      }
 
       const exitsEl = document.getElementById('guru13fExitsStrip');
       if (exitsEl && Array.isArray(snap.exits) && snap.exits.length) {
@@ -11151,20 +11166,81 @@
       const f = data.fundamentals;
       if (f) {
         const fmtP = (v) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v}%`);
-        const wfStage1Badge = f.ext50Pct >= 12
-          ? `<span class="wb-badge wb-badge-trim">⚡ Stage 1 Top Armed (+${f.ext50Pct}% vs 50D)</span>`
-          : (f.ext50Pct <= -7 || f.dd52Pct <= -15)
-            ? `<span class="wb-badge wb-badge-buy">⚡ Stage 1 Bottom Armed (${f.dd52Pct}% DD)</span>`
-            : `<span class="wb-badge wb-badge-hold">● Stage 1 Price Neutral</span>`;
+        const overlayPills = [];
+        const pitTrades = data.pitReplay?.trades || [];
+        const pitTradesCount = pitTrades.length;
+        const is13fSource = usiState.source === 'guru13f';
+        const hasParabolicOv = usiState.overlayMode === 'parabolic_earlier';
+        const hasStopOv = usiState.overlayMode === 'stop_loss' || Boolean(usiState.stopLossEnabled);
+        const slPct = Number(usiState.stopLossPct ?? 15);
+
+        const activeGuruIds = usiState.activeGurus.size ? [...usiState.activeGurus] : (data.heldByGurus || []).map((g) => g.id);
+        const activeGuruRep = activeGuruIds.map((id) => data.guruReplays?.[id]).find(Boolean) || null;
+        const ovEvents = (activeGuruRep?.overlayEvents || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const latestTrimEv = ovEvents.find((e) => e.action === 'PARABOLIC_TRIM' || e.action === 'PARABOLIC_REBUY') || null;
+        const latestStopEv = ovEvents.find((e) => e.action === 'STOP_EXIT') || null;
+
+        if (is13fSource) {
+          // Only show Buy/Sell Armed or Triggered pills for actually active overlay strategies (never unrelated GARP/Dislocated/Stage 1)
+          if (hasParabolicOv) {
+            if (latestTrimEv?.action === 'PARABOLIC_TRIM') {
+              overlayPills.push(`<span class="wb-badge wb-badge-buy">⚡ Buy Re-Entry Armed (Waiting ≥20% Pullback / 13F)</span>`);
+            } else if (latestTrimEv?.action === 'PARABOLIC_REBUY' && activeGuruRep?.series?.length) {
+              const lastBarDate = activeGuruRep.series[activeGuruRep.series.length - 1].date;
+              const daysAgo = (Date.parse(`${lastBarDate}T00:00:00Z`) - Date.parse(`${latestTrimEv.date}T00:00:00Z`)) / 86400000;
+              if (daysAgo <= 14) {
+                overlayPills.push(`<span class="wb-badge wb-badge-buy">▲ Buy Re-Entry Triggered (${escapeHtml(latestTrimEv.date)})</span>`);
+              } else if (f.ext50Pct >= 30) {
+                overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+              } else if (f.ext50Pct >= 20) {
+                overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+              } else {
+                overlayPills.push(`<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+              }
+            } else if (f.ext50Pct >= 30) {
+              overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+            } else if (f.ext50Pct >= 20) {
+              overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+            } else {
+              overlayPills.push(`<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+            }
+          }
+          if (hasStopOv) {
+            const latestEvDate = activeGuruRep?.events?.[activeGuruRep.events.length - 1]?.date || '';
+            if (latestStopEv && latestStopEv.date >= latestEvDate) {
+              overlayPills.push(`<span class="wb-badge wb-badge-exit">✕ Sell Stop Triggered (Cash · Re-Enter on 13F)</span>`);
+            } else if (f.dd52Pct != null && f.dd52Pct <= -(slPct * 0.75)) {
+              overlayPills.push(`<span class="wb-badge wb-badge-exit">⚡ Sell Stop Armed (${fmtP(f.dd52Pct)} DD · Stop -${slPct}%)</span>`);
+            } else {
+              overlayPills.push(`<span class="wb-badge wb-badge-hold">● Stop-Loss (-${slPct}%): Clear</span>`);
+            }
+          }
+          if (pitTradesCount > 0) {
+            const lastT = pitTrades[pitTrades.length - 1];
+            const cls = /BUY|REBUY|ADD/i.test(lastT.action) ? 'wb-badge-buy' : (/EXIT|STOP/i.test(lastT.action) ? 'wb-badge-exit' : 'wb-badge-trim');
+            overlayPills.push(`<span class="wb-badge ${cls}">PIT: ${escapeHtml(lastT.actionLabel || lastT.action)} (${escapeHtml(lastT.date)})</span>`);
+          }
+        } else {
+          // Opened from PIT Builder / Tab 2 Backtest / Tab 3 Live Board: show ONLY the active PIT screen status
+          const screenType = document.getElementById('wbScreenType')?.value || 'garp';
+          if (screenType === 'garp' || screenType === 'combo') {
+            overlayPills.push(`<span class="wb-badge ${f.garpPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">GARP: ${f.garpPasses ? `Buy Qualified (${f.garpScore})` : 'No Pass'}</span>`);
+          }
+          if (screenType === 'dislocated' || screenType === 'combo') {
+            overlayPills.push(`<span class="wb-badge ${f.dislocatedPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">Dislocated: ${f.dislocatedPasses ? `Buy Qualified (${f.dislocatedScore})` : 'No Pass'}</span>`);
+          }
+          const activeSellMode = document.getElementById('wbQuickSellMode')?.value || '3-layer';
+          if (activeSellMode !== 'buy-and-hold' && f.ext50Pct != null) {
+            if (f.ext50Pct >= 30) overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+            else if (f.ext50Pct >= 20) overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+          }
+        }
+
         wrap.innerHTML = `
           <div class="usi-scorecard">
             <div class="usi-score-head">
               <div style="font-size:11.5px;font-weight:700;color:var(--ink);">PIT Fundamentals (${escapeHtml(f.asOfDate)}${f.quarterEnd ? ` · Q ${escapeHtml(f.quarterEnd)}` : ''})</div>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                ${wfStage1Badge}
-                <span class="wb-badge ${f.garpPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">GARP: ${f.garpPasses ? `Pass (${f.garpScore})` : 'No Pass'}</span>
-                <span class="wb-badge ${f.dislocatedPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">Dislocated: ${f.dislocatedPasses ? `Pass (${f.dislocatedScore}${f.dislocatedTag ? ` · ${f.dislocatedTag}` : ''})` : 'No Pass'}</span>
-              </div>
+              ${overlayPills.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">${overlayPills.join('')}</div>` : ''}
             </div>
             <div class="usi-score-grid">
               <div class="usi-score-item">
@@ -11236,6 +11312,7 @@
       usiState.data = null;
       usiState.ledgerFilter = 'all';
       usiState.overlayMode = overlay;
+      usiState.stopLossEnabled = stopLossEnabled;
       usiState.trimPct = trimPct;
       usiState.stopLossType = stopLossType;
       usiState.stopLossPct = stopLossPct;
