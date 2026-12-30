@@ -14050,7 +14050,9 @@
       }
     }
 
+    let pitBtReqSeq = 0;
     async function runPitBacktestUI() {
+      const seq = ++pitBtReqSeq;
       const btn = document.getElementById('pitRunBtn');
       const cumBody = document.getElementById('pitCumTableBody');
       const calBody = document.getElementById('pitCalTableBody');
@@ -14065,40 +14067,28 @@
       if (btn) { btn.disabled = true; btn.textContent = '⟳ Running PIT...'; }
       if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Running zero-survivorship PIT across 1Y–5Y + 2022–2026...</td></tr>`;
       const t0 = performance.now();
-      const postPit = async (payload) => {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/backtest`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const ct = res.headers.get('content-type') || '';
-        if (!ct.includes('application/json')) {
-          throw new Error(`Worker HTTP ${res.status} (temporary resource limit — please retry)`);
-        }
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
-        return json;
-      };
+      const postPit = (payload) => postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/backtest`, payload, 1);
       try {
         const isHeavyMulti = (portfolio?.sleeves?.length || 1) >= 3;
         let data;
         if (isHeavyMulti) {
-          // Split 3+ sleeve portfolios into 3 lightweight parallel Worker calls (1Y-3Y, 4Y-5Y, 2022-2026)
-          const [dCumA, dCumB, dCal] = await Promise.all([
-            postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [1, 2, 3] }),
-            postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [4, 5] }),
-            postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'calendar' }),
-          ]);
+          // Sequential chunks prevent CF Workers free-tier parallel CPU/503 spikes
+          const dCumA = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [1, 2, 3] });
+          if (seq !== pitBtReqSeq) return;
+          const dCumB = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [4, 5] });
+          if (seq !== pitBtReqSeq) return;
+          const dCal = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'calendar' });
+          if (seq !== pitBtReqSeq) return;
           data = {
             ...dCumA,
             cumulative: [...(dCumA.cumulative || []), ...(dCumB.cumulative || [])],
             calendarYears: dCal.calendarYears || [],
           };
         } else {
-          const [dCum, dCal] = await Promise.all([
-            postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative' }),
-            postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'calendar' }),
-          ]);
+          const dCum = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative' });
+          if (seq !== pitBtReqSeq) return;
+          const dCal = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'calendar' });
+          if (seq !== pitBtReqSeq) return;
           data = { ...dCum, calendarYears: dCal.calendarYears || [] };
         }
         wbState.pitResult = data;
@@ -14131,10 +14121,11 @@
         });
         if (defaultKey) selectPitWindow(defaultKey);
       } catch (err) {
+        if (seq !== pitBtReqSeq) return;
         wbState.lastPitOk = false;
         if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#b91c1c;padding:18px;">PIT Backtest failed: ${escapeHtml(err.message)}</td></tr>`;
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '▶ Run PIT Backtest'; }
+        if (seq === pitBtReqSeq && btn) { btn.disabled = false; btn.textContent = '▶ Run PIT Backtest'; }
       }
     }
 
