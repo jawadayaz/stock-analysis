@@ -12440,14 +12440,26 @@
       if (splitEl) splitEl.style.opacity = '0.55';
       try {
         const reqPayload = { strategy, windowMode, horizonYears, taxRegime, benchmark };
-        // Sequential split warms isolate KV cache on entry call first (prevents CF free-tier 503 bursts)
-        const entryData = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'entry' }, 1);
+        // 4 lightweight sequential 2-sim chunks stay well under CF Workers free-tier 10ms CPU limit
+        const eA = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'entryA' }, 1);
         if (seq !== pitInlineReqSeq) return;
-        if (entryData?.error) throw new Error(entryData.error);
-        const exitData = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'exit' }, 1);
+        if (eA?.error) throw new Error(eA.error);
+        const eB = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'entryB' }, 1);
         if (seq !== pitInlineReqSeq) return;
-        if (exitData?.error) throw new Error(exitData.error);
-        const data = { ...entryData, exitMatrix: exitData.exitMatrix || [] };
+        if (eB?.error) throw new Error(eB.error);
+        const xA = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'exitA' }, 1);
+        if (seq !== pitInlineReqSeq) return;
+        if (xA?.error) throw new Error(xA.error);
+        const xB = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/matrix`, { ...reqPayload, part: 'exitB' }, 1);
+        if (seq !== pitInlineReqSeq) return;
+        if (xB?.error) throw new Error(xB.error);
+        const entryMatrix = [
+          ...(eA.entryMatrix || []).filter((r) => r.id !== 'custom-active'),
+          ...(eB.entryMatrix || []),
+          ...(eA.entryMatrix || []).filter((r) => r.id === 'custom-active'),
+        ];
+        const exitMatrix = [...(xA.exitMatrix || []), ...(xB.exitMatrix || [])];
+        const data = { ...eA, entryMatrix, exitMatrix };
         wbState.pitInlineResult = data;
         renderPitInlineMatrix(data);
         if (statusEl) {
