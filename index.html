@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.57)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.58)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1654,7 +1654,21 @@
     .usi-layer-pill.active-strat { border-color: #0f766e; background: #f0fdfa; color: #115e59; }
     .usi-layer-pill.active-guru { border-color: #4f46e5; background: #eef2ff; color: #3730a3; }
     .usi-layer-pill.active-parabolic { border-color: #7e22ce; background: #faf5ff; color: #6b21a8; }
+    .usi-layer-pill.active-stop { border-color: #b91c1c; background: #fef2f2; color: #991b1b; }
     .usi-layer-pill.disabled { opacity: 0.45; cursor: not-allowed; }
+    .usi-perf-strip { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; }
+    .usi-perf-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--ink-secondary); }
+    .usi-perf-title { font-weight: 700; color: var(--ink); }
+    .usi-perf-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 6px; }
+    .usi-perf-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: #fff; border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 8px; cursor: pointer; text-align: left; font-variant-numeric: tabular-nums; transition: border-color 0.12s, background 0.12s; min-width: 0; }
+    .usi-perf-card:hover { border-color: #94a3b8; }
+    .usi-perf-card.active { border-color: #0f766e; background: #f0fdfa; }
+    .usi-perf-card.na { opacity: 0.62; cursor: default; }
+    .usi-perf-top { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 10px; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.03em; gap: 4px; }
+    .usi-perf-card.active .usi-perf-top .yr { color: #0f766e; }
+    .usi-perf-val { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.2; white-space: nowrap; }
+    .usi-perf-sub { font-size: 10px; color: var(--ink-secondary); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    @media (max-width: 640px) { .usi-perf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .usi-funda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
     .usi-funda-kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
     .usi-funda-kpi .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary); }
@@ -1712,7 +1726,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.57</span>
+        <span class="version-badge" id="versionBadge">v13.58</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -3133,7 +3147,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.57</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.58</strong></div>
     </footer>
   </div>
 
@@ -3164,6 +3178,7 @@
             <span style="font-size:11px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.04em;">Signal Layers:</span>
             <span style="font-size:11.5px;color:var(--ink-secondary);">Loading layers...</span>
           </div>
+          <div id="usiPerfStrip" class="usi-perf-strip" style="display:none;"></div>
           <div id="usiChartWrap" style="height:320px;position:relative;min-width:0;"><canvas id="pitStockReplayChart"></canvas></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div style="font-size:12px;font-weight:700;color:var(--ink);">Chronological Signal &amp; Filing Ledger</div>
@@ -3222,7 +3237,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.57";
+    const APP_VERSION = "v13.58";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -10754,9 +10769,19 @@
       showStrategy: true,
       activeGurus: new Set(),
       showParabolic: false,
+      showStopLoss: false,
       overlayMode: 'pure',
+      stopLossEnabled: false,
       trimPct: 35,
+      trimStretch50Pct: 30,
+      stopLossType: 'trailing',
+      stopLossPct: 15,
       horizonYears: 5,
+      chartHorizonYears: 5,
+      taxRegime: 'us',
+      activeOverlayEvents: [],
+      chartStartDate: null,
+      chartEndDate: null,
     };
 
     function setUsiTab() {
@@ -10767,6 +10792,485 @@
       if (pFunda) pFunda.style.display = 'block';
     }
 
+    function getUsiCanonicalPriceSeries(data) {
+      if (data?.priceSeries?.dates?.length >= 2 && data.priceSeries.closes?.length === data.priceSeries.dates.length) {
+        return data.priceSeries;
+      }
+      const anyGuru = Object.values(data?.guruReplays || {}).find((g) => g?.series?.length >= 2);
+      if (anyGuru) {
+        return {
+          dates: anyGuru.series.map((pt) => pt.date),
+          closes: anyGuru.series.map((pt) => pt.close),
+          ma50: anyGuru.series.map((pt) => pt.ma50 ?? null),
+        };
+      }
+      if (data?.pitReplay?.series?.length >= 2) {
+        return {
+          dates: data.pitReplay.series.map((pt) => pt.date),
+          closes: data.pitReplay.series.map((pt) => pt.close),
+          ma50: data.pitReplay.series.map((pt) => pt.ma50 ?? null),
+        };
+      }
+      return null;
+    }
+
+    // Exact client-side mirror of simulateStockLayerHorizons (src/utils/guru13fEngine.js)
+    function computeUsiLayerPerformance() {
+      const data = usiState.data;
+      const ps = getUsiCanonicalPriceSeries(data);
+      if (!data || !ps || ps.dates.length < 2) {
+        return { horizons: [], chartOverlayEvents: [], activeLabel: 'Buy & Hold', ps: null };
+      }
+      const dates = ps.dates;
+      const closes = ps.closes;
+      const n = dates.length;
+      const ma50Arr = Array.isArray(ps.ma50) && ps.ma50.length === n ? ps.ma50 : (() => {
+        const out = new Array(n).fill(null);
+        let sum = 0; let cnt = 0; const q = [];
+        for (let i = 0; i < n; i++) {
+          const v = closes[i];
+          if (Number.isFinite(v) && v > 0) {
+            sum += v; cnt++; q.push(v);
+            if (q.length > 50) { sum -= q.shift(); cnt--; }
+            if (cnt === 50) out[i] = sum / 50;
+          }
+        }
+        return out;
+      })();
+
+      const dateTs = dates.map((d) => Date.parse(d));
+      const regKey = usiState.taxRegime === 'pretax' || usiState.taxRegime === 'none' ? 'none' : (usiState.taxRegime || 'us');
+      const regime = regKey === 'us'
+        ? { id: 'us', label: 'US Tax', stRate: 0.37, ltRate: 0.238, ltDays: 365 }
+        : (regKey === 'india'
+          ? { id: 'india', label: 'India Tax', stRate: 0.30, ltRate: 0.125, ltDays: 730 }
+          : { id: 'none', label: 'Pre-Tax', stRate: 0, ltRate: 0, ltDays: 365 });
+
+      const dailyCashFactor = Math.pow(1 + 0.045, 1 / 252);
+      const trimPct = Math.max(10, Math.min(80, Math.round(Number(usiState.trimPct) || 35)));
+      const trimFrac = trimPct / 100;
+      const trimStretch50Pct = Math.max(8, Math.min(60, Number(usiState.trimStretch50Pct) || 30));
+      const stopLossPct = Math.max(5, Math.min(40, Math.round(Number(usiState.stopLossPct) || 15)));
+      const stopLossType = usiState.stopLossType === 'fixed' ? 'fixed' : 'trailing';
+
+      const activeGuruIds = [...usiState.activeGurus].filter((id) => data.guruReplays?.[id]?.events?.length);
+      const activeGurus = activeGuruIds.map((id) => ({
+        id,
+        events: data.guruReplays[id].events.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))),
+      }));
+      const pitTradesRaw = data.pitReplay?.trades || [];
+      const showStrategy = Boolean(usiState.showStrategy && pitTradesRaw.length > 0);
+      const sortedPitTrades = showStrategy
+        ? pitTradesRaw.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
+        : [];
+      const showParabolic = Boolean(usiState.showParabolic);
+      const showStopLoss = Boolean(usiState.showStopLoss);
+      const hasGuru = activeGurus.length > 0;
+      const hasBaseFilter = hasGuru || showStrategy;
+
+      const lastValidPrice = (idx) => {
+        for (let i = idx; i >= Math.max(0, idx - 10); i--) {
+          const v = closes[i];
+          if (typeof v === 'number' && Number.isFinite(v) && v > 0) return v;
+        }
+        return null;
+      };
+      const computeMaxDd = (curve) => {
+        let peak = curve[0] || 1;
+        let maxDd = 0;
+        for (let i = 0; i < curve.length; i++) {
+          const eq = curve[i];
+          if (eq > peak) peak = eq;
+          const dd = peak > 0 ? ((eq - peak) / peak) * 100 : 0;
+          if (dd < maxDd) maxDd = dd;
+        }
+        return Math.round(maxDd * 10) / 10;
+      };
+
+      const endIdx = n - 1;
+      const endDate = dates[endIdx];
+      const endYear = Number(endDate.slice(0, 4));
+      const endMonthDay = endDate.slice(4);
+      const firstDateMs = dateTs[0];
+
+      const simulateSlice = (startIdx, isBhOnly) => {
+        const INITIAL_CAPITAL = 100000;
+        let cash = INITIAL_CAPITAL;
+        const lots = [];
+        let curYear = dates[startIdx].slice(0, 4);
+        let yStGain = 0; let yLtGain = 0; let lossCarry = 0; let totalStTax = 0; let totalLtTax = 0;
+        const getSh = () => { let s = 0; for (const l of lots) s += l.shares; return s; };
+        const buyAmt = (amt, price, dayIdx) => {
+          if (amt <= 1 || !Number.isFinite(price) || price <= 0) return;
+          const spend = Math.min(cash, amt);
+          if (spend <= 1) return;
+          cash -= spend;
+          lots.push({ shares: spend / price, costBasis: price, buyTs: dateTs[dayIdx] });
+        };
+        const sellSh = (shToSell, price, dayIdx) => {
+          if (!lots.length || shToSell <= 1e-8 || !Number.isFinite(price) || price <= 0) return;
+          let rem = shToSell; const nowTs = dateTs[dayIdx];
+          while (rem > 1e-8 && lots.length) {
+            const lot = lots[0];
+            const take = Math.min(rem, lot.shares);
+            const gain = take * (price - lot.costBasis);
+            if ((nowTs - lot.buyTs) / 86400000 >= regime.ltDays) yLtGain += gain;
+            else yStGain += gain;
+            cash += take * price;
+            lot.shares -= take; rem -= take;
+            if (lot.shares <= 1e-8) lots.shift();
+          }
+        };
+        const settleYearTaxes = () => {
+          if (regime.stRate === 0 && regime.ltRate === 0) { yStGain = 0; yLtGain = 0; return; }
+          let st = yStGain; let lt = yLtGain;
+          if (lossCarry > 0) {
+            if (st > 0) { const u = Math.min(st, lossCarry); st -= u; lossCarry -= u; }
+            if (lt > 0 && lossCarry > 0) { const u = Math.min(lt, lossCarry); lt -= u; lossCarry -= u; }
+          }
+          if (st < 0 && lt > 0) { const o = Math.min(lt, -st); lt -= o; st += o; }
+          else if (lt < 0 && st > 0) { const o = Math.min(st, -lt); st -= o; lt += o; }
+          if (st < 0) lossCarry += -st;
+          if (lt < 0) lossCarry += -lt;
+          const stTax = st > 0 ? st * regime.stRate : 0;
+          const ltTax = lt > 0 ? lt * regime.ltRate : 0;
+          if (stTax + ltTax > 0) { totalStTax += stTax; totalLtTax += ltTax; cash -= (stTax + ltTax); }
+          yStGain = 0; yLtGain = 0;
+        };
+        const eqAt = (dayIdx) => cash + getSh() * (lastValidPrice(dayIdx) || 0);
+        const p0 = lastValidPrice(startIdx);
+        if (!p0) return { returnPct: 0, preTaxReturnPct: 0, maxDrawdownPct: 0, daysHeld: 0, overlayEvents: [] };
+
+        if (isBhOnly) {
+          buyAmt(INITIAL_CAPITAL, p0, startIdx);
+          const curve = [INITIAL_CAPITAL];
+          for (let i = startIdx + 1; i <= endIdx; i++) {
+            const yr = dates[i].slice(0, 4);
+            if (yr !== curYear) { settleYearTaxes(); curYear = yr; }
+            curve.push(eqAt(i));
+          }
+          const preEq = eqAt(endIdx);
+          if (regime.stRate > 0 || regime.ltRate > 0) {
+            const lp = lastValidPrice(endIdx) || p0;
+            const nowTs = dateTs[endIdx];
+            for (const l of lots) {
+              const gain = l.shares * (lp - l.costBasis);
+              if ((nowTs - l.buyTs) / 86400000 >= regime.ltDays) yLtGain += gain;
+              else yStGain += gain;
+            }
+            settleYearTaxes();
+          }
+          const afterEq = preEq - (totalStTax + totalLtTax);
+          return {
+            returnPct: Math.round(((afterEq - INITIAL_CAPITAL) / INITIAL_CAPITAL) * 1000) / 10,
+            preTaxReturnPct: Math.round(((preEq - INITIAL_CAPITAL) / INITIAL_CAPITAL) * 1000) / 10,
+            maxDrawdownPct: computeMaxDd(curve),
+            daysHeld: endIdx - startIdx + 1,
+            overlayEvents: [],
+          };
+        }
+
+        const gPtrs = activeGurus.map(() => 0);
+        const gLatest = activeGurus.map(() => null);
+        let pitPtr = 0; let pitLatest = null;
+        const startDate = dates[startIdx];
+        if (hasGuru) {
+          activeGurus.forEach((g, gi) => {
+            while (gPtrs[gi] < g.events.length && g.events[gPtrs[gi]].date <= startDate) {
+              gLatest[gi] = g.events[gPtrs[gi]]; gPtrs[gi]++;
+            }
+          });
+        }
+        if (showStrategy) {
+          while (pitPtr < sortedPitTrades.length && sortedPitTrades[pitPtr].date <= startDate) {
+            pitLatest = sortedPitTrades[pitPtr]; pitPtr++;
+          }
+        }
+        const getGuruHeld = () => {
+          let held = false; let totalSh = 0;
+          for (let gi = 0; gi < activeGurus.length; gi++) {
+            const ev = gLatest[gi];
+            if (ev && ev.action !== 'EXIT' && (ev.shares || 0) > 0) { held = true; totalSh += ev.shares || 0; }
+          }
+          return { held, totalSh };
+        };
+        const getPitHeld = () => Boolean(pitLatest && pitLatest.action !== 'EXIT');
+
+        let trimmed = false; let stopped = false; let inCashDays = 0;
+        let peakHigh = p0; let entryPrice = p0; let sharesAtTrim = 0; let daysHeld = 0;
+        const overlayEvents = [];
+        const curve = [];
+
+        const initWant = !hasBaseFilter ? true : (getGuruHeld().held || getPitHeld());
+        if (initWant) { buyAmt(cash, p0, startIdx); peakHigh = p0; entryPrice = p0; daysHeld++; }
+        curve.push(eqAt(startIdx));
+
+        for (let i = startIdx + 1; i <= endIdx; i++) {
+          const d = dates[i];
+          const yr = d.slice(0, 4);
+          if (yr !== curYear) { settleYearTaxes(); curYear = yr; }
+          if (cash > 0) cash *= dailyCashFactor;
+
+          let guruEventToday = false;
+          if (hasGuru) {
+            activeGurus.forEach((g, gi) => {
+              while (gPtrs[gi] < g.events.length && g.events[gPtrs[gi]].date <= d) {
+                gLatest[gi] = g.events[gPtrs[gi]]; gPtrs[gi]++; guruEventToday = true;
+              }
+            });
+          }
+          let pitBuyToday = false; let pitTrimEv = null;
+          if (showStrategy) {
+            while (pitPtr < sortedPitTrades.length && sortedPitTrades[pitPtr].date <= d) {
+              pitLatest = sortedPitTrades[pitPtr]; pitPtr++;
+              if (pitLatest.action === 'BUY' || pitLatest.action === 'READD') pitBuyToday = true;
+              else if (pitLatest.action === 'TRIM') pitTrimEv = pitLatest;
+            }
+          }
+
+          const validP = closes[i] > 0 ? closes[i] : lastValidPrice(i);
+          const guruState = hasGuru ? getGuruHeld() : { held: false, totalSh: 0 };
+          const pitHeld = showStrategy ? getPitHeld() : false;
+          const wantHold = !hasBaseFilter ? true : (guruState.held || pitHeld);
+
+          if (validP && validP > 0) {
+            const curSh = getSh();
+            if (!wantHold && curSh > 1e-8) {
+              sellSh(curSh, validP, i);
+              trimmed = false; stopped = false; inCashDays = 0;
+            } else if (wantHold && curSh <= 1e-8) {
+              if (stopped) {
+                if ((hasGuru && guruEventToday && guruState.held) || (showStrategy && pitBuyToday)) {
+                  buyAmt(cash, validP, i);
+                  stopped = false; trimmed = false; inCashDays = 0; peakHigh = validP; entryPrice = validP;
+                  overlayEvents.push({
+                    date: d, action: 'STOP_REBUY',
+                    label: hasGuru && guruEventToday ? 'Rebuy (13F)' : 'Rebuy (Strategy)',
+                    shortPill: hasGuru && guruEventToday ? '↻ Rebuy (13F)' : '↻ Rebuy',
+                    price: Math.round(validP * 100) / 100,
+                    reason: hasGuru && guruEventToday
+                      ? 'Next 13F filing confirmed holding — re-entered after stop-loss.'
+                      : 'PIT Strategy buy/re-add signal — re-entered after stop-loss.',
+                  });
+                }
+              } else {
+                buyAmt(cash, validP, i);
+                trimmed = false; inCashDays = 0; peakHigh = validP; entryPrice = validP;
+              }
+            } else if (wantHold && curSh > 1e-8) {
+              if (showParabolic && trimmed && hasGuru && guruEventToday && sharesAtTrim > 0 && guruState.totalSh >= sharesAtTrim * 0.95) {
+                buyAmt(cash, validP, i);
+                trimmed = false; peakHigh = Math.max(peakHigh, validP);
+                overlayEvents.push({
+                  date: d, action: 'PARABOLIC_REBUY',
+                  label: 'Rebuy (13F Confirmed)', shortPill: '↻ Rebuy (13F)',
+                  trimPct, price: Math.round(validP * 100) / 100,
+                  reason: `Next 13F confirmed ≥95% shares (${guruState.totalSh.toLocaleString()}) — rebought trimmed ${trimPct}% back to 100%.`,
+                });
+              } else if (showStrategy && pitTrimEv && !trimmed && !stopped) {
+                const pFrac = Number.isFinite(Number(pitTrimEv.trimPct)) ? Math.max(0.1, Math.min(0.8, Number(pitTrimEv.trimPct) / 100)) : trimFrac;
+                sellSh(getSh() * pFrac, validP, i);
+              }
+            }
+
+            const ma50i = ma50Arr[i];
+            if (stopped) {
+              inCashDays++;
+              if (!hasBaseFilter && showStopLoss && inCashDays >= 10 && ma50i > 0 && validP > ma50i) {
+                buyAmt(cash, validP, i);
+                stopped = false; trimmed = false; peakHigh = validP; entryPrice = validP;
+                overlayEvents.push({
+                  date: d, action: 'STOP_REBUY',
+                  label: 'Rebuy (50DMA Reclaim)', shortPill: '↻ Rebuy (50D)',
+                  price: Math.round(validP * 100) / 100,
+                  reason: `Closed back above 50DMA ($${ma50i.toFixed(2)}) after ${inCashDays} trading days in cash — re-entered.`,
+                });
+                inCashDays = 0;
+              }
+            } else if (getSh() > 1e-8) {
+              if (validP > peakHigh) peakHigh = validP;
+              if (showStopLoss) {
+                const refP = stopLossType === 'fixed' ? (entryPrice || validP) : peakHigh;
+                const ddPct = refP > 0 ? ((validP - refP) / refP) * 100 : 0;
+                if (ddPct <= -stopLossPct) {
+                  sellSh(getSh(), validP, i);
+                  stopped = true; trimmed = false; inCashDays = 0;
+                  overlayEvents.push({
+                    date: d, action: 'STOP_EXIT',
+                    label: `${stopLossType === 'fixed' ? 'Fixed' : 'Trailing'} Stop -${stopLossPct}%`,
+                    shortPill: `✕ Stop -${stopLossPct}%`,
+                    trimPct: 100, price: Math.round(validP * 100) / 100,
+                    ddPct: Math.round(ddPct * 10) / 10,
+                    reason: `${stopLossType === 'fixed' ? 'Fixed' : 'Trailing'} stop-loss hit (${ddPct.toFixed(1)}% vs ${stopLossType === 'fixed' ? 'entry' : 'peak'} $${refP.toFixed(2)}, limit -${stopLossPct}%) — exited 100% to cash.`,
+                  });
+                }
+              }
+              if (!stopped && showParabolic && ma50i > 0) {
+                if (!trimmed) {
+                  const ext50 = ((validP - ma50i) / ma50i) * 100;
+                  const p20 = i >= 20 ? lastValidPrice(i - 20) : null;
+                  const roc20 = p20 > 0 ? ((validP - p20) / p20) * 100 : 0;
+                  if (ext50 >= trimStretch50Pct && roc20 >= 15) {
+                    sellSh(getSh() * trimFrac, validP, i);
+                    trimmed = true; peakHigh = validP; sharesAtTrim = guruState.totalSh;
+                    overlayEvents.push({
+                      date: d, action: 'PARABOLIC_TRIM',
+                      label: `Parabolic Trim -${trimPct}%`, shortPill: `-${trimPct}% Trim`,
+                      trimPct, price: Math.round(validP * 100) / 100,
+                      ext50Pct: Math.round(ext50 * 10) / 10,
+                      roc20Pct: Math.round(roc20 * 10) / 10,
+                      reason: `Parabolic surge (+${ext50.toFixed(1)}% vs 50DMA ≥ +${trimStretch50Pct}%, +${roc20.toFixed(1)}% 20D) — trimmed ${trimPct}% into cash.`,
+                    });
+                  }
+                } else {
+                  const ddFromPeak = peakHigh > 0 ? ((validP - peakHigh) / peakHigh) * 100 : 0;
+                  if (ddFromPeak <= -20) {
+                    buyAmt(cash, validP, i);
+                    trimmed = false;
+                    overlayEvents.push({
+                      date: d, action: 'PARABOLIC_REBUY',
+                      label: `Rebuy (${ddFromPeak.toFixed(1)}% Pullback)`, shortPill: '↻ Rebuy (-20%)',
+                      trimPct, price: Math.round(validP * 100) / 100,
+                      ddPct: Math.round(ddFromPeak * 10) / 10,
+                      reason: `Pulled back ${ddFromPeak.toFixed(1)}% from $${peakHigh.toFixed(2)} peak — rebought trimmed ${trimPct}% to full weight.`,
+                    });
+                  }
+                }
+              }
+            }
+          }
+          if (getSh() > 1e-8) daysHeld++;
+          curve.push(eqAt(i));
+        }
+
+        const preEq = eqAt(endIdx);
+        if (regime.stRate > 0 || regime.ltRate > 0) {
+          const lp = lastValidPrice(endIdx) || p0;
+          const nowTs = dateTs[endIdx];
+          for (const l of lots) {
+            const gain = l.shares * (lp - l.costBasis);
+            if ((nowTs - l.buyTs) / 86400000 >= regime.ltDays) yLtGain += gain;
+            else yStGain += gain;
+          }
+          settleYearTaxes();
+        }
+        const afterEq = preEq - (totalStTax + totalLtTax);
+        return {
+          returnPct: Math.round(((afterEq - INITIAL_CAPITAL) / INITIAL_CAPITAL) * 1000) / 10,
+          preTaxReturnPct: Math.round(((preEq - INITIAL_CAPITAL) / INITIAL_CAPITAL) * 1000) / 10,
+          maxDrawdownPct: computeMaxDd(curve),
+          daysHeld,
+          overlayEvents,
+        };
+      };
+
+      const targetChartY = Math.max(1, Math.min(5, Math.round(Number(usiState.chartHorizonYears) || 5)));
+      const horizons = [];
+      let chartOverlayEvents = [];
+      let chartStartDate = dates[0];
+      const isAnyLayerOn = hasBaseFilter || showParabolic || showStopLoss;
+      for (const Y of [1, 2, 3, 4, 5]) {
+        const targetStartDate = `${endYear - Y}${endMonthDay}`;
+        if (firstDateMs - Date.parse(targetStartDate) > 45 * 86400000) {
+          horizons.push({ years: Y, available: false, reason: 'No history', startDate: null, endDate });
+          continue;
+        }
+        let startIdx = 0;
+        while (startIdx < endIdx && dates[startIdx] < targetStartDate) startIdx++;
+        if (endIdx - startIdx < 2) {
+          horizons.push({ years: Y, available: false, reason: 'No history', startDate: null, endDate });
+          continue;
+        }
+        const bh = simulateSlice(startIdx, true);
+        const layer = isAnyLayerOn ? simulateSlice(startIdx, false) : bh;
+        const notHeld = hasBaseFilter && layer.daysHeld === 0;
+        if (Y === targetChartY) {
+          chartOverlayEvents = layer.overlayEvents;
+          chartStartDate = dates[startIdx];
+        }
+        horizons.push({
+          years: Y, available: true, notHeld, startDate: dates[startIdx], endDate,
+          returnPct: notHeld ? null : layer.returnPct,
+          preTaxReturnPct: notHeld ? null : layer.preTaxReturnPct,
+          maxDrawdownPct: notHeld ? null : layer.maxDrawdownPct,
+          bhReturnPct: bh.returnPct,
+          bhPreTaxReturnPct: bh.preTaxReturnPct,
+          bhMaxDrawdownPct: bh.maxDrawdownPct,
+          edgeVsBhPct: notHeld ? null : Math.round(((layer.returnPct ?? 0) - (bh.returnPct ?? 0)) * 10) / 10,
+          daysHeld: layer.daysHeld,
+        });
+      }
+
+      const labelParts = [];
+      if (showStrategy) labelParts.push('PIT Strategy');
+      activeGuruIds.forEach((id) => labelParts.push(id === 'appaloosa' ? 'Tepper 13F' : (id === 'duquesne' ? 'Druckenmiller 13F' : `${id} 13F`)));
+      if (showParabolic) labelParts.push(`Parabolic -${trimPct}% Trim`);
+      if (showStopLoss) labelParts.push(`Stop -${stopLossPct}%`);
+      const activeLabel = labelParts.length
+        ? (hasBaseFilter ? labelParts.join(' + ') : `${labelParts.join(' + ')} (on B&H)`)
+        : 'Buy & Hold (All layers off)';
+
+      return { horizons, chartOverlayEvents, chartStartDate, chartEndDate: endDate, activeLabel, taxLabel: regime.label, isAnyLayerOn, hasBaseFilter, ps };
+    }
+
+    function renderUsiPerfStrip() {
+      const strip = document.getElementById('usiPerfStrip');
+      const data = usiState.data;
+      if (!strip || !data) return;
+      const res = computeUsiLayerPerformance();
+      usiState.activeOverlayEvents = res.chartOverlayEvents || [];
+      usiState.chartStartDate = res.chartStartDate || null;
+      usiState.chartEndDate = res.chartEndDate || null;
+      if (!res.horizons.length) {
+        strip.style.display = 'none';
+        return;
+      }
+      strip.style.display = 'block';
+      const fmtS = (v) => (v == null || !Number.isFinite(v) ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`);
+      const cardsHtml = res.horizons.map((h) => {
+        const isAct = h.years === usiState.chartHorizonYears;
+        if (!h.available) {
+          return `<button type="button" class="usi-perf-card na" data-usi-horizon="${h.years}" disabled title="Insufficient price history for ${h.years}Y window">
+            <div class="usi-perf-top"><span class="yr">${h.years}Y</span><span>—</span></div>
+            <div class="usi-perf-val" style="color:var(--ink-secondary);">N/A</div>
+            <div class="usi-perf-sub">No ${h.years}Y history</div>
+          </button>`;
+        }
+        if (h.notHeld) {
+          return `<button type="button" class="usi-perf-card ${isAct ? 'active' : ''}" data-usi-horizon="${h.years}" title="Zoom chart to ${h.years}Y (${escapeHtml(h.startDate)} → ${escapeHtml(h.endDate)}). Not held in this window.">
+            <div class="usi-perf-top"><span class="yr">${h.years}Y${isAct ? ' ●' : ''}</span><span>B&amp;H ${fmtS(h.bhReturnPct)}</span></div>
+            <div class="usi-perf-val" style="color:var(--ink-secondary);font-size:12.5px;">Not held</div>
+            <div class="usi-perf-sub">0 days in window</div>
+          </button>`;
+        }
+        const retCls = h.returnPct >= 0 ? 'wb-pos' : 'wb-neg';
+        const subHtml = res.isAnyLayerOn
+          ? `<span class="${h.edgeVsBhPct >= 0 ? 'wb-pos' : 'wb-neg'}" style="font-weight:700;">${fmtS(h.edgeVsBhPct)}</span> vs B&amp;H (${fmtS(h.bhReturnPct)})`
+          : `Buy &amp; Hold · Pre ${fmtS(h.preTaxReturnPct)}`;
+        return `<button type="button" class="usi-perf-card ${isAct ? 'active' : ''}" data-usi-horizon="${h.years}" title="Click to zoom chart to trailing ${h.years}Y (${escapeHtml(h.startDate)} → ${escapeHtml(h.endDate)})">
+          <div class="usi-perf-top"><span class="yr">${h.years}Y${isAct ? ' ●' : ''}</span><span>DD ${h.maxDrawdownPct.toFixed(1)}%</span></div>
+          <div class="usi-perf-val ${retCls}">${fmtS(h.returnPct)}</div>
+          <div class="usi-perf-sub">${subHtml}</div>
+        </button>`;
+      }).join('');
+      const modeHint = res.hasBaseFilter ? 'Binary In/Out + 4.5% cash' : 'Standalone + 4.5% cash';
+      strip.innerHTML = `
+        <div class="usi-perf-head">
+          <div><span class="usi-perf-title">${escapeHtml(res.activeLabel)}</span> · <span>${escapeHtml(res.taxLabel)}</span></div>
+          <span>${modeHint} · Click 1Y–5Y to zoom chart</span>
+        </div>
+        <div class="usi-perf-grid">${cardsHtml}</div>
+      `;
+      strip.querySelectorAll('button[data-usi-horizon]:not([disabled])').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          usiState.chartHorizonYears = Number(btn.dataset.usiHorizon);
+          renderUsiPerfStrip();
+          renderUnifiedStockChart();
+          renderUnifiedStockLedger();
+        });
+      });
+    }
+
     function renderUsiLayerBar() {
       const bar = document.getElementById('usiLayerBar');
       const data = usiState.data;
@@ -10775,7 +11279,7 @@
       const hasPit = Boolean(data.pitReplay && data.pitReplay.series?.length);
       const pitTradesCount = data.pitReplay?.trades?.length || 0;
       const gurus = data.heldByGurus || [];
-      const hasAnyParabolic = gurus.some((g) => (data.guruReplays?.[g.id]?.overlayEvents?.length || 0) > 0);
+      const hasPrices = Boolean(getUsiCanonicalPriceSeries(data));
 
       let html = `<span style="font-size:11px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.04em;">Signal Layers:</span>`;
       if (hasPit && pitTradesCount > 0) {
@@ -10800,39 +11304,50 @@
 
       if (gurus.length === 0) {
         html += `<span style="font-size:11px;color:var(--ink-secondary);">Not held by tracked 13F Gurus in last 5Y</span>`;
-      } else if (usiState.overlayMode !== 'pure' || hasAnyParabolic) {
-        const isStopOv = usiState.overlayMode === 'stop_loss';
-        const ovPillLbl = isStopOv ? `✕ Stop-Loss -${usiState.stopLossPct ?? 15}%` : `◆ Parabolic -${usiState.trimPct}% Trim`;
+      }
+
+      if (hasPrices) {
+        const trimLbl = `◆ Parabolic -${usiState.trimPct}% Trim (≥+${usiState.trimStretch50Pct}% 50D)`;
+        const slLbl = `✕ Stop-Loss -${usiState.stopLossPct}% (${usiState.stopLossType === 'fixed' ? 'Fixed' : 'Trail'})`;
         html += `
-          <label class="usi-layer-pill ${usiState.showParabolic ? 'active-parabolic' : ''}" title="Overlay ${ovPillLbl} &amp; Re-Entry pins">
+          <label class="usi-layer-pill ${usiState.showParabolic ? 'active-parabolic' : ''}" title="Toggle Parabolic Trim &amp; Re-Entry independently (on 13F, Strategy, or standalone B&amp;H)">
             <input type="checkbox" id="usiToggleParabolic" ${usiState.showParabolic ? 'checked' : ''} />
-            <span>${ovPillLbl}</span>
+            <span>${trimLbl}</span>
+          </label>
+          <label class="usi-layer-pill ${usiState.showStopLoss ? 'active-stop' : ''}" title="Toggle Hard Stop-Loss Exit independently (on 13F, Strategy, or standalone B&amp;H)">
+            <input type="checkbox" id="usiToggleStopLoss" ${usiState.showStopLoss ? 'checked' : ''} />
+            <span>${slLbl}</span>
           </label>
         `;
       }
 
       bar.innerHTML = html;
-      bar.querySelector('#usiToggleStrategy')?.addEventListener('change', (e) => {
-        usiState.showStrategy = e.target.checked;
+      const syncAllUsi = () => {
         renderUsiLayerBar();
+        renderUsiPerfStrip();
         renderUnifiedStockChart();
         renderUnifiedStockLedger();
+        renderUnifiedStockFundamentals();
+      };
+      bar.querySelector('#usiToggleStrategy')?.addEventListener('change', (e) => {
+        usiState.showStrategy = e.target.checked;
+        syncAllUsi();
       });
       bar.querySelectorAll('.usi-toggle-guru').forEach((inp) => {
         inp.addEventListener('change', (e) => {
           const gid = e.target.dataset.guruId;
           if (e.target.checked) usiState.activeGurus.add(gid);
           else usiState.activeGurus.delete(gid);
-          renderUsiLayerBar();
-          renderUnifiedStockChart();
-          renderUnifiedStockLedger();
+          syncAllUsi();
         });
       });
       bar.querySelector('#usiToggleParabolic')?.addEventListener('change', (e) => {
         usiState.showParabolic = e.target.checked;
-        renderUsiLayerBar();
-        renderUnifiedStockChart();
-        renderUnifiedStockLedger();
+        syncAllUsi();
+      });
+      bar.querySelector('#usiToggleStopLoss')?.addEventListener('change', (e) => {
+        usiState.showStopLoss = e.target.checked;
+        syncAllUsi();
       });
     }
 
@@ -10845,21 +11360,22 @@
       const activeGuruIds = [...usiState.activeGurus].filter((id) => data.guruReplays?.[id]);
       const primaryGuru = activeGuruIds.length ? data.guruReplays[activeGuruIds[0]] : null;
 
-      // Choose canonical price series: if opened from PIT with strategy ON and no guru wider series, use PIT series;
-      // if any guru layer is ON, use primaryGuru series (5Y) when it covers more dates, or PIT series if Strategy-only.
+      // Choose canonical daily price series and zoom cleanly to usiState.chartHorizonYears
+      const canonPs = getUsiCanonicalPriceSeries(data);
       let baseSeries = [];
-      if (usiState.source === 'pit' && usiState.showStrategy && data.pitReplay?.series?.length && activeGuruIds.length === 0) {
-        baseSeries = data.pitReplay.series;
+      if (canonPs?.dates?.length) {
+        baseSeries = canonPs.dates.map((d, idx) => ({ date: d, close: canonPs.closes[idx], ma50: canonPs.ma50?.[idx] ?? null }));
       } else if (primaryGuru?.series?.length) {
         baseSeries = primaryGuru.series;
       } else if (data.pitReplay?.series?.length) {
         baseSeries = data.pitReplay.series;
-      } else {
-        const anyG = Object.values(data.guruReplays || {})[0];
-        baseSeries = anyG?.series || [];
       }
-
       if (!baseSeries.length) return;
+      const winStart = usiState.chartStartDate;
+      if (winStart) {
+        const sliced = baseSeries.filter((pt) => pt.date >= winStart);
+        if (sliced.length >= 2) baseSeries = sliced;
+      }
       const labels = baseSeries.map((pt) => pt.date);
       const closeData = baseSeries.map((pt) => pt.close);
       const ma50Data = baseSeries.map((pt) => pt.ma50);
@@ -10944,13 +11460,8 @@
           if (!evByDate.has(ev.date)) evByDate.set(ev.date, []);
           evByDate.get(ev.date).push(ev);
         }
-        const ovByDate = new Map();
-        for (const oev of (gRep.overlayEvents || [])) {
-          if (!ovByDate.has(oev.date)) ovByDate.set(oev.date, []);
-          ovByDate.get(oev.date).push(oev);
-        }
 
-        const buyPins = [], buyR = [], trimPins = [], trimR = [], exitPins = [], holdPins = [], holdR = [], ovTrim = [], ovRebuy = [];
+        const buyPins = [], buyR = [], trimPins = [], trimR = [], exitPins = [], holdPins = [], holdR = [];
         labels.forEach((d, idx) => {
           const list = evByDate.get(d) || [];
           const ba = list.find((e) => e.action === 'NEW' || e.action === 'ADD');
@@ -10973,23 +11484,6 @@
             const shStr = primary.shares ? ` · ${Number(primary.shares).toLocaleString()} sh ($${primary.valueM}M)` : '';
             pushTip(idx, `🏛 ${tag} ${primary.actionLabel || primary.action}: ${primary.weightPct}% wt${shStr} (Q ${primary.reportDate})`);
           }
-
-          if (usiState.showParabolic) {
-            const ovList = ovByDate.get(d) || [];
-            const ot = ovList.find((e) => e.action === 'PARABOLIC_TRIM' || e.action === 'STOP_EXIT');
-            const orb = ovList.find((e) => e.action === 'PARABOLIC_REBUY');
-            ovTrim.push(ot ? (ot.price ?? closeData[idx]) : null);
-            ovRebuy.push(orb ? (orb.price ?? closeData[idx]) : null);
-            if (ot) {
-              const isStop = ot.action === 'STOP_EXIT';
-              pinCallouts.push({ idx, price: ot.price ?? closeData[idx], text: ot.shortPill || (isStop ? '✕ Stop' : `-${usiState.trimPct}% Trim`), color: isStop ? '#b91c1c' : '#7e22ce', r: 10 });
-              pushTip(idx, `${isStop ? '✕' : '◆'} ${tag} ${ot.label || (isStop ? 'Stop-Loss Exit' : 'Parabolic Trim')}: ${ot.reason || ''}`);
-            }
-            if (orb) {
-              pinCallouts.push({ idx, price: orb.price ?? closeData[idx], text: orb.shortPill || '↻ Rebuy', color: '#0369a1', r: 10 });
-              pushTip(idx, `★ ${tag} Overlay Re-Entry: ${orb.reason || ''}`);
-            }
-          }
         });
 
         datasets.push(
@@ -10998,14 +11492,50 @@
           { label: `✕ ${tag} Exit`, data: exitPins, yAxisID: 'y', borderColor: '#b91c1c', backgroundColor: '#dc2626', showLine: false, pointStyle: 'crossRot', borderWidth: 2.6, pointRadius: 10, pointHoverRadius: 12, order: 1 },
           { label: `● ${tag} Hold`, data: holdPins, yAxisID: 'y', borderColor: holdColor, backgroundColor: holdFill, showLine: false, pointStyle: 'circle', pointRadius: holdR, pointHoverRadius: holdR.map((r) => r + 2), order: 3 },
         );
-        if (usiState.showParabolic && (ovTrim.some((x) => x != null) || ovRebuy.some((x) => x != null))) {
-          const isStopOv = usiState.overlayMode === 'stop_loss';
-          datasets.push(
-            { label: isStopOv ? `✕ Stop-Loss -${usiState.stopLossPct ?? 15}%` : `◆ Parabolic Trim -${usiState.trimPct}%`, data: ovTrim, yAxisID: 'y', borderColor: isStopOv ? '#b91c1c' : '#6b21a8', backgroundColor: isStopOv ? '#ef4444' : '#a855f7', showLine: false, pointStyle: isStopOv ? 'crossRot' : 'rectRot', borderWidth: isStopOv ? 2.4 : 1.8, pointRadius: 9, pointHoverRadius: 11, order: 0 },
-            { label: isStopOv ? '★ Re-Entry (13F)' : '★ Parabolic Re-Entry', data: ovRebuy, yAxisID: 'y', borderColor: '#0369a1', backgroundColor: '#0ea5e9', showLine: false, pointStyle: 'star', borderWidth: 2.2, pointRadius: 10, pointHoverRadius: 12, order: 0 },
-          );
-        }
       });
+
+      // Layer C: Dynamic Parabolic Trim & Hard Stop-Loss Overlays (works on 13F, PIT Strategy, AND standalone B&H!)
+      if (usiState.showParabolic || usiState.showStopLoss) {
+        const dynOv = usiState.activeOverlayEvents || [];
+        const ovByDate = new Map();
+        for (const oev of dynOv) {
+          if (!ovByDate.has(oev.date)) ovByDate.set(oev.date, []);
+          ovByDate.get(oev.date).push(oev);
+        }
+        const pTrimPins = [];
+        const slExitPins = [];
+        const rebuyPins = [];
+        labels.forEach((d, idx) => {
+          const ovList = ovByDate.get(d) || [];
+          const pt = ovList.find((e) => e.action === 'PARABOLIC_TRIM');
+          const sl = ovList.find((e) => e.action === 'STOP_EXIT');
+          const rb = ovList.find((e) => e.action === 'PARABOLIC_REBUY' || e.action === 'STOP_REBUY');
+          pTrimPins.push(pt ? (pt.price ?? closeData[idx]) : null);
+          slExitPins.push(sl ? (sl.price ?? closeData[idx]) : null);
+          rebuyPins.push(rb ? (rb.price ?? closeData[idx]) : null);
+          if (pt) {
+            pinCallouts.push({ idx, price: pt.price ?? closeData[idx], text: pt.shortPill || `-${usiState.trimPct}% Trim`, color: '#7e22ce', r: 10 });
+            pushTip(idx, `◆ ${pt.label || 'Parabolic Trim'}: ${pt.reason || ''}`);
+          }
+          if (sl) {
+            pinCallouts.push({ idx, price: sl.price ?? closeData[idx], text: sl.shortPill || `✕ Stop -${usiState.stopLossPct}%`, color: '#b91c1c', r: 10 });
+            pushTip(idx, `✕ ${sl.label || 'Stop-Loss Exit'}: ${sl.reason || ''}`);
+          }
+          if (rb) {
+            pinCallouts.push({ idx, price: rb.price ?? closeData[idx], text: rb.shortPill || '↻ Rebuy', color: '#0369a1', r: 10 });
+            pushTip(idx, `★ ${rb.label || 'Overlay Re-Entry'}: ${rb.reason || ''}`);
+          }
+        });
+        if (pTrimPins.some((x) => x != null)) {
+          datasets.push({ label: `◆ Parabolic Trim -${usiState.trimPct}%`, data: pTrimPins, yAxisID: 'y', borderColor: '#6b21a8', backgroundColor: '#a855f7', showLine: false, pointStyle: 'rectRot', borderWidth: 1.8, pointRadius: 9, pointHoverRadius: 11, order: 0 });
+        }
+        if (slExitPins.some((x) => x != null)) {
+          datasets.push({ label: `✕ Stop-Loss -${usiState.stopLossPct}%`, data: slExitPins, yAxisID: 'y', borderColor: '#b91c1c', backgroundColor: '#ef4444', showLine: false, pointStyle: 'crossRot', borderWidth: 2.5, pointRadius: 10, pointHoverRadius: 12, order: 0 });
+        }
+        if (rebuyPins.some((x) => x != null)) {
+          datasets.push({ label: '★ Overlay Re-Entry', data: rebuyPins, yAxisID: 'y', borderColor: '#0369a1', backgroundColor: '#0ea5e9', showLine: false, pointStyle: 'star', borderWidth: 2.2, pointRadius: 10, pointHoverRadius: 12, order: 0 });
+        }
+      }
 
       const calloutsPlugin = {
         id: 'usiCalloutLabels',
@@ -11077,8 +11607,12 @@
       const data = usiState.data;
       if (!bodyEl || !data) return;
 
+      const winStart = usiState.chartStartDate || '';
+      const inWin = (d) => !winStart || String(d || '') >= winStart;
+
       const stratRows = [];
       for (const t of (data.pitReplay?.trades || [])) {
+        if (!inWin(t.date)) continue;
         stratRows.push({
           date: t.date,
           kind: 'strategy',
@@ -11101,6 +11635,7 @@
         const tag = gid === 'appaloosa' ? '🏛 Tepper' : (gid === 'duquesne' ? '🏛 Druckenmiller' : `🏛 ${gid}`);
         const isShown = activeGuruList.includes(gid);
         for (const ev of (gRep.events || [])) {
+          if (!inWin(ev.date)) continue;
           const isBuy = ev.action === 'NEW' || ev.action === 'ADD';
           guruRows.push({
             date: ev.date,
@@ -11116,20 +11651,21 @@
               : `${Number(ev.shares || 0).toLocaleString()} sh · $${ev.valueM}M · ${ev.weightPct}% wt (${ev.relSizePct ?? 0}% of peak sh)`,
           });
         }
-        for (const oev of (gRep.overlayEvents || [])) {
-          overlayRows.push({
-            date: oev.date,
-            kind: 'overlay',
-            shown: isShown,
-            source: `◆ ${tag} Overlay`,
-            action: oev.action,
-            badgeCls: oev.action === 'STOP_EXIT' ? 'wb-badge-exit' : (oev.action === 'PARABOLIC_TRIM' ? 'wb-badge-trim' : 'wb-badge-buy'),
-            label: oev.label || oev.actionLabel || oev.action,
-            price: oev.price,
-            detail: oev.reason || '',
-          });
-        }
       });
+      for (const oev of (usiState.activeOverlayEvents || [])) {
+        if (!inWin(oev.date)) continue;
+        overlayRows.push({
+          date: oev.date,
+          kind: 'overlay',
+          shown: true,
+          source: oev.action.startsWith('STOP') ? '✕ Stop-Loss Overlay' : '◆ Parabolic Overlay',
+          action: oev.action,
+          badgeCls: oev.action === 'STOP_EXIT' ? 'wb-badge-exit' : (oev.action === 'PARABOLIC_TRIM' ? 'wb-badge-trim' : 'wb-badge-buy'),
+          label: oev.label || oev.actionLabel || oev.action,
+          price: oev.price,
+          detail: oev.reason || '',
+        });
+      }
 
       // Update live counts on filter pills; hide Strategy pill completely when 0 active strategy trades exist
       const hasStratTrades = stratRows.length > 0;
@@ -11139,7 +11675,7 @@
       const counts = {
         all: (usiState.showStrategy && hasStratTrades ? stratRows.length : 0)
           + (usiState.activeGurus.size ? guruRows.filter((r) => r.shown).length : 0)
-          + (usiState.showParabolic ? overlayRows.filter((r) => r.shown).length : 0),
+          + ((usiState.showParabolic || usiState.showStopLoss) ? overlayRows.length : 0),
         strategy: stratRows.length,
         guru: guruRows.length,
         overlay: overlayRows.length,
@@ -11168,11 +11704,11 @@
       } else if (usiState.ledgerFilter === 'guru') {
         rows = usiState.activeGurus.size ? guruRows.filter((r) => r.shown) : guruRows;
       } else if (usiState.ledgerFilter === 'overlay') {
-        rows = usiState.activeGurus.size ? overlayRows.filter((r) => r.shown) : overlayRows;
+        rows = overlayRows;
       } else {
         if (usiState.showStrategy) rows.push(...stratRows);
         if (usiState.activeGurus.size) rows.push(...guruRows.filter((r) => r.shown));
-        if (usiState.showParabolic) rows.push(...overlayRows.filter((r) => r.shown));
+        if (usiState.showParabolic || usiState.showStopLoss) rows.push(...overlayRows);
       }
 
       const filtered = rows.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
@@ -11205,15 +11741,15 @@
         const pitTrades = data.pitReplay?.trades || [];
         const pitTradesCount = pitTrades.length;
         const is13fSource = usiState.source === 'guru13f';
-        const hasParabolicOv = usiState.overlayMode === 'parabolic_earlier';
-        const hasStopOv = usiState.overlayMode === 'stop_loss' || Boolean(usiState.stopLossEnabled);
+        const hasParabolicOv = Boolean(usiState.showParabolic);
+        const hasStopOv = Boolean(usiState.showStopLoss);
         const slPct = Number(usiState.stopLossPct ?? 15);
 
         const activeGuruIds = usiState.activeGurus.size ? [...usiState.activeGurus] : (data.heldByGurus || []).map((g) => g.id);
         const activeGuruRep = activeGuruIds.map((id) => data.guruReplays?.[id]).find(Boolean) || null;
-        const ovEvents = (activeGuruRep?.overlayEvents || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const ovEvents = (usiState.activeOverlayEvents || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
         const latestTrimEv = ovEvents.find((e) => e.action === 'PARABOLIC_TRIM' || e.action === 'PARABOLIC_REBUY') || null;
-        const latestStopEv = ovEvents.find((e) => e.action === 'STOP_EXIT') || null;
+        const latestStopEv = ovEvents.find((e) => e.action === 'STOP_EXIT' || e.action === 'STOP_REBUY') || null;
 
         if (is13fSource) {
           // Only show Buy/Sell Armed or Triggered pills for actually active overlay strategies (never unrelated GARP/Dislocated/Stage 1)
@@ -11243,9 +11779,8 @@
             }
           }
           if (hasStopOv) {
-            const latestEvDate = activeGuruRep?.events?.[activeGuruRep.events.length - 1]?.date || '';
-            if (latestStopEv && latestStopEv.date >= latestEvDate) {
-              overlayPills.push(`<span class="wb-badge wb-badge-exit">✕ Sell Stop Triggered (Cash · Re-Enter on 13F)</span>`);
+            if (latestStopEv?.action === 'STOP_EXIT') {
+              overlayPills.push(`<span class="wb-badge wb-badge-exit">✕ Sell Stop Triggered (Cash · Waiting Re-Entry)</span>`);
             } else if (f.dd52Pct != null && f.dd52Pct <= -(slPct * 0.75)) {
               overlayPills.push(`<span class="wb-badge wb-badge-exit">⚡ Sell Stop Armed (${fmtP(f.dd52Pct)} DD · Stop -${slPct}%)</span>`);
             } else {
@@ -11341,7 +11876,9 @@
         ? (wbState.activeSavedId || 'draft')
         : (document.getElementById('pitPortfolioSelect')?.value || 'pf-garp-15');
       const portfolio = resolvePortfolioById(pfId);
-      const taxRegime = document.getElementById('pitTaxSelect')?.value || 'us';
+      const taxRegime = source === 'guru13f'
+        ? (document.getElementById('guru13fTaxSelect')?.value || 'us')
+        : (document.getElementById('pitTaxSelect')?.value || 'us');
       const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
 
       wbState.modalTicker = sym;
@@ -11356,9 +11893,18 @@
       usiState.stopLossType = stopLossType;
       usiState.stopLossPct = stopLossPct;
       usiState.horizonYears = horizonYears;
+      usiState.chartHorizonYears = Math.max(1, Math.min(5, Math.round(horizonYears || 5)));
+      usiState.taxRegime = taxRegime;
+      usiState.activeOverlayEvents = [];
+      usiState.chartStartDate = null;
+      usiState.chartEndDate = null;
       usiState.showStrategy = source !== 'guru13f';
       usiState.activeGurus = new Set();
-      usiState.showParabolic = source === 'guru13f' && overlay !== 'pure';
+      usiState.showParabolic = source === 'guru13f' && trimOnModal;
+      usiState.showStopLoss = source === 'guru13f' && slOnModal;
+
+      const perfStripEl = document.getElementById('usiPerfStrip');
+      if (perfStripEl) perfStripEl.style.display = 'none';
 
       setUsiTab('chart');
       document.querySelectorAll('#usiLedgerFilters [data-usi-ledger]').forEach((b) => b.classList.toggle('active', b.dataset.usiLedger === 'all'));
@@ -11429,6 +11975,7 @@
         if (subEl) subEl.textContent = subParts.length ? `${subParts.join(' · ')} · Toggle layers below to compare signals.` : 'Toggle Strategy & 13F Guru layers below.';
 
         renderUsiLayerBar();
+        renderUsiPerfStrip();
         renderUnifiedStockChart();
         renderUnifiedStockLedger();
         renderUnifiedStockFundamentals();
@@ -14196,16 +14743,20 @@
           if (mode === 'guru' && d?.heldByGurus?.length && usiState.activeGurus.size === 0) {
             d.heldByGurus.forEach((g) => usiState.activeGurus.add(g.id));
             layerChanged = true;
-          } else if (mode === 'overlay' && d?.heldByGurus?.length) {
-            if (usiState.activeGurus.size === 0) d.heldByGurus.forEach((g) => usiState.activeGurus.add(g.id));
-            if (!usiState.showParabolic) { usiState.showParabolic = true; layerChanged = true; }
+          } else if (mode === 'overlay') {
+            if (!usiState.showParabolic && !usiState.showStopLoss) {
+              usiState.showParabolic = true;
+              layerChanged = true;
+            }
           } else if (mode === 'strategy' && d?.pitReplay && !usiState.showStrategy) {
             usiState.showStrategy = true;
             layerChanged = true;
           }
           if (layerChanged) {
             renderUsiLayerBar();
+            renderUsiPerfStrip();
             renderUnifiedStockChart();
+            renderUnifiedStockFundamentals();
           }
           renderUnifiedStockLedger();
         });
