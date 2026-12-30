@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.61)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.62)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1742,7 +1742,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.61</span>
+        <span class="version-badge" id="versionBadge">v13.62</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1820,7 +1820,6 @@
               <div class="wb-card-sub" id="wbModeDesc" style="margin-top:6px;">Pick any PIT Screen or 13F Guru Clone below with one unified GuruFocus-style control bar, or switch to Multi-Sleeve Portfolio to blend 2–6 strategies.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="wb-btn-secondary" id="wbPreviewScreenBtn">⚡ Refresh Preview</button>
               <button type="button" class="wb-btn-primary" id="wbRunPitFromBuilderBtn" style="display:none;">▶ Run PIT Backtest →</button>
             </div>
           </div>
@@ -1843,8 +1842,7 @@
           <div id="wbMultiPresetBar" style="display:none;">
             <div class="wb-pills" id="wbPortfolioPresetPills">
               <button type="button" class="wb-pill active" data-wb-pf-preset="pf-50-50-sleeves">⚖ 50/50 GARP + Dislocated Sleeves</button>
-              <button type="button" class="wb-pill" data-wb-pf-preset="pf-13f-60-40-blend">🏛 60/40 Druckenmiller Higher + Lower ≥2×</button>
-              <button type="button" class="wb-pill" data-wb-pf-preset="pf-13f-druck-tepper">🏛 50/50 Druckenmiller + Tepper (Higher)</button>
+              <button type="button" class="wb-pill" data-wb-pf-preset="pf-13f-druck-tepper">🏛 50/50 Druckenmiller + Tepper 13F</button>
             </div>
             <div class="wb-pills" id="wbCustomSavedPortfoliosPills" style="margin-top:8px;"></div>
           </div>
@@ -1858,6 +1856,7 @@
               <div class="wb-card-sub">Strict left-to-right pass/fail waterfall (Stage 1 → 2 → 3). Click any row in the Entry-Waterfall or Exit-Rule table below to switch active rules.</div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0;margin-left:auto;">
+              <button type="button" class="wb-btn-secondary" id="wbPitControlsCollapseBtn" style="height:30px;font-size:12px;padding:0 10px;" aria-expanded="true">▴ Collapse</button>
               <button type="button" class="wb-btn-secondary" id="wbSaveSleeveTopBtn" style="height:30px;font-size:12px;padding:0 10px;" title="Save active PIT waterfall strategy as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
             </div>
           </div>
@@ -1865,7 +1864,10 @@
           <input type="hidden" id="wbScreenType" value="garp" />
           <input type="hidden" id="wbStrategyName" value="GARP Compounders" />
 
-          <div id="wbQuickControlBar">
+          <div id="wbPitCollapsedSummary" style="display:none;font-size:11.5px;color:#334155;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);line-height:1.4;"></div>
+          <div id="wbSingleControlsBody">
+            <div id="wbSingleControlsHost">
+              <div id="wbQuickControlBar">
             <!-- Row 1: Scope & Universe + Left-to-Right Entry Waterfall (4 cols) -->
             <div class="wf-row-tag">
               <span>Row 1 · Scope &amp; Entry Waterfall</span>
@@ -2087,6 +2089,8 @@
               </div>
             </div>
           </div>
+          </div>
+          </div>
 
           <div id="wbActiveModeSummary" style="font-size:11.5px;color:#334155;margin-top:9px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);line-height:1.4;"></div>
 
@@ -2100,21 +2104,24 @@
         </div>
 
         <!-- Inline PIT Side-by-Side Comparison Matrices + Equity Curve / Attribution Split (100% visual parity with 13F) -->
-        <div id="wbPitInlineResults" style="display:flex;flex-direction:column;gap:14px;">
+        <div id="wbPitInlineResults" style="display:flex;flex-direction:column;gap:14px;margin-bottom:14px;">
           <div id="wbPitSummarySplit" style="display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;">
             <div class="wb-card" id="wbPitEntryMatrix" style="margin-bottom:0;padding:10px 12px;"></div>
             <div class="wb-card" id="wbPitExitMatrix" style="margin-bottom:0;padding:10px 12px;"></div>
           </div>
           <div id="wbPitChartSplit" style="display:none;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:stretch;">
             <div class="wb-card" id="wbPitInlineChartCard" style="margin-bottom:0;">
-              <div class="wb-card-head">
+              <div class="wb-card-head" style="gap:8px;flex-wrap:wrap;">
                 <div>
                   <div class="wb-card-title" id="wbPitInlineChartTitle">Causal PIT Equity Curve (Indexed to 100)</div>
                   <div class="wb-card-sub" id="wbPitInlineChartSub">Comparing active PIT strategy vs. Same-Stocks Buy &amp; Hold and Benchmark.</div>
                 </div>
-                <button type="button" class="wb-btn-secondary" id="wbPitOpenLabBtn" style="height:30px;font-size:12px;padding:0 10px;">Open Full 1Y–5Y Lab →</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="wb-btn-secondary" id="wbPitAskCopilotBtn" style="height:30px;font-size:12px;padding:0 10px;">💬 Ask Copilot</button>
+                  <button type="button" class="wb-btn-secondary" id="wbPitOpenLabBtn" style="height:30px;font-size:12px;padding:0 10px;">Open Full 1Y–5Y Lab →</button>
+                </div>
               </div>
-              <div style="height:240px;position:relative;">
+              <div style="height:260px;position:relative;">
                 <canvas id="wbPitInlineChart"></canvas>
               </div>
             </div>
@@ -2163,6 +2170,7 @@
                 <div class="wb-card-sub" id="guru13fSub" style="font-size:11.5px;">Strictly causal PIT clone (common stocks &amp; ADRs only, trades on SEC filingDate + 1d). Click any row in the Entry-Rule or Exit-Rule table below to switch active rules.</div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0;margin-left:auto;">
+                <button type="button" class="wb-btn-secondary" id="wb13fControlsCollapseBtn" style="height:30px;font-size:12px;padding:0 10px;" aria-expanded="true">▴ Collapse</button>
                 <button type="button" class="wb-btn-secondary" id="guru13fSaveSleeveBtn" style="height:30px;font-size:12px;padding:0 10px;" title="Save active 13F settings as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
               </div>
             </div>
@@ -2176,6 +2184,9 @@
               <option value="parabolic_earlier">Parabolic Trim</option>
               <option value="stop_loss">Stop-Loss</option>
             </select>
+            <div id="guru13fCollapsedSummary" style="display:none;font-size:11.5px;color:#334155;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);line-height:1.4;"></div>
+            <div id="guru13fControlsBody">
+            <div id="guru13fControlsHost">
             <div id="guru13fControls">
               <!-- Row 1: Entry & Position Scope (4 controls) -->
               <div class="wb-ctrl-row-4">
@@ -2301,6 +2312,8 @@
                 </div>
               </div>
             </div>
+            </div>
+            </div>
             <div class="wb-actions-bar" style="margin-top:10px;">
               <span id="guru13fStatus" style="font-size:11.5px;color:var(--ink-secondary);">Select options above to run the strictly causal SEC 13F-HR PIT simulation.</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2317,14 +2330,17 @@
           </div>
 
           <!-- Row 2: Causal 13F Equity Curve (left) + Plain-English 13F Return Attribution (right) -->
-          <div id="guru13fChartSplit" style="display:none;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;margin-bottom:16px;align-items:stretch;">
+          <div id="guru13fChartSplit" style="display:none;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch;">
             <div class="wb-card" id="guru13fChartCard" style="margin-bottom:0;display:none;">
-              <div class="wb-card-head">
+              <div class="wb-card-head" style="gap:8px;flex-wrap:wrap;">
                 <div>
                   <div class="wb-card-title" id="guru13fChartTitle">Causal 13F Equity Curve (Indexed to 100 on First Trade Day)</div>
                   <div class="wb-card-sub" id="guru13fChartSub">Comparing 13F Clone vs. SPY and QQQ over the exact same post-filing trading window.</div>
                 </div>
-                <button type="button" class="wb-btn-secondary" id="guru13fAskCopilotBtn">💬 Ask Copilot About This 13F</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="wb-btn-secondary" id="guru13fAskCopilotBtn" style="height:30px;font-size:12px;padding:0 10px;">💬 Ask Copilot</button>
+                  <button type="button" class="wb-btn-secondary" id="guru13fOpenLabBtn" style="height:30px;font-size:12px;padding:0 10px;">Open Full 1Y–5Y Lab →</button>
+                </div>
               </div>
               <div style="height:260px;position:relative;">
                 <canvas id="guru13fChart"></canvas>
@@ -2511,20 +2527,22 @@
               <label for="pitPortfolioSelect">Strategy / Sleeve Portfolio</label>
               <select id="pitPortfolioSelect">
                 <option value="draft" hidden>✎ Builder Draft (unsaved)</option>
+                <option value="draft-13f" hidden>🏛 13F Draft (unsaved)</option>
                 <optgroup label="Single Strategies (1-Sleeve)" id="pitStratGroup">
                   <option value="garp-15" selected>GARP Compounders</option>
                   <option value="dislocated-15">Dislocated Compounders</option>
-                  <option value="combo-max-15">GARP + Dislocated (Max Score)</option>
+                  <option value="combo-max-15">GARP + Dislocated Combo</option>
                   <option value="garp-bh-15">GARP Pure Buy &amp; Hold</option>
+                  <option value="13f-duquesne-all">🏛 Druckenmiller (Duquesne 13F)</option>
+                  <option value="13f-appaloosa-all">🏛 Tepper (Appaloosa 13F)</option>
                 </optgroup>
                 <optgroup label="Multi-Sleeve Portfolios" id="pitPfGroup">
-                  <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
-                  <option value="pf-13f-60-40-blend">🏛 60/40 Druckenmiller Higher + Lower ≥2×</option>
-                  <option value="pf-13f-druck-tepper">🏛 50/50 Druckenmiller + Tepper (2nd Buy Higher)</option>
+                  <option value="pf-50-50-sleeves">⚖ 50/50 GARP + Dislocated Sleeves</option>
+                  <option value="pf-13f-druck-tepper">🏛 50/50 Druckenmiller + Tepper 13F</option>
                 </optgroup>
               </select>
             </div>
-            <div class="wb-field">
+            <div class="wb-field" id="pitTaxFieldWrap">
               <label for="pitTaxSelect">Tax Regime (FIFO Lots)</label>
               <select id="pitTaxSelect">
                 <option value="us">US Tax (37% ST / 23.8% LT · 12M)</option>
@@ -2532,7 +2550,7 @@
                 <option value="none">Pre-Tax (0%)</option>
               </select>
             </div>
-            <div class="wb-field">
+            <div class="wb-field" id="pitBenchmarkFieldWrap">
               <label for="pitBenchmarkSelect">ETF Benchmark</label>
               <select id="pitBenchmarkSelect">
                 <option value="XLK">XLK (Tech Select Sector)</option>
@@ -2542,74 +2560,18 @@
               </select>
             </div>
           </div>
-          <!-- Synced 1-Row Strategy Controls directly inside Tab 2 so users can tweak & re-run without leaving Tab 2 -->
+          <!-- Inherited Topline Controls mounted live from Tab 1 (zero duplicate IDs, always 100% synced) -->
           <div id="pitQuickControlsBar" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-              <span style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.03em;">⚡ Active Strategy Rules (synced with Builder — auto-runs on change)</span>
-              <button type="button" class="wb-btn-secondary" id="pitEditAdvRulesBtn" style="height:26px;font-size:11px;padding:0 9px;">⚡ Edit Waterfall Rules →</button>
+              <span id="pitInheritedControlsTitle" style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.03em;">⚡ Inherited Strategy Controls (synced with Tab 1 — auto-runs on change)</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="wb-btn-secondary" id="pitControlsCollapseBtn" style="height:26px;font-size:11px;padding:0 9px;" aria-expanded="true">▴ Collapse</button>
+                <button type="button" class="wb-btn-secondary" id="pitEditAdvRulesBtn" style="height:26px;font-size:11px;padding:0 9px;">← Open in Builder</button>
+              </div>
             </div>
-            <div class="wb-fields" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));">
-              <div class="wb-field">
-                <label for="pitQuickUniverse">Universe</label>
-                <select id="pitQuickUniverse">
-                  <option value="tech-pit">Pure Tech PIT Pool (151)</option>
-                  <option value="tech-150">Current Top 150 Tech</option>
-                  <option value="tech-100">Current Top 100 Tech</option>
-                  <option value="ndx-100">NASDAQ-100 (100)</option>
-                  <option value="ai-semis">AI Semis (15)</option>
-                  <option value="cloud-cyber">Cloud &amp; Cyber (12)</option>
-                  <option value="mag-7">Magnificent 7 (7)</option>
-                  <option value="custom">Custom Tickers</option>
-                </select>
-              </div>
-              <div class="wb-field">
-                <label for="pitQuickTopN">Holdings Scope</label>
-                <select id="pitQuickTopN">
-                  <option value="10">Top 10 Positions</option>
-                  <option value="15" selected>Top 15 Positions</option>
-                  <option value="20">Top 20 Positions</option>
-                  <option value="25">Top 25 Positions</option>
-                </select>
-              </div>
-              <div class="wb-field">
-                <label for="pitQuickSellMode">Sell / Exit Rule</label>
-                <select id="pitQuickSellMode">
-                  <option value="3-layer">3-Layer Trim + Fund Exit</option>
-                  <option value="parabolic_earlier">Parabolic Trim (≥+30% vs 50D)</option>
-                  <option value="fundamental-stop">Fundamentals &amp;/or Stop-Loss</option>
-                  <option value="buy-and-hold">Pure Buy &amp; Hold</option>
-                </select>
-              </div>
-              <div class="wb-field" id="pitQuickTrimPctWrap">
-                <label for="pitQuickTrimPct">Parabolic Trim %</label>
-                <select id="pitQuickTrimPct">
-                  <option value="off">OFF (No Trim)</option>
-                  <option value="20">20% Trim</option>
-                  <option value="25">25% Trim</option>
-                  <option value="35">35% Trim</option>
-                  <option value="50" selected>50% Trim</option>
-                  <option value="65">65% Trim</option>
-                </select>
-              </div>
-              <div class="wb-field" id="pitQuickStopLossWrap">
-                <label for="pitQuickStopLoss">Stop-Loss Guard</label>
-                <select id="pitQuickStopLoss">
-                  <option value="off" selected>OFF (No Stop)</option>
-                  <option value="10">-10% Stop</option>
-                  <option value="15">-15% Stop</option>
-                  <option value="20">-20% Stop</option>
-                  <option value="25">-25% Stop</option>
-                  <option value="30">-30% Stop</option>
-                </select>
-              </div>
-              <div class="wb-field" id="pitQuickCashModeWrap">
-                <label for="pitQuickCashMode">Idle Cash Redeploy</label>
-                <select id="pitQuickCashMode">
-                  <option value="fresh-scan-60d">Fresh-Scan (60d)</option>
-                  <option value="same-basket-60d">Same-Basket (60d)</option>
-                  <option value="none">Hold Cash (5%)</option>
-                </select>
-              </div>
+            <div id="pitControlsCollapsedSummary" style="display:none;font-size:11.5px;color:#334155;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);line-height:1.4;"></div>
+            <div id="pitInheritedControlsBody">
+              <div id="pitInheritedControlsHost"></div>
             </div>
           </div>
           <div id="pitMultiSleeveNote" style="display:none;margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--ink-secondary);"></div>
@@ -2825,16 +2787,18 @@
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="liveBoardPortfolioSelect" style="height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:#fff;">
                 <option value="draft" hidden>✎ Builder Draft (unsaved)</option>
+                <option value="draft-13f" hidden>🏛 13F Draft (unsaved)</option>
                 <optgroup label="Single Strategies (1-Sleeve)" id="liveStratGroup">
                   <option value="garp-15" selected>GARP Compounders</option>
                   <option value="dislocated-15">Dislocated Compounders</option>
-                  <option value="combo-max-15">GARP + Dislocated (Max Score)</option>
+                  <option value="combo-max-15">GARP + Dislocated Combo</option>
                   <option value="garp-bh-15">GARP Pure Buy &amp; Hold</option>
+                  <option value="13f-duquesne-all">🏛 Druckenmiller (Duquesne 13F)</option>
+                  <option value="13f-appaloosa-all">🏛 Tepper (Appaloosa 13F)</option>
                 </optgroup>
                 <optgroup label="Multi-Sleeve Portfolios" id="livePfGroup">
-                  <option value="pf-50-50-sleeves">50/50 GARP + Dislocated Sleeves</option>
-                  <option value="pf-13f-60-40-blend">🏛 60/40 Druckenmiller Higher + Lower ≥2×</option>
-                  <option value="pf-13f-druck-tepper">🏛 50/50 Druckenmiller + Tepper (2nd Buy Higher)</option>
+                  <option value="pf-50-50-sleeves">⚖ 50/50 GARP + Dislocated Sleeves</option>
+                  <option value="pf-13f-druck-tepper">🏛 50/50 Druckenmiller + Tepper 13F</option>
                 </optgroup>
               </select>
               <button type="button" class="wb-btn-primary" id="liveBoardRefreshBtn">↻ Refresh Actions</button>
@@ -3059,7 +3023,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.61</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.62</strong></div>
     </footer>
   </div>
 
@@ -3149,7 +3113,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.61";
+    const APP_VERSION = "v13.62";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -7779,6 +7743,7 @@
       mountSharedControlsBar();
       syncPeriodRescanSlot();
       syncAgentPillsFromState();
+      if (typeof mountInheritedControlsForView === 'function') mountInheritedControlsForView();
 
       document.querySelectorAll('[data-ws-view]').forEach((b) => {
         b.classList.toggle('active', b.dataset.wsView === topTab);
@@ -7788,6 +7753,19 @@
       document.querySelectorAll('.ws-view').forEach((v) => v.classList.remove('active'));
       if (topTab === 'builder') {
         document.getElementById('view-builder')?.classList.add('active');
+        if (wbState.pitInlineDirtyFromPit) {
+          wbState.pitInlineDirtyFromPit = false;
+          if (wbState.builderMode === 'single') {
+            if (typeof previewBuilderScreen === 'function') previewBuilderScreen();
+            if (typeof schedulePitInlineMatrix === 'function') schedulePitInlineMatrix(60);
+          }
+        }
+        if (wbState.guru13fDirtyFromPit) {
+          wbState.guru13fDirtyFromPit = false;
+          if (wbState.builderMode === 'guru13f' && typeof runGuru13fBacktestUI === 'function') {
+            runGuru13fBacktestUI();
+          }
+        }
       } else if (topTab === 'pit') {
         document.getElementById('view-pit')?.classList.add('active');
         if (!window._pitLastResult && typeof runPitBacktestUI === 'function') runPitBacktestUI();
@@ -9799,6 +9777,10 @@
       activeSavedId: 'garp-15',
       pitLastTrimPct: 35,
       pitLastStopPct: 15,
+      controlsCollapsedTab1: false,
+      controlsCollapsedTab2: false,
+      pitInlineDirtyFromPit: false,
+      guru13fDirtyFromPit: false,
       returnTarget: 'live',
       pitResult: null,
       pinnedRuns: [],
@@ -9879,27 +9861,23 @@
       }
     }
 
+    const CORE_MULTISLEEVE_PRESETS = [
+      { id: 'garp-15', name: '⚡ GARP Compounders' },
+      { id: 'dislocated-15', name: '💎 Dislocated Compounders' },
+      { id: 'combo-max-15', name: '★ GARP + Dislocated Combo' },
+      { id: 'garp-bh-15', name: '● GARP Pure Buy & Hold' },
+      { id: '13f-duquesne-all', name: '🏛 Druckenmiller (Duquesne 13F)' },
+      { id: '13f-appaloosa-all', name: '🏛 Tepper (Appaloosa 13F)' },
+    ];
+
     function getAvailableStrategies() {
-      const bi = wbState.builtinStrategies.length
-        ? wbState.builtinStrategies
-        : [
-          { id: 'garp-15', name: 'GARP Compounders' },
-          { id: 'dislocated-15', name: 'Dislocated Compounders' },
-          { id: 'combo-max-15', name: 'GARP + Dislocated (Max Score)' },
-          { id: 'garp-bh-15', name: 'GARP Pure Buy & Hold' },
-          { id: '13f-duquesne-higher', name: '🏛 Druckenmiller 13F · 2nd Buy Higher (Top 10)' },
-          { id: '13f-duquesne-higher-trim', name: '🏛 Druckenmiller 13F · 2nd Buy Higher + Parabolic 35% Trim' },
-          { id: '13f-duquesne-lower2x', name: '🏛 Druckenmiller 13F · 2nd Buy Lower ≥2× (Top 10)' },
-          { id: '13f-duquesne-all', name: '🏛 Druckenmiller 13F · All Positions (Top 15)' },
-          { id: '13f-appaloosa-higher', name: '🏛 Tepper (Appaloosa) 13F · 2nd Buy Higher (Top 10)' },
-          { id: '13f-appaloosa-higher-trim', name: '🏛 Tepper (Appaloosa) 13F · 2nd Buy Higher + Parabolic 35% Trim' },
-          { id: '13f-appaloosa-lower2x', name: '🏛 Tepper (Appaloosa) 13F · 2nd Buy Lower ≥2× (Top 10)' },
-          { id: '13f-appaloosa-all', name: '🏛 Tepper (Appaloosa) 13F · All Positions (Top 15)' },
-        ];
       const savedSingles = wbState.customSaved
         .filter((x) => !Array.isArray(x.sleeves) || x.sleeves.length <= 1)
         .map((x) => ({ id: x.id, name: `★ ${x.name}` }));
-      return [...bi, ...savedSingles];
+      const savedPortfolios = wbState.customSaved
+        .filter((x) => Array.isArray(x.sleeves) && x.sleeves.length > 1)
+        .map((x) => ({ id: x.id, name: `⚖ ★ ${x.name}` }));
+      return [...CORE_MULTISLEEVE_PRESETS, ...savedSingles, ...savedPortfolios];
     }
 
     const WF_ENTRY_PARAMS = {
@@ -10169,42 +10147,213 @@
         sumEl.textContent = `Entry (${scopeTxt} · PIT MCap): ${entryTxt}  |  Exit: ${exitTxt}${exits.length ? `  |  Cash: ${cashTxt}` : ''}`;
       }
 
-      const nVal = String(document.getElementById('wbQuickTopN')?.value ?? '15');
-      const wfAnyOn = exitParts.length > 0;
-      const derivedSellMode = trimOn ? 'parabolic_earlier' : ((wfAnyOn || slOn) ? 'fundamental-stop' : 'buy-and-hold');
-      const qU = document.getElementById('pitQuickUniverse');
-      const qN = document.getElementById('pitQuickTopN');
-      const qS = document.getElementById('pitQuickSellMode');
-      const qT = document.getElementById('pitQuickTrimPct');
-      const qTW = document.getElementById('pitQuickTrimPctWrap');
-      const qSL = document.getElementById('pitQuickStopLoss');
-      const qSLW = document.getElementById('pitQuickStopLossWrap');
-      const qC = document.getElementById('pitQuickCashMode');
-      const qCW = document.getElementById('pitQuickCashModeWrap');
-      if (qU) qU.value = uVal;
-      if (qN) {
-        if (![...qN.options].some((o) => o.value === nVal)) {
-          const opt = document.createElement('option');
-          opt.value = nVal;
-          opt.textContent = nVal === '0' ? 'All Passing Stocks' : `Top ${nVal} Positions`;
-          qN.appendChild(opt);
-        }
-        qN.value = nVal;
-      }
-      if (qS) qS.value = derivedSellMode;
-      if (qT) qT.value = trimOn ? trimRaw : 'off';
-      if (qTW) qTW.style.display = '';
-      if (qSLW) qSLW.style.display = '';
-      if (qSL) qSL.value = slOn ? slRaw : 'off';
-      if (qC) {
-        const optFresh = qC.querySelector('option[value="fresh-scan-60d"]');
-        const optSame = qC.querySelector('option[value="same-basket-60d"]');
-        if (optFresh) optFresh.textContent = `Fresh-Scan (${waitDays}d)`;
-        if (optSame) optSame.textContent = `Same-Basket (${waitDays}d)`;
-        qC.value = cVal;
-      }
-      if (qCW) qCW.style.display = derivedSellMode === 'buy-and-hold' ? 'none' : '';
+      updateCollapsedSummaries();
       syncPitTabControlsVisibility();
+    }
+
+    function readGuru13fPortfolioFromForm() {
+      const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
+      const mgrLabel = managerId === 'appaloosa' ? 'Tepper (Appaloosa)' : 'Druckenmiller (Duquesne)';
+      const weighting = document.getElementById('guru13fWeightSelect')?.value || '13f';
+      const topN = Number(document.getElementById('guru13fTopNSelect')?.value ?? 15);
+      const entryFilter = document.getElementById('guru13fEntryFilterSelect')?.value || 'all';
+      const trimRaw = document.getElementById('guru13fTrimPctSelect')?.value || 'off';
+      const slRaw = document.getElementById('guru13fStopLossPctSelect')?.value || 'off';
+      const trimOn = trimRaw !== 'off';
+      const stopLossEnabled = slRaw !== 'off';
+      const overlay = trimOn ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
+      const trimPct = trimOn ? Number(trimRaw) : (wbState.guru13fLastTrimPct || 35);
+      const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
+      const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
+      const stopLossPct = stopLossEnabled ? Number(slRaw) : (wbState.guru13fLastStopPct || 15);
+      const convictionMult = Number(document.getElementById('guru13fConvictionMultSelect')?.value || 2);
+      const ruleLbl = typeof guru13fRuleName === 'function' ? guru13fRuleName(entryFilter) : entryFilter;
+      const scopeLbl = topN > 0 ? `Top ${topN}` : 'All';
+      const slTag = stopLossEnabled ? ` + ${stopLossType === 'fixed' ? 'Fixed' : 'Trail'} -${stopLossPct}% Stop` : '';
+      const trimTag = trimOn ? ` + ${trimPct}% Trim @+${trimStretch50Pct}%` : '';
+      const sleeveName = `🏛 ${mgrLabel} 13F · ${ruleLbl} (${scopeLbl}${weighting === 'equal' ? ' EW' : ''}${trimTag}${slTag})`;
+      return {
+        id: 'draft-13f',
+        name: sleeveName,
+        cashMode: 'siloed',
+        sleeves: [{
+          weight: 1.0,
+          strategy: {
+            id: `13f-live-s-${managerId}`,
+            name: sleeveName,
+            kind: 'guru13f',
+            guru13f: { managerId, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct },
+          },
+        }],
+      };
+    }
+
+    function populateGuru13fFormFromConfig(cfg = {}) {
+      const setV = (id, v) => {
+        const el = document.getElementById(id);
+        if (!el || v == null) return;
+        const s = String(v);
+        if ([...el.options].some((o) => o.value === s)) el.value = s;
+      };
+      setV('guru13fManagerSelect', cfg.managerId || 'duquesne');
+      setV('guru13fTopNSelect', cfg.topN ?? 15);
+      setV('guru13fWeightSelect', cfg.weighting || '13f');
+      setV('guru13fConvictionMultSelect', cfg.convictionMult || 2);
+      if (typeof syncGuru13fEntryControls === 'function') {
+        syncGuru13fEntryControls(cfg.entryFilter || 'all', { syncTableFilters: true });
+      } else {
+        setV('guru13fEntryFilterSelect', cfg.entryFilter || 'all');
+      }
+      const trimOn = cfg.overlay === 'parabolic_earlier' || cfg.overlay === '3layer';
+      setV('guru13fTrimPctSelect', trimOn ? (cfg.trimPct ?? 35) : 'off');
+      if (trimOn && Number(cfg.trimPct) > 0) wbState.guru13fLastTrimPct = Number(cfg.trimPct);
+      setV('guru13fTrimStretchSelect', cfg.trimStretch50Pct ?? 30);
+      const slOn = Boolean(cfg.stopLossEnabled) || cfg.overlay === 'stop_loss';
+      setV('guru13fStopLossPctSelect', slOn ? (cfg.stopLossPct ?? 15) : 'off');
+      if (slOn && Number(cfg.stopLossPct) > 0) wbState.guru13fLastStopPct = Number(cfg.stopLossPct);
+      setV('guru13fStopLossTypeSelect', cfg.stopLossType === 'fixed' ? 'fixed' : 'trailing');
+      if (typeof syncGuru13fOverlayControls === 'function') syncGuru13fOverlayControls();
+      const curMgr = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
+      document.querySelectorAll('#wbPresetPills [data-wb-guru]').forEach((b) => {
+        b.classList.toggle('active', wbState.builderMode === 'guru13f' && b.dataset.wbGuru === curMgr);
+      });
+      if (typeof updateCollapsedSummaries === 'function') updateCollapsedSummaries();
+    }
+
+    function getGuru13fCollapsedSummaryText() {
+      const pf = readGuru13fPortfolioFromForm();
+      const wm = document.getElementById('guru13fWindowModeSelect')?.value === 'forward' ? 'Forward (2022 Start)' : 'Trailing';
+      const hz = document.getElementById('guru13fHorizonSelect')?.value || '5';
+      const tx = document.getElementById('guru13fTaxSelect')?.value || 'us';
+      const txLbl = tx === 'india' ? 'India Tax' : tx === 'pretax' ? 'Pre-Tax' : 'US Tax';
+      return `${pf.name}  |  ${wm} · ${state.activeView === 'pit' ? 'All 1Y–5Y + Cal' : `${hz}Y`}  |  ${txLbl}`;
+    }
+
+    function getPitCollapsedSummaryText() {
+      const raw = document.getElementById('wbActiveModeSummary')?.textContent || '';
+      const tx = document.getElementById('wbTaxRegimeSelect')?.value || 'us';
+      const txLbl = tx === 'india' ? 'India Tax' : tx === 'pretax' ? 'Pre-Tax' : 'US Tax';
+      const bm = document.getElementById('wbBenchmarkSelect')?.value || 'XLK';
+      const wm = document.getElementById('wbWindowModeSelect')?.value === 'forward' ? 'Forward' : 'Trailing';
+      const hz = document.getElementById('wbHorizonSelect')?.value || '3';
+      return `${raw || 'PIT Waterfall'}  |  ${wm} · ${state.activeView === 'pit' ? 'All 1Y–5Y + Cal' : `${hz}Y`}  |  ${txLbl} · vs ${bm}`;
+    }
+
+    function updateCollapsedSummaries() {
+      const pitSum = document.getElementById('wbPitCollapsedSummary');
+      const gSum = document.getElementById('guru13fCollapsedSummary');
+      const tab2Sum = document.getElementById('pitControlsCollapsedSummary');
+      if (pitSum) pitSum.textContent = getPitCollapsedSummaryText();
+      if (gSum) gSum.textContent = getGuru13fCollapsedSummaryText();
+      if (tab2Sum) {
+        const pfId = document.getElementById('pitPortfolioSelect')?.value || 'garp-15';
+        const pf = typeof resolvePortfolioById === 'function' ? resolvePortfolioById(pfId) : null;
+        const is13f = pf?.sleeves?.length === 1 && pf.sleeves[0]?.strategy?.kind === 'guru13f';
+        tab2Sum.textContent = is13f ? getGuru13fCollapsedSummaryText() : getPitCollapsedSummaryText();
+      }
+    }
+
+    function applyControlsCollapseState() {
+      const c1 = Boolean(wbState.controlsCollapsedTab1);
+      const c2 = Boolean(wbState.controlsCollapsedTab2);
+      const setBtn = (id, collapsed) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.textContent = collapsed ? '▾ Expand' : '▴ Collapse';
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      };
+      const pitBody = document.getElementById('wbSingleControlsBody');
+      const pitSum = document.getElementById('wbPitCollapsedSummary');
+      const pitLiveSum = document.getElementById('wbActiveModeSummary');
+      if (pitBody) pitBody.style.display = c1 ? 'none' : '';
+      if (pitSum) pitSum.style.display = c1 ? '' : 'none';
+      if (pitLiveSum) pitLiveSum.style.display = c1 ? 'none' : '';
+      setBtn('wbPitControlsCollapseBtn', c1);
+
+      const gBody = document.getElementById('guru13fControlsBody');
+      const gSum = document.getElementById('guru13fCollapsedSummary');
+      if (gBody) gBody.style.display = c1 ? 'none' : '';
+      if (gSum) gSum.style.display = c1 ? '' : 'none';
+      setBtn('wb13fControlsCollapseBtn', c1);
+
+      const p2Body = document.getElementById('pitInheritedControlsBody');
+      const p2Sum = document.getElementById('pitControlsCollapsedSummary');
+      if (p2Body) p2Body.style.display = c2 ? 'none' : '';
+      if (p2Sum) p2Sum.style.display = c2 ? '' : 'none';
+      setBtn('pitControlsCollapseBtn', c2);
+      updateCollapsedSummaries();
+    }
+
+    function mountInheritedControlsForView() {
+      const pitGrid = document.getElementById('wbQuickControlBar');
+      const pitHome = document.getElementById('wbSingleControlsHost');
+      const gGrid = document.getElementById('guru13fControls');
+      const gHome = document.getElementById('guru13fControlsHost');
+      const pitTabHost = document.getElementById('pitInheritedControlsHost');
+      const bar = document.getElementById('pitQuickControlsBar');
+      const titleEl = document.getElementById('pitInheritedControlsTitle');
+      const note = document.getElementById('pitMultiSleeveNote');
+      const taxWrap = document.getElementById('pitTaxFieldWrap');
+      const bmWrap = document.getElementById('pitBenchmarkFieldWrap');
+      const wbHz = document.getElementById('wbHorizonSelect');
+      const gHz = document.getElementById('guru13fHorizonSelect');
+
+      const inPit = state.activeView === 'pit';
+      const pfId = document.getElementById('pitPortfolioSelect')?.value || 'garp-15';
+      const pf = typeof resolvePortfolioById === 'function' ? resolvePortfolioById(pfId) : null;
+      const isMulti = Array.isArray(pf?.sleeves) && pf.sleeves.length > 1;
+      const is13fSingle = pf?.sleeves?.length === 1 && pf.sleeves[0]?.strategy?.kind === 'guru13f';
+
+      if (!inPit) {
+        if (pitGrid && pitHome && pitGrid.parentElement !== pitHome) pitHome.appendChild(pitGrid);
+        if (gGrid && gHome && gGrid.parentElement !== gHome) gHome.appendChild(gGrid);
+        if (wbHz) { wbHz.disabled = false; wbHz.title = ''; }
+        if (gHz) { gHz.disabled = false; gHz.title = ''; }
+        applyControlsCollapseState();
+        return;
+      }
+
+      if (isMulti) {
+        if (pitGrid && pitHome && pitGrid.parentElement !== pitHome) pitHome.appendChild(pitGrid);
+        if (gGrid && gHome && gGrid.parentElement !== gHome) gHome.appendChild(gGrid);
+        if (wbHz) { wbHz.disabled = false; wbHz.title = ''; }
+        if (gHz) { gHz.disabled = false; gHz.title = ''; }
+        if (bar) bar.style.display = 'none';
+        if (taxWrap) taxWrap.style.display = '';
+        if (bmWrap) bmWrap.style.display = '';
+        if (note) {
+          note.style.display = '';
+          const desc = pf.sleeves.map((s) => `${Math.round((s.weight || 0) * 100)}% ${s.strategy?.name || s.strategy?.id || 'Sleeve'}`).join(' + ');
+          note.innerHTML = `⚖ Multi-Sleeve Portfolio active (${escapeHtml(desc)}) — <button type="button" class="wb-btn-secondary" id="pitEditMultiLinkBtn" style="height:24px;font-size:11px;padding:0 8px;margin-left:6px;">Edit Sleeves in Tab 1 →</button>`;
+          note.querySelector('#pitEditMultiLinkBtn')?.addEventListener('click', () => {
+            setActiveView('builder');
+            setBuilderMode('multi');
+          });
+        }
+        applyControlsCollapseState();
+        return;
+      }
+
+      if (note) note.style.display = 'none';
+      if (bar) bar.style.display = '';
+      if (is13fSingle) {
+        if (pitGrid && pitHome && pitGrid.parentElement !== pitHome) pitHome.appendChild(pitGrid);
+        if (gGrid && pitTabHost && gGrid.parentElement !== pitTabHost) pitTabHost.appendChild(gGrid);
+        if (wbHz) { wbHz.disabled = false; wbHz.title = ''; }
+        if (gHz) { gHz.disabled = true; gHz.title = 'Tab 2 computes all 1Y–5Y + 2022–2026 windows'; }
+        if (taxWrap) taxWrap.style.display = 'none';
+        if (bmWrap) bmWrap.style.display = '';
+        if (titleEl) titleEl.textContent = '🏛 Inherited 13F Guru Controls (synced with Tab 1 — auto-runs on change)';
+      } else {
+        if (gGrid && gHome && gGrid.parentElement !== gHome) gHome.appendChild(gGrid);
+        if (pitGrid && pitTabHost && pitGrid.parentElement !== pitTabHost) pitTabHost.appendChild(pitGrid);
+        if (gHz) { gHz.disabled = false; gHz.title = ''; }
+        if (wbHz) { wbHz.disabled = true; wbHz.title = 'Tab 2 computes all 1Y–5Y + 2022–2026 windows'; }
+        if (taxWrap) taxWrap.style.display = 'none';
+        if (bmWrap) bmWrap.style.display = 'none';
+        if (titleEl) titleEl.textContent = '⚡ Inherited PIT Waterfall Controls (synced with Tab 1 — auto-runs on change)';
+      }
+      applyControlsCollapseState();
     }
 
     function syncQuickControlBarFromForm() {
@@ -10212,26 +10361,7 @@
     }
 
     function syncPitTabControlsVisibility() {
-      const bar = document.getElementById('pitQuickControlsBar');
-      const note = document.getElementById('pitMultiSleeveNote');
-      if (!bar || !note) return;
-      const pfId = document.getElementById('pitPortfolioSelect')?.value || 'garp-15';
-      const pf = typeof resolvePortfolioById === 'function' ? resolvePortfolioById(pfId) : null;
-      const isMulti = Array.isArray(pf?.sleeves) && pf.sleeves.length > 1;
-      const is13fSingle = pf?.sleeves?.length === 1 && pf.sleeves[0]?.strategy?.kind === 'guru13f';
-      if (isMulti) {
-        bar.style.display = 'none';
-        note.style.display = '';
-        const desc = pf.sleeves.map((s) => `${Math.round((s.weight || 0) * 100)}% ${s.strategy?.name || s.strategy?.id || 'Sleeve'}`).join(' + ');
-        note.textContent = `⚖ Multi-Sleeve Portfolio active (${desc}) — edit sleeve weights in Tab 1 → Multi-Sleeve Portfolio.`;
-      } else if (is13fSingle) {
-        bar.style.display = 'none';
-        note.style.display = '';
-        note.textContent = `🏛 13F Guru Clone sleeve active (${pf.name}) — edit 13F entry rules & overlays in Tab 1 → Guru Clones.`;
-      } else {
-        bar.style.display = '';
-        note.style.display = 'none';
-      }
+      mountInheritedControlsForView();
     }
 
     function setBuilderMode(mode, opts = {}) {
@@ -12530,7 +12660,11 @@
       const canRemove = wbState.multiSleeves.length > 2;
       host.innerHTML = wbState.multiSleeves.map((sl, idx) => {
         const letter = String.fromCharCode(65 + idx);
-        const opts = avail.map((s) =>
+        const hasId = avail.some((s) => s.id === sl.strategyId);
+        const extraOpt = !hasId && sl.strategyId
+          ? `<option value="${escapeHtml(sl.strategyId)}" selected>${escapeHtml(sl.strategyId)} (legacy)</option>`
+          : '';
+        const opts = extraOpt + avail.map((s) =>
           `<option value="${escapeHtml(s.id)}"${s.id === sl.strategyId ? ' selected' : ''}>${escapeHtml(s.name)}</option>`
         ).join('');
         return `
@@ -12593,12 +12727,20 @@
           label = `✎ Strategy Draft (unsaved): ${scr} · Top ${st.screen.topN} · ${mode}`;
         }
       }
+      const gPf = typeof readGuru13fPortfolioFromForm === 'function' ? readGuru13fPortfolioFromForm() : null;
+      const pitSelVal = document.getElementById('pitPortfolioSelect')?.value;
+      const is13fDraftActive = wbState.builderMode === 'guru13f' || pitSelVal === 'draft-13f';
       for (const selId of ['pitPortfolioSelect', 'liveBoardPortfolioSelect']) {
         const sel = document.getElementById(selId);
         const opt = sel?.querySelector('option[value="draft"]');
         if (opt) {
           opt.hidden = !isDraft;
           opt.textContent = label;
+        }
+        const opt13f = sel?.querySelector('option[value="draft-13f"]');
+        if (opt13f && gPf) {
+          opt13f.hidden = !is13fDraftActive;
+          opt13f.textContent = `✎ Live 13F Draft: ${gPf.name.replace(/^🏛\s*/, '')}`;
         }
       }
     }
@@ -13066,14 +13208,30 @@
       if (wbState.builderMode === 'multi' && wbState.multiSleeves.length >= 2) {
         const totalW = wbState.multiSleeves.reduce((s, x) => s + Math.max(1, Number(x.weightPct) || 0), 0) || 100;
         const pfName = (document.getElementById('wbPortfolioName')?.value || 'Multi-Sleeve Portfolio').trim();
+        const flattened = [];
+        for (const sl of wbState.multiSleeves) {
+          const parentW = Math.max(1, Number(sl.weightPct) || 0) / totalW;
+          const customPf = wbState.customSaved.find((x) => x.id === sl.strategyId && Array.isArray(x.sleeves) && x.sleeves.length > 1);
+          if (customPf) {
+            const childSum = customPf.sleeves.reduce((s, c) => s + (Number(c.weight) || 0), 0) || 1;
+            for (const c of customPf.sleeves) {
+              flattened.push({
+                weight: parentW * ((Number(c.weight) || 0) / childSum),
+                strategy: c.strategy,
+              });
+            }
+          } else {
+            flattened.push({
+              weight: parentW,
+              strategy: resolveStrategyById(sl.strategyId),
+            });
+          }
+        }
         return {
           id: 'draft-sleeves',
           name: pfName,
           cashMode: 'siloed',
-          sleeves: wbState.multiSleeves.map((sl) => ({
-            weight: Math.max(1, Number(sl.weightPct) || 0) / totalW,
-            strategy: resolveStrategyById(sl.strategyId),
-          })),
+          sleeves: flattened,
         };
       }
       const draft = readStrategyFromForm();
@@ -13082,6 +13240,7 @@
 
     function resolvePortfolioById(id) {
       if (!id || id === 'draft') return readPortfolioConfigFromForm();
+      if (id === 'draft-13f') return readGuru13fPortfolioFromForm();
       const pf = wbState.builtinPortfolios.find((p) => p.id === id);
       if (pf) return pf;
       const st = wbState.builtinStrategies.find((s) => s.id === id);
@@ -13100,6 +13259,11 @@
     function populateFormFromPortfolio(pf) {
       const isMulti = Array.isArray(pf?.sleeves) && pf.sleeves.length > 1;
       const st = (Array.isArray(pf?.sleeves) ? pf.sleeves[0]?.strategy : pf) || {};
+      if (!isMulti && st.kind === 'guru13f') {
+        populateGuru13fFormFromConfig(st.guru13f || {});
+        setBuilderMode('guru13f', { skipAutoRun: true });
+        return;
+      }
       const sc = st.screen || {};
       const se = st.sellRule || {};
       const ca = st.cashRule || {};
@@ -13380,7 +13544,11 @@
             wbState.activeSavedId = found.id;
             populateFormFromPortfolio(found);
             syncDraftOptionLabel();
-            previewBuilderScreen();
+            if (wbState.builderMode === 'guru13f') {
+              runGuru13fBacktestUI();
+            } else {
+              previewBuilderScreen();
+            }
           });
         });
         host.querySelectorAll('[data-wb-del]').forEach((btn) => {
@@ -14282,8 +14450,11 @@
       const pfId = document.getElementById('pitPortfolioSelect')?.value || 'draft';
       const taxRegime = document.getElementById('pitTaxSelect')?.value || 'us';
       const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
-      const windowMode = document.getElementById('wbWindowModeSelect')?.value || 'trailing';
       const portfolio = resolvePortfolioById(pfId);
+      const is13fSingle = portfolio?.sleeves?.length === 1 && portfolio.sleeves[0]?.strategy?.kind === 'guru13f';
+      const windowMode = is13fSingle
+        ? (document.getElementById('guru13fWindowModeSelect')?.value || 'trailing')
+        : (document.getElementById('wbWindowModeSelect')?.value || 'trailing');
 
       if (btn) { btn.disabled = true; btn.textContent = '⟳ Running PIT...'; }
       if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Running zero-survivorship PIT across 1Y–5Y + 2022–2026...</td></tr>`;
@@ -14416,10 +14587,25 @@
       loadCustomSavedStrategies();
       renderCustomSavedPillsAndSelects();
 
+      let pitAutoRunTimer = null;
+      const schedulePitAutoRun = () => {
+        clearTimeout(pitAutoRunTimer);
+        pitAutoRunTimer = setTimeout(() => {
+          if (typeof runPitBacktestUI === 'function') runPitBacktestUI();
+        }, 120);
+      };
       const onWfControlChange = (needsPreview = true) => {
         wbState.activeSavedId = 'draft';
         syncPitWaterfallControls();
         syncDraftOptionLabel();
+        if (state.activeView === 'pit') {
+          const pfSel = document.getElementById('pitPortfolioSelect');
+          if (pfSel) pfSel.value = 'draft';
+          wbState.pitInlineDirtyFromPit = true;
+          saveWorkbenchSession();
+          schedulePitAutoRun();
+          return;
+        }
         saveWorkbenchSession();
         if (needsPreview) schedulePreviewBuilderScreen();
         else schedulePitInlineMatrix(60);
@@ -14455,43 +14641,34 @@
         setBuilderMode('multi');
       });
       document.getElementById('wbMode13fBtn')?.addEventListener('click', () => setBuilderMode('guru13f'));
+      const toggleCollapseTab1 = () => {
+        wbState.controlsCollapsedTab1 = !wbState.controlsCollapsedTab1;
+        applyControlsCollapseState();
+        saveWorkbenchSession();
+      };
+      document.getElementById('wbPitControlsCollapseBtn')?.addEventListener('click', toggleCollapseTab1);
+      document.getElementById('wb13fControlsCollapseBtn')?.addEventListener('click', toggleCollapseTab1);
+      document.getElementById('pitControlsCollapseBtn')?.addEventListener('click', () => {
+        wbState.controlsCollapsedTab2 = !wbState.controlsCollapsedTab2;
+        applyControlsCollapseState();
+        saveWorkbenchSession();
+      });
       document.getElementById('guru13fRunBtn')?.addEventListener('click', runGuru13fBacktestUI);
       document.getElementById('guru13fOpenLiveBoardBtn')?.addEventListener('click', () => {
-        const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
-        const mgrLabel = document.getElementById('guru13fManagerSelect')?.selectedOptions?.[0]?.textContent?.split('(')[0]?.trim() || 'Druckenmiller';
-        const weighting = document.getElementById('guru13fWeightSelect')?.value || '13f';
-        const topN = Number(document.getElementById('guru13fTopNSelect')?.value ?? 15);
-        const entryFilter = document.getElementById('guru13fEntryFilterSelect')?.value || 'all';
-        const trimRaw = document.getElementById('guru13fTrimPctSelect')?.value || 'off';
-        const slRaw = document.getElementById('guru13fStopLossPctSelect')?.value || 'off';
-        const trimOn = trimRaw !== 'off';
-        const stopLossEnabled = slRaw !== 'off';
-        const overlay = trimOn ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
-        const trimPct = trimOn ? Number(trimRaw) : (wbState.guru13fLastTrimPct || 35);
-        const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
-        const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
-        const stopLossPct = stopLossEnabled ? Number(slRaw) : (wbState.guru13fLastStopPct || 15);
-        const convictionMult = Number(document.getElementById('guru13fConvictionMultSelect')?.value || 2);
-        const ruleLbl = guru13fRuleName(entryFilter);
-        const scopeLbl = topN > 0 ? `Top ${topN}` : 'All';
-        const sleeveName = `🏛 ${mgrLabel} 13F · ${ruleLbl} (${scopeLbl})`;
-        wbState.liveBoardOverridePortfolio = {
-          id: `13f-live-${managerId}`,
-          name: sleeveName,
-          cashMode: 'siloed',
-          sleeves: [{
-            weight: 1.0,
-            strategy: {
-              id: `13f-live-s-${managerId}`,
-              name: sleeveName,
-              kind: 'guru13f',
-              guru13f: { managerId, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct },
-            },
-          }],
-        };
+        wbState.liveBoardOverridePortfolio = readGuru13fPortfolioFromForm();
         state.liveSubView = 'board';
         setActiveView('live');
         runLiveBoardUI();
+      });
+      document.getElementById('guru13fOpenLabBtn')?.addEventListener('click', () => {
+        const gTax = document.getElementById('guru13fTaxSelect')?.value || 'us';
+        const pitTax = document.getElementById('pitTaxSelect');
+        if (pitTax) pitTax.value = gTax === 'pretax' ? 'none' : gTax;
+        const sel = document.getElementById('pitPortfolioSelect');
+        syncDraftOptionLabel();
+        if (sel) sel.value = 'draft-13f';
+        setActiveView('pit');
+        runPitBacktestUI();
       });
       document.getElementById('guru13fSaveSleeveBtn')?.addEventListener('click', () => {
         const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
@@ -14537,15 +14714,32 @@
         const statusEl = document.getElementById('guru13fStatus');
         if (statusEl) statusEl.textContent = `✓ Saved "${sleeveName}" — now selectable as a sleeve in Multi-Sleeve Portfolio & Tab 2 PIT Backtest Lab!`;
       });
+      const onGuru13fControlEdited = () => {
+        updateCollapsedSummaries();
+        if (state.activeView === 'pit') {
+          const gTax = document.getElementById('guru13fTaxSelect')?.value || 'us';
+          const pitTax = document.getElementById('pitTaxSelect');
+          if (pitTax) pitTax.value = gTax === 'pretax' ? 'none' : gTax;
+          syncDraftOptionLabel();
+          const pfSel = document.getElementById('pitPortfolioSelect');
+          if (pfSel) pfSel.value = 'draft-13f';
+          wbState.guru13fDirtyFromPit = true;
+          saveWorkbenchSession();
+          schedulePitAutoRun();
+          return;
+        }
+        saveWorkbenchSession();
+        runGuru13fBacktestUI();
+      };
       document.getElementById('guru13fEntryBaseSelect')?.addEventListener('change', (e) => {
         const baseVal = e.target.value;
         const nextEf = baseVal === 'add' ? (wbState.guru13fLastAddVariant || 'addAny') : baseVal;
         syncGuru13fEntryControls(nextEf, { syncTableFilters: true });
-        runGuru13fBacktestUI();
+        onGuru13fControlEdited();
       });
       document.getElementById('guru13fAddVariantSelect')?.addEventListener('change', (e) => {
         syncGuru13fEntryControls(e.target.value, { syncTableFilters: true });
-        runGuru13fBacktestUI();
+        onGuru13fControlEdited();
       });
       ['guru13fManagerSelect', 'guru13fWindowModeSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fTrimPctSelect', 'guru13fTrimStretchSelect', 'guru13fStopLossTypeSelect', 'guru13fStopLossPctSelect', 'guru13fConvictionMultSelect', 'guru13fTaxSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => {
@@ -14562,7 +14756,7 @@
           if (id === 'guru13fTrimPctSelect' || id === 'guru13fStopLossPctSelect') {
             syncGuru13fOverlayControls();
           }
-          runGuru13fBacktestUI();
+          onGuru13fControlEdited();
         });
       });
       document.getElementById('wbSaveSleeveTopBtn')?.addEventListener('click', () => {
@@ -14576,6 +14770,14 @@
       document.getElementById('wbPitOpenLabBtn')?.addEventListener('click', () => {
         goToPit();
       });
+      document.getElementById('wbPitAskCopilotBtn')?.addEventListener('click', () => {
+        const wm = document.getElementById('wbWindowModeSelect')?.value === 'forward' ? 'Forward' : 'Trailing';
+        const hz = document.getElementById('wbHorizonSelect')?.value || '3';
+        const bm = document.getElementById('wbBenchmarkSelect')?.value || 'XLK';
+        const sum = document.getElementById('wbActiveModeSummary')?.textContent || 'active PIT Waterfall';
+        setCopilotOpen(true);
+        sendCopilotMessage(`Analyze the ${hz}Y ${wm} PIT Waterfall results (${sum}) vs ${bm} and Same-Stocks B&H, highlighting lags/risks and one concrete rule tweak to test next.`);
+      });
       ['wbWindowModeSelect', 'wbHorizonSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => {
           if (id === 'wbWindowModeSelect') {
@@ -14585,7 +14787,13 @@
               hzEl.value = '4';
             }
           }
+          updateCollapsedSummaries();
           saveWorkbenchSession();
+          if (state.activeView === 'pit') {
+            wbState.pitInlineDirtyFromPit = true;
+            schedulePitAutoRun();
+            return;
+          }
           schedulePitInlineMatrix(60);
         });
       });
@@ -14593,14 +14801,26 @@
         const v = e.target.value;
         const pitTax = document.getElementById('pitTaxSelect');
         if (pitTax) pitTax.value = v === 'pretax' ? 'none' : v;
+        updateCollapsedSummaries();
         saveWorkbenchSession();
+        if (state.activeView === 'pit') {
+          wbState.pitInlineDirtyFromPit = true;
+          schedulePitAutoRun();
+          return;
+        }
         schedulePitInlineMatrix(60);
       });
       document.getElementById('wbBenchmarkSelect')?.addEventListener('change', (e) => {
         const v = e.target.value;
         const pitBm = document.getElementById('pitBenchmarkSelect');
         if (pitBm) pitBm.value = v;
+        updateCollapsedSummaries();
         saveWorkbenchSession();
+        if (state.activeView === 'pit') {
+          wbState.pitInlineDirtyFromPit = true;
+          schedulePitAutoRun();
+          return;
+        }
         schedulePitInlineMatrix(60);
       });
       ['guru13fHoldingsRuleFilter', 'guru13fHoldingsTopFilter'].forEach((id) => {
@@ -14613,8 +14833,11 @@
         document.getElementById(id)?.addEventListener('change', refreshGuru13fQuartersWithFilter);
       });
       document.getElementById('guru13fAskCopilotBtn')?.addEventListener('click', () => {
+        const mgr = document.getElementById('guru13fManagerSelect')?.value === 'appaloosa' ? 'David Tepper (Appaloosa)' : 'Stanley Druckenmiller (Duquesne)';
+        const wm = document.getElementById('guru13fWindowModeSelect')?.value === 'forward' ? 'Forward' : 'Trailing';
+        const hz = document.getElementById('guru13fHorizonSelect')?.value || '5';
         setCopilotOpen(true);
-        sendCopilotMessage("Analyze Stanley Druckenmiller's 8-quarter causal 13F results vs SPY/QQQ, explain his biggest winners and drags, and suggest one what-if test (like equal-weight or 3-layer trim).");
+        sendCopilotMessage(`Analyze ${mgr}'s ${hz}Y ${wm} causal 13F results vs SPY/QQQ objectively (including lags and drawdowns), explain top winners and drags, and suggest one what-if rule test.`);
       });
 
       // Multi-Sleeve N-row controls
@@ -14777,68 +15000,16 @@
         });
       });
 
-      // Tab 2 Synced Quick Controls — editing in Tab 2 updates Tab 1 4x4 waterfall controls & auto-runs PIT backtest
-      let pitAutoRunTimer = null;
-      const schedulePitAutoRun = () => {
-        clearTimeout(pitAutoRunTimer);
-        pitAutoRunTimer = setTimeout(() => {
-          if (typeof runPitBacktestUI === 'function') runPitBacktestUI();
-        }, 120);
-      };
-      const bindPitToWb = (pitId, wbId, needsPreview = false) => {
-        document.getElementById(pitId)?.addEventListener('change', (e) => {
-          const target = document.getElementById(wbId);
-          if (target) {
-            if (![...target.options].some((o) => o.value === e.target.value)) {
-              const opt = document.createElement('option');
-              opt.value = e.target.value;
-              opt.textContent = e.target.value === '0' ? 'All Passing Stocks' : e.target.value;
-              target.appendChild(opt);
-            }
-            target.value = e.target.value;
-          }
-          wbState.activeSavedId = 'draft';
-          syncPitWaterfallControls();
-          syncDraftOptionLabel();
-          const pfSel = document.getElementById('pitPortfolioSelect');
-          if (pfSel) pfSel.value = 'draft';
-          saveWorkbenchSession();
-          if (needsPreview) schedulePreviewBuilderScreen();
-          schedulePitAutoRun();
-        });
-      };
-      bindPitToWb('pitQuickUniverse', 'wbQuickUniverse', true);
-      bindPitToWb('pitQuickTopN', 'wbQuickTopN', true);
-      bindPitToWb('pitQuickTrimPct', 'wbQuickTrimPct', false);
-      bindPitToWb('pitQuickStopLoss', 'wbQuickStopLoss', false);
-      bindPitToWb('pitQuickCashMode', 'wbQuickCashMode', false);
-      document.getElementById('pitQuickSellMode')?.addEventListener('change', (e) => {
-        const mode = e.target.value;
-        const qTrim = document.getElementById('wbQuickTrimPct');
-        const qSl = document.getElementById('wbQuickStopLoss');
-        const setExit = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-        if (mode === 'buy-and-hold') {
-          setExit('wfExitPriceMode', 'off'); setExit('wfExitFundMode', 'off'); setExit('wfExitDissMode', 'off');
-          if (qTrim) qTrim.value = 'off';
-          if (qSl) qSl.value = 'off';
-        } else if (mode === 'fundamental-stop') {
-          setExit('wfExitPriceMode', 'below50'); setExit('wfExitFundMode', 'breakdown');
-          if (qTrim) qTrim.value = 'off';
-        } else {
-          setExit('wfExitPriceMode', 'below50'); setExit('wfExitFundMode', 'breakdown');
-          if (qTrim && qTrim.value === 'off') qTrim.value = String(wbState.pitLastTrimPct || 35);
-        }
-        wbState.activeSavedId = 'draft';
-        syncPitWaterfallControls();
-        syncDraftOptionLabel();
-        const pfSel = document.getElementById('pitPortfolioSelect');
-        if (pfSel) pfSel.value = 'draft';
-        saveWorkbenchSession();
-        schedulePitAutoRun();
-      });
+      // Tab 2 "← Open in Builder" returns to Tab 1 matching the active portfolio kind
       document.getElementById('pitEditAdvRulesBtn')?.addEventListener('click', () => {
+        const pfId = document.getElementById('pitPortfolioSelect')?.value || 'garp-15';
+        const pf = resolvePortfolioById(pfId);
+        const isMulti = Array.isArray(pf?.sleeves) && pf.sleeves.length > 1;
+        const is13fSingle = pf?.sleeves?.length === 1 && pf.sleeves[0]?.strategy?.kind === 'guru13f';
         setActiveView('builder');
-        setBuilderMode('single');
+        if (is13fSingle) setBuilderMode('guru13f', { skipAutoRun: true });
+        else if (isMulti) setBuilderMode('multi');
+        else setBuilderMode('single');
       });
       syncPitWaterfallControls();
 
@@ -15029,10 +15200,16 @@
       });
       document.getElementById('pitPortfolioSelect')?.addEventListener('change', () => {
         const pfId = document.getElementById('pitPortfolioSelect')?.value || 'garp-15';
-        if (pfId !== 'draft') {
+        if (pfId !== 'draft' && pfId !== 'draft-13f') {
           const pf = resolvePortfolioById(pfId);
-          if (pf?.sleeves?.length === 1 && pf.sleeves[0]?.strategy?.kind !== 'guru13f') {
-            populateFormFromPortfolio(pf);
+          if (pf?.sleeves?.length === 1) {
+            if (pf.sleeves[0]?.strategy?.kind === 'guru13f') {
+              populateGuru13fFormFromConfig(pf.sleeves[0].strategy.guru13f || {});
+              wbState.builderMode = 'guru13f';
+            } else {
+              populateFormFromPortfolio(pf);
+              wbState.builderMode = 'single';
+            }
           }
         }
         syncPitTabControlsVisibility();
@@ -15088,6 +15265,8 @@
           liveSubView: state.liveSubView || 'board',
           builderMode: wbState.builderMode || 'single',
           activeSavedId: wbState.activeSavedId || 'garp-15',
+          controlsCollapsedTab1: Boolean(wbState.controlsCollapsedTab1),
+          controlsCollapsedTab2: Boolean(wbState.controlsCollapsedTab2),
           singleForm: typeof readStrategyFromForm === 'function' ? readStrategyFromForm() : null,
           multiSleeves: Array.isArray(wbState.multiSleeves) ? wbState.multiSleeves : [],
           multiPortfolioName: document.getElementById('wbPortfolioName')?.value || '',
@@ -15161,6 +15340,8 @@
 
       wbState.restoringSession = true;
       try {
+        wbState.controlsCollapsedTab1 = Boolean(saved.controlsCollapsedTab1);
+        wbState.controlsCollapsedTab2 = Boolean(saved.controlsCollapsedTab2);
         // 1. Restore Single Strategy form
         if (saved.singleForm && typeof populateFormFromPortfolio === 'function') {
           populateFormFromPortfolio({ name: saved.singleForm.name, sleeves: [{ weight: 1, strategy: saved.singleForm }] });
@@ -15239,6 +15420,7 @@
       } finally {
         wbState.restoringSession = false;
         window.__wbSessionReady = true;
+        applyControlsCollapseState();
         saveWorkbenchSession();
       }
     }
