@@ -11557,16 +11557,17 @@
             const ly = placeBelow ? (y + p.r + 13) : (y - p.r - 4);
             const tw = ctx.measureText(p.text).width;
             const padX = 4;
+            const lx = Math.max(chart.chartArea.left + tw / 2 + padX, Math.min(chart.chartArea.right - tw / 2 - padX, x));
             ctx.fillStyle = 'rgba(255,255,255,0.92)';
             ctx.strokeStyle = p.color;
             ctx.lineWidth = 0.8;
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(x - tw / 2 - padX, ly - 11, tw + padX * 2, 13, 4);
-            else ctx.rect(x - tw / 2 - padX, ly - 11, tw + padX * 2, 13);
+            if (ctx.roundRect) ctx.roundRect(lx - tw / 2 - padX, ly - 11, tw + padX * 2, 13, 4);
+            else ctx.rect(lx - tw / 2 - padX, ly - 11, tw + padX * 2, 13);
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = p.color;
-            ctx.fillText(p.text, x, ly);
+            ctx.fillText(p.text, lx, ly);
           });
           ctx.restore();
         },
@@ -11753,7 +11754,9 @@
 
         if (is13fSource) {
           // Only show Buy/Sell Armed or Triggered pills for actually active overlay strategies (never unrelated GARP/Dislocated/Stage 1)
-          if (hasParabolicOv) {
+          const isStoppedOut = hasStopOv && latestStopEv?.action === 'STOP_EXIT'
+            && (!latestTrimEv || String(latestStopEv.date || '') >= String(latestTrimEv.date || ''));
+          if (hasParabolicOv && !isStoppedOut) {
             const trigPct = Number(usiState.trimStretch50Pct || 30);
             const armPct = Math.max(12, trigPct - 10);
             if (latestTrimEv?.action === 'PARABOLIC_TRIM') {
@@ -11900,8 +11903,8 @@
       usiState.chartEndDate = null;
       usiState.showStrategy = source !== 'guru13f';
       usiState.activeGurus = new Set();
-      usiState.showParabolic = source === 'guru13f' && trimOnModal;
-      usiState.showStopLoss = source === 'guru13f' && slOnModal;
+      usiState.showParabolic = source === 'guru13f' && (overlay === 'parabolic_earlier' || overlay === '3layer' || (opts.overlay == null && trimOnModal));
+      usiState.showStopLoss = source === 'guru13f' && stopLossEnabled;
 
       const perfStripEl = document.getElementById('usiPerfStrip');
       if (perfStripEl) perfStripEl.style.display = 'none';
