@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.63)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.64)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1742,7 +1742,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.63</span>
+        <span class="version-badge" id="versionBadge">v13.64</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2068,6 +2068,9 @@
                   <option value="3" selected>3 Years</option>
                   <option value="2">2 Years</option>
                   <option value="1">1 Year</option>
+                  <option value="0.5">6 Months</option>
+                  <option value="0.25">3 Months</option>
+                  <option value="0.0833">1 Month</option>
                 </select>
               </div>
               <div class="wb-field">
@@ -2293,6 +2296,9 @@
                     <option value="3">3 Years (12 Quarters)</option>
                     <option value="2">2 Years (8 Quarters)</option>
                     <option value="1">1 Year (4 Quarters)</option>
+                    <option value="0.5">6 Months (2 Quarters)</option>
+                    <option value="0.25">3 Months (1 Quarter)</option>
+                    <option value="0.0833">1 Month</option>
                   </select>
                 </div>
                 <div class="wb-field">
@@ -2706,7 +2712,7 @@
         <div class="wb-card">
           <div class="wb-card-head">
             <div>
-              <div class="wb-card-title">Cumulative Horizons (1Y – 5Y, Zero-Survivorship PIT)</div>
+              <div class="wb-card-title">Cumulative Horizons (1M – 5Y, Zero-Survivorship PIT)</div>
               <div class="wb-card-sub">Same-Stocks B&amp;H tests trading rules; PIT Universe EW &amp; ETF test stock selection.</div>
             </div>
           </div>
@@ -3023,7 +3029,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.63</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.64</strong></div>
     </footer>
   </div>
 
@@ -3113,7 +3119,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.63";
+    const APP_VERSION = "v13.64";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -10192,13 +10198,30 @@
       if (typeof updateCollapsedSummaries === 'function') updateCollapsedSummaries();
     }
 
+    const fmtHorizonLbl = (v) => {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n <= 0) return '3Y';
+      if (n <= 0.15) return '1M';
+      if (n <= 0.35) return '3M';
+      if (n <= 0.75) return '6M';
+      return `${Math.round(n)}Y`;
+    };
+    const snapHorizonVal = (v) => {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n <= 0) return 3;
+      if (n <= 0.15) return 0.0833;
+      if (n <= 0.35) return 0.25;
+      if (n <= 0.75) return 0.5;
+      return Math.max(1, Math.min(5, Math.round(n)));
+    };
+
     function getGuru13fCollapsedSummaryText() {
       const pf = readGuru13fPortfolioFromForm();
       const wm = document.getElementById('guru13fWindowModeSelect')?.value === 'forward' ? 'Forward (2022 Start)' : 'Trailing';
       const hz = document.getElementById('guru13fHorizonSelect')?.value || '5';
       const tx = document.getElementById('guru13fTaxSelect')?.value || 'us';
       const txLbl = tx === 'india' ? 'India Tax' : tx === 'pretax' ? 'Pre-Tax' : 'US Tax';
-      return `${pf.name}  |  ${wm} · ${state.activeView === 'pit' ? 'All 1Y–5Y + Cal' : `${hz}Y`}  |  ${txLbl}`;
+      return `${pf.name}  |  ${wm} · ${state.activeView === 'pit' ? 'All 1M–5Y + Cal' : fmtHorizonLbl(hz)}  |  ${txLbl}`;
     }
 
     function getPitCollapsedSummaryText() {
@@ -10208,7 +10231,7 @@
       const bm = document.getElementById('wbBenchmarkSelect')?.value || 'XLK';
       const wm = document.getElementById('wbWindowModeSelect')?.value === 'forward' ? 'Forward' : 'Trailing';
       const hz = document.getElementById('wbHorizonSelect')?.value || '3';
-      return `${raw || 'PIT Waterfall'}  |  ${wm} · ${state.activeView === 'pit' ? 'All 1Y–5Y + Cal' : `${hz}Y`}  |  ${txLbl} · vs ${bm}`;
+      return `${raw || 'PIT Waterfall'}  |  ${wm} · ${state.activeView === 'pit' ? 'All 1M–5Y + Cal' : fmtHorizonLbl(hz)}  |  ${txLbl} · vs ${bm}`;
     }
 
     function updateCollapsedSummaries() {
@@ -10454,7 +10477,9 @@
       const ovSel = document.getElementById('guru13fOverlaySelect');
       if (ovSel) ovSel.value = overlay;
 
-      if (statusEl) statusEl.textContent = `Running strictly causal ${horizonYears}Y ${windowMode === 'forward' ? 'Forward' : 'Trailing'} (${horizonYears * 4}Q) SEC 13F-HR PIT simulation...`;
+      const hLbl = fmtHorizonLbl(horizonYears);
+      const qTxt = horizonYears >= 1 ? ` (${Math.round(horizonYears * 4)}Q)` : '';
+      if (statusEl) statusEl.textContent = `Running strictly causal ${hLbl} ${windowMode === 'forward' ? 'Forward' : 'Trailing'}${qTxt} SEC 13F-HR PIT simulation...`;
       if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
       if (btn) btn.disabled = true;
       if (splitEl) splitEl.style.opacity = '0.55';
@@ -10476,7 +10501,7 @@
           renderGuru13fResult(data);
         }
         if (statusEl) {
-          statusEl.textContent = `✓ Causal ${data.window.quartersSimulated}-quarter (${data.config.horizonYears}Y ${data.config.windowMode === 'forward' ? 'Forward' : 'Trailing'}) simulation complete (${data.window.startDate} → ${data.window.endDate}, ${data.window.tradingDays} trading days · zero lookahead, trades on SEC filingDate + 1d).`;
+          statusEl.textContent = `✓ Causal ${data.window.quartersSimulated}-quarter (${data.window.horizonLabel || fmtHorizonLbl(data.config.horizonYears)} ${data.config.windowMode === 'forward' ? 'Forward' : 'Trailing'}) simulation complete (${data.window.startDate} → ${data.window.endDate}, ${data.window.tradingDays} trading days · zero lookahead, trades on SEC filingDate + 1d).`;
         }
       } catch (err) {
         if (seq !== guru13fReqSeq) return;
@@ -10496,7 +10521,7 @@
       }
       if (Number.isFinite(act.horizonYears)) {
         const hs = document.getElementById('guru13fHorizonSelect');
-        if (hs) hs.value = String(Math.max(1, Math.min(5, Math.round(act.horizonYears))));
+        if (hs) hs.value = String(snapHorizonVal(act.horizonYears));
       }
       if (act.windowMode === 'forward' || act.windowMode === 'trailing') {
         setSelectIfValid('guru13fWindowModeSelect', act.windowMode, false);
@@ -10585,7 +10610,7 @@
       const taxRegime = data.config?.taxRegime || 'us';
       const retColHeader = taxRegime === 'pretax' ? 'Pre-Tax' : (taxRegime === 'india' ? 'Post-Tax (IN)' : 'Post-Tax (US)');
       const winModeLbl = data.config?.windowMode === 'forward' ? 'Fwd' : 'Trail';
-      const qLabel = `${data.config?.horizonYears || 5}Y ${winModeLbl} (${data.window?.startDate || ''} → ${data.window?.endDate || ''})`;
+      const qLabel = `${data.window?.horizonLabel || fmtHorizonLbl(data.config?.horizonYears || 5)} ${winModeLbl} (${data.window?.startDate || ''} → ${data.window?.endDate || ''})`;
 
       const entryMatrixEl = document.getElementById('guru13fEntryMatrix');
       if (entryMatrixEl) {
@@ -10626,7 +10651,7 @@
                     </td>
                     <td class="tabular ${clsPct(row.returnPct)}" style="white-space:nowrap;">
                       <div><strong>${fmtPct(row.returnPct)}</strong></div>
-                      <div style="font-size:10px;color:var(--ink-secondary);font-weight:500;">${fmtPct(row.cagrPct)}/yr</div>
+                      <div style="font-size:10px;color:var(--ink-secondary);font-weight:500;">${row.cagrPct != null ? `${fmtPct(row.cagrPct)}/yr` : '—'}</div>
                     </td>
                     <td class="tabular" style="white-space:nowrap;"><span class="${clsPct(row.edgeVsSpyPct)}">${fmtPct(row.edgeVsSpyPct)}</span> / <span class="${clsPct(row.edgeVsQqqPct)}">${fmtPct(row.edgeVsQqqPct)}</span></td>
                     <td class="tabular" style="white-space:nowrap;">${fmtDd(row.maxDrawdownPct)}</td>
@@ -10687,7 +10712,7 @@
                     </td>
                     <td class="tabular ${clsPct(row.postTaxReturnPct)}" style="white-space:nowrap;">
                       <div><strong>${fmtPct(row.postTaxReturnPct)}</strong></div>
-                      <div style="font-size:10px;color:var(--ink-secondary);font-weight:500;">${fmtPct(row.cagrPct)}/yr</div>
+                      <div style="font-size:10px;color:var(--ink-secondary);font-weight:500;">${row.cagrPct != null ? `${fmtPct(row.cagrPct)}/yr` : '—'}</div>
                     </td>
                     <td class="tabular" style="white-space:nowrap;"><span class="${clsPct(row.edgeVsSpyPct)}">${fmtPct(row.edgeVsSpyPct)}</span> / <span class="${clsPct(row.edgeVsQqqPct)}">${fmtPct(row.edgeVsQqqPct)}</span></td>
                     <td class="tabular" style="white-space:nowrap;">${fmtDd(row.maxDrawdownPct)}</td>
@@ -10735,7 +10760,7 @@
       const activeRuleLbl = entryRuleLabel(data.config?.entryFilter);
       const activeScopeLbl = data.config?.topN > 0 ? `Top ${data.config.topN}` : 'All';
       const chartTitleEl = document.getElementById('guru13fChartTitle');
-      if (chartTitleEl) chartTitleEl.textContent = `${data.config?.horizonYears || 5}Y Causal 13F Equity Curve · ${activeRuleLbl} · ${activeScopeLbl}`;
+      if (chartTitleEl) chartTitleEl.textContent = `${data.window?.horizonLabel || fmtHorizonLbl(data.config?.horizonYears || 5)} Causal 13F Equity Curve · ${activeRuleLbl} · ${activeScopeLbl}`;
       const canvas = document.getElementById('guru13fChart');
       if (canvas && typeof Chart !== 'undefined' && data.equityCurve?.dates?.length) {
         if (guru13fChartInstance) guru13fChartInstance.destroy();
@@ -10902,7 +10927,7 @@
       const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
       const clsPct = (v) => (v == null ? '' : (v >= 0 ? 'pos' : 'neg'));
       const ruleLbl = overrideLabel || `${guru13fRuleName(data.config?.entryFilter)} · ${data.config?.topN > 0 ? `Top ${data.config.topN}` : 'All'}`;
-      if (qTitle) qTitle.textContent = `Quarter-by-Quarter Causal Performance (${data.window?.quartersSimulated || 0} Filings · ${data.config?.horizonYears || 5}Y · ${ruleLbl})`;
+      if (qTitle) qTitle.textContent = `Quarter-by-Quarter Causal Performance (${data.window?.quartersSimulated || 0} Filings · ${data.window?.horizonLabel || fmtHorizonLbl(data.config?.horizonYears || 5)} · ${ruleLbl})`;
       if (qCard && qBody) {
         qCard.style.display = '';
         qBody.innerHTML = (data.quarterBreakdown || []).map((q) => {
@@ -12738,7 +12763,7 @@
       const rawTax = document.getElementById('wbTaxRegimeSelect')?.value || 'us';
       const taxRegime = rawTax === 'none' ? 'pretax' : rawTax;
       const benchmark = document.getElementById('wbBenchmarkSelect')?.value || document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
-      if (statusEl) statusEl.textContent = `Running ${horizonYears}Y ${windowMode === 'forward' ? 'Forward' : 'Trailing'} PIT comparison matrix...`;
+      if (statusEl) statusEl.textContent = `Running ${fmtHorizonLbl(horizonYears)} ${windowMode === 'forward' ? 'Forward' : 'Trailing'} PIT comparison matrix...`;
       if (splitEl) splitEl.style.opacity = '0.55';
       try {
         const reqPayload = { strategy, windowMode, horizonYears, taxRegime, benchmark };
@@ -12781,7 +12806,7 @@
         wbState.pitInlineResult = data;
         renderPitInlineMatrix(data);
         if (statusEl) {
-          statusEl.textContent = `✓ Zero-survivorship ${data.window.horizonYears}Y ${data.window.windowMode === 'forward' ? 'Forward' : 'Trailing'} PIT matrix (${data.window.startDate} → ${data.window.endDate}) — zero LLM tokens.`;
+          statusEl.textContent = `✓ Zero-survivorship ${data.window.horizonLabel || fmtHorizonLbl(data.window.horizonYears)} ${data.window.windowMode === 'forward' ? 'Forward' : 'Trailing'} PIT matrix (${data.window.startDate} → ${data.window.endDate}) — zero LLM tokens.`;
         }
       } catch (err) {
         if (seq !== pitInlineReqSeq) return;
@@ -12808,7 +12833,7 @@
       const taxRegime = data.taxRegime || 'us';
       const retColHeader = (taxRegime === 'pretax' || taxRegime === 'none') ? 'Pre-Tax' : (taxRegime === 'india' ? 'Post-Tax (IN)' : 'Post-Tax (US)');
       const winModeLbl = data.window?.windowMode === 'forward' ? 'Fwd' : 'Trail';
-      const qLabel = `${data.window?.horizonYears || 3}Y ${winModeLbl} (${data.window?.startDate || ''} → ${data.window?.endDate || ''})`;
+      const qLabel = `${data.window?.horizonLabel || fmtHorizonLbl(data.window?.horizonYears || 3)} ${winModeLbl} (${data.window?.startDate || ''} → ${data.window?.endDate || ''})`;
       const bmTicker = data.benchmarkSummary?.ticker || 'XLK';
       const bmRet = data.benchmarkSummary?.returnPct;
       const bhRet = data.buyHoldSummary?.returnPct;
@@ -12840,7 +12865,7 @@
                     </td>
                     <td class="tabular ${clsPct(row.returnPct)}" style="white-space:nowrap;">
                       <div><strong>${fmtPct(row.returnPct)}</strong></div>
-                      <div style="font-size:10px;color:var(--ink-secondary);font-weight:500;">${fmtPct(row.cagrPct)}/yr</div>
+                      <div style="font-size:10px;color:var(--ink-secondary);font-weight:500;">${row.cagrPct != null ? `${fmtPct(row.cagrPct)}/yr` : '—'}</div>
                     </td>
                     <td class="tabular" style="white-space:nowrap;"><span class="${clsPct(row.edgeVsBenchPct)}">${fmtPct(row.edgeVsBenchPct)}</span> / <span class="${clsPct(row.edgeVsBhPct)}">${fmtPct(row.edgeVsBhPct)}</span></td>
                     <td class="tabular" style="white-space:nowrap;">${fmtDd(row.maxDrawdownPct)}</td>
@@ -12904,7 +12929,7 @@
                     </td>
                     <td class="tabular ${clsPct(row.returnPct)}" style="white-space:nowrap;">
                       <div><strong>${fmtPct(row.returnPct)}</strong></div>
-                      <div style="font-size:10px;color:var(--ink-secondary);font-weight:500;">${fmtPct(row.cagrPct)}/yr</div>
+                      <div style="font-size:10px;color:var(--ink-secondary);font-weight:500;">${row.cagrPct != null ? `${fmtPct(row.cagrPct)}/yr` : '—'}</div>
                     </td>
                     <td class="tabular" style="white-space:nowrap;"><span class="${clsPct(row.edgeVsBenchPct)}">${fmtPct(row.edgeVsBenchPct)}</span> / <span class="${clsPct(row.edgeVsBhPct)}">${fmtPct(row.edgeVsBhPct)}</span></td>
                     <td class="tabular" style="white-space:nowrap;">${fmtDd(row.maxDrawdownPct)}</td>
@@ -12966,7 +12991,7 @@
       // Equity Curve Chart
       const chartTitleEl = document.getElementById('wbPitInlineChartTitle');
       if (chartTitleEl) {
-        chartTitleEl.textContent = `${data.window?.horizonYears || 3}Y Causal PIT Equity Curve · ${data.window?.windowMode === 'forward' ? 'Forward' : 'Trailing'} (${retColHeader})`;
+        chartTitleEl.textContent = `${data.window?.horizonLabel || fmtHorizonLbl(data.window?.horizonYears || 3)} Causal PIT Equity Curve · ${data.window?.windowMode === 'forward' ? 'Forward' : 'Trailing'} (${retColHeader})`;
       }
       const canvas = document.getElementById('wbPitInlineChart');
       if (canvas && typeof Chart !== 'undefined' && data.equityCurve?.dates?.length) {
@@ -14436,8 +14461,8 @@
         const isPureBh = (portfolio?.sleeves || []).every((sl) => sl?.strategy?.sellRule?.mode === 'buy-and-hold');
         let data;
         if (!isPureBh) {
-          // 4 lightweight sequential chunks isolate heavy 4Y and 5Y sims while minimizing request overhead
-          const dCum1 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [1, 2, 3] });
+          // 4 lightweight sequential chunks isolate heavy 4Y and 5Y sims while adding 1M/3M/6M sub-year windows
+          const dCum1 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [0.0833, 0.25, 0.5, 1, 2, 3] });
           if (seq !== pitBtReqSeq) return;
           const dCum2 = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [4] });
           if (seq !== pitBtReqSeq) return;
@@ -14451,7 +14476,7 @@
             calendarYears: dCal.calendarYears || [],
           };
         } else {
-          const dCum = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative' });
+          const dCum = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'cumulative', horizons: [0.0833, 0.25, 0.5, 1, 2, 3, 4, 5] });
           if (seq !== pitBtReqSeq) return;
           const dCal = await postPit({ portfolio, taxRegime, benchmark, windowMode, mode: 'calendar' });
           if (seq !== pitBtReqSeq) return;
@@ -14748,7 +14773,7 @@
         const bm = document.getElementById('wbBenchmarkSelect')?.value || 'XLK';
         const sum = document.getElementById('wbActiveModeSummary')?.textContent || 'active PIT Waterfall';
         setCopilotOpen(true);
-        sendCopilotMessage(`Analyze the ${hz}Y ${wm} PIT Waterfall results (${sum}) vs ${bm} and Same-Stocks B&H, highlighting lags/risks and one concrete rule tweak to test next.`);
+        sendCopilotMessage(`Analyze the ${fmtHorizonLbl(hz)} ${wm} PIT Waterfall results (${sum}) vs ${bm} and Same-Stocks B&H, highlighting lags/risks and one concrete rule tweak to test next.`);
       });
       ['wbWindowModeSelect', 'wbHorizonSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => {
@@ -14809,7 +14834,7 @@
         const wm = document.getElementById('guru13fWindowModeSelect')?.value === 'forward' ? 'Forward' : 'Trailing';
         const hz = document.getElementById('guru13fHorizonSelect')?.value || '5';
         setCopilotOpen(true);
-        sendCopilotMessage(`Analyze ${mgr}'s ${hz}Y ${wm} causal 13F results vs SPY/QQQ objectively (including lags and drawdowns), explain top winners and drags, and suggest one what-if rule test.`);
+        sendCopilotMessage(`Analyze ${mgr}'s ${fmtHorizonLbl(hz)} ${wm} causal 13F results vs SPY/QQQ objectively (including lags and drawdowns), explain top winners and drags, and suggest one what-if rule test.`);
       });
 
       // Multi-Sleeve N-row controls
