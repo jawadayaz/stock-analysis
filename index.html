@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.66)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.67)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1744,7 +1744,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.66</span>
+        <span class="version-badge" id="versionBadge">v13.67</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -3033,7 +3033,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.66</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.67</strong></div>
     </footer>
   </div>
 
@@ -3123,7 +3123,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.66";
+    const APP_VERSION = "v13.67";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -10365,7 +10365,7 @@
         if (pitGrid && pitHome && pitGrid.parentElement !== pitHome) pitHome.appendChild(pitGrid);
         if (gGrid && pitTabHost && gGrid.parentElement !== pitTabHost) pitTabHost.appendChild(gGrid);
         if (wbHz) { wbHz.disabled = false; wbHz.title = ''; }
-        if (gHz) { gHz.disabled = true; gHz.title = 'Tab 2 computes all 1Y–5Y + 2022–2026 windows'; }
+        if (gHz) { gHz.disabled = false; gHz.title = 'Selects the active horizon row (1M–5Y) for KPIs & chart, synced with Tab 1'; }
         if (taxWrap) taxWrap.style.display = 'none';
         if (bmWrap) bmWrap.style.display = '';
         if (titleEl) titleEl.textContent = '🏛 Inherited 13F Guru Controls (synced with Tab 1 — auto-runs on change)';
@@ -10373,7 +10373,7 @@
         if (gGrid && gHome && gGrid.parentElement !== gHome) gHome.appendChild(gGrid);
         if (pitGrid && pitTabHost && pitGrid.parentElement !== pitTabHost) pitTabHost.appendChild(pitGrid);
         if (gHz) { gHz.disabled = false; gHz.title = ''; }
-        if (wbHz) { wbHz.disabled = true; wbHz.title = 'Tab 2 computes all 1Y–5Y + 2022–2026 windows'; }
+        if (wbHz) { wbHz.disabled = false; wbHz.title = 'Selects the active horizon row (1M–5Y) for KPIs & chart, synced with Tab 1'; }
         if (taxWrap) taxWrap.style.display = 'none';
         if (bmWrap) bmWrap.style.display = 'none';
         if (titleEl) titleEl.textContent = '⚡ Inherited PIT Waterfall Controls (synced with Tab 1 — auto-runs on change)';
@@ -14387,6 +14387,22 @@
         tr.classList.toggle('wb-row-selected', tr.dataset.pitRow === found.key);
       });
 
+      if (found.key.startsWith('cum:') && r.years != null) {
+        const pfId = document.getElementById('pitPortfolioSelect')?.value || 'draft';
+        const pf = typeof resolvePortfolioById === 'function' ? resolvePortfolioById(pfId) : null;
+        const is13fActive = Boolean(document.querySelector('#pitInheritedControlsHost #guru13fControls'))
+          || (pf?.sleeves?.length === 1 && pf.sleeves[0]?.strategy?.kind === 'guru13f');
+        const snapV = String(snapHorizonVal(r.years));
+        const hzEl = document.getElementById(is13fActive ? 'guru13fHorizonSelect' : 'wbHorizonSelect');
+        if (hzEl && hzEl.value !== snapV && [...hzEl.options].some((o) => o.value === snapV)) {
+          hzEl.value = snapV;
+          if (is13fActive) wbState.guru13fDirtyFromPit = true;
+          else wbState.pitInlineDirtyFromPit = true;
+          if (typeof updateCollapsedSummaries === 'function') updateCollapsedSummaries();
+          if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
+        }
+      }
+
       document.getElementById('pitKpi1Label').textContent = `Strategy Net (${r.label})`;
       document.getElementById('pitKpi1Val').innerHTML = `<span class="${pctClass(r.netReturnPct)}">${fmtPctSigned(r.netReturnPct)}</span>`;
       document.getElementById('pitKpi1Sub').textContent = `Pre-Tax: ${fmtPctSigned(r.preTaxReturnPct)} · ${r.redeployCount || 0} redeploys`;
@@ -15041,11 +15057,21 @@
       });
       ['guru13fManagerSelect', 'guru13fWindowModeSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fTrimPctSelect', 'guru13fTrimStretchSelect', 'guru13fStopLossTypeSelect', 'guru13fStopLossPctSelect', 'guru13fConvictionMultSelect', 'guru13fTaxSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => {
+          if (id === 'guru13fHorizonSelect' && state.activeView === 'pit') {
+            const lbl = fmtHorizonLbl(document.getElementById('guru13fHorizonSelect')?.value || '5');
+            wbState.preferPitHorizonLabel = lbl;
+            wbState.guru13fDirtyFromPit = true;
+            updateCollapsedSummaries();
+            saveWorkbenchSession();
+            if (wbState.pitResult) selectPitWindow(`cum:${lbl}`);
+            return;
+          }
           if (id === 'guru13fWindowModeSelect') {
             const wm = document.getElementById('guru13fWindowModeSelect')?.value;
             const hzEl = document.getElementById('guru13fHorizonSelect');
             if (wm === 'forward' && hzEl && hzEl.value === '5') {
               hzEl.value = '4';
+              wbState.preferPitHorizonLabel = '4Y';
             }
           }
           if (id === 'guru13fConvictionMultSelect') {
@@ -15078,11 +15104,21 @@
       });
       ['wbWindowModeSelect', 'wbHorizonSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => {
+          if (id === 'wbHorizonSelect' && state.activeView === 'pit') {
+            const lbl = fmtHorizonLbl(document.getElementById('wbHorizonSelect')?.value || '3');
+            wbState.preferPitHorizonLabel = lbl;
+            wbState.pitInlineDirtyFromPit = true;
+            updateCollapsedSummaries();
+            saveWorkbenchSession();
+            if (wbState.pitResult) selectPitWindow(`cum:${lbl}`);
+            return;
+          }
           if (id === 'wbWindowModeSelect') {
             const wm = document.getElementById('wbWindowModeSelect')?.value;
             const hzEl = document.getElementById('wbHorizonSelect');
             if (wm === 'forward' && hzEl && hzEl.value === '5') {
               hzEl.value = '4';
+              wbState.preferPitHorizonLabel = '4Y';
             }
           }
           updateCollapsedSummaries();
