@@ -14454,7 +14454,7 @@
         : (document.getElementById('wbWindowModeSelect')?.value || 'trailing');
 
       if (btn) { btn.disabled = true; btn.textContent = '⟳ Running PIT...'; }
-      if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Running zero-survivorship PIT across 1Y–5Y + 2022–2026...</td></tr>`;
+      if (cumBody) cumBody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-secondary);padding:18px;">Running zero-survivorship PIT across 1M–5Y + 2022–2026...</td></tr>`;
       const t0 = performance.now();
       const postPit = (payload) => postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/pit/backtest`, payload, 2);
       try {
