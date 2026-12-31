@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.67)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.68)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1744,7 +1744,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.67</span>
+        <span class="version-badge" id="versionBadge">v13.68</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2032,6 +2032,7 @@
                   <option value="25">+25% vs 50D</option>
                   <option value="30" selected>+30% vs 50D (Default)</option>
                   <option value="40">+40% vs 50D (Wider)</option>
+                  <option value="50">+50% vs 50D</option>
                 </select>
               </div>
               <div class="wb-field" id="wbQuickStopLossWrap">
@@ -2262,6 +2263,7 @@
                     <option value="25">+25% vs 50D</option>
                     <option value="30" selected>+30% vs 50D (Default)</option>
                     <option value="40">+40% vs 50D</option>
+                    <option value="50">+50% vs 50D</option>
                   </select>
                 </div>
                 <div class="wb-field" id="guru13fStopLossPctWrap">
@@ -3033,7 +3035,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.67</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.68</strong></div>
     </footer>
   </div>
 
@@ -3123,7 +3125,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.67";
+    const APP_VERSION = "v13.68";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
