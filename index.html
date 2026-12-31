@@ -14671,11 +14671,27 @@
       if (typeof updateCollapsedSummaries === 'function') updateCollapsedSummaries();
     }
 
+    function resolveActiveTab2Portfolio(pfId) {
+      const base = resolvePortfolioById(pfId);
+      const isMulti = Array.isArray(base?.sleeves) && base.sleeves.length > 1;
+      if (isMulti) return base;
+      const is13fSingle = base?.sleeves?.length === 1 && base.sleeves[0]?.strategy?.kind === 'guru13f';
+      // Always execute the exact config displayed in the mounted controls (zero drift between UI & built-in presets)
+      if (is13fSingle) return readGuru13fPortfolioFromForm();
+      const livePit = readPortfolioConfigFromForm();
+      if (base?.id && base.id !== 'draft') {
+        livePit.id = base.id;
+        livePit.name = base.name;
+        if (livePit.sleeves?.[0]?.strategy) livePit.sleeves[0].strategy.name = base.name;
+      }
+      return livePit;
+    }
+
     function ensureTab2SyncedRun() {
       const pfId = document.getElementById('pitPortfolioSelect')?.value || 'draft';
       const taxRegime = document.getElementById('pitTaxSelect')?.value || 'us';
       const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
-      const portfolio = resolvePortfolioById(pfId);
+      const portfolio = resolveActiveTab2Portfolio(pfId);
       const is13fSingle = portfolio?.sleeves?.length === 1 && portfolio.sleeves[0]?.strategy?.kind === 'guru13f';
       const windowMode = is13fSingle
         ? (document.getElementById('guru13fWindowModeSelect')?.value || 'trailing')
@@ -14715,7 +14731,7 @@
       const pfId = document.getElementById('pitPortfolioSelect')?.value || 'draft';
       const taxRegime = document.getElementById('pitTaxSelect')?.value || 'us';
       const benchmark = document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
-      const portfolio = resolvePortfolioById(pfId);
+      const portfolio = resolveActiveTab2Portfolio(pfId);
       const is13fSingle = portfolio?.sleeves?.length === 1 && portfolio.sleeves[0]?.strategy?.kind === 'guru13f';
       const windowMode = is13fSingle
         ? (document.getElementById('guru13fWindowModeSelect')?.value || 'trailing')
