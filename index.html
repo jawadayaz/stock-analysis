@@ -10152,7 +10152,7 @@
       const ruleLbl = typeof guru13fRuleName === 'function' ? guru13fRuleName(entryFilter) : entryFilter;
       const scopeLbl = topN > 0 ? `Top ${topN}` : 'All';
       const slTag = stopLossEnabled ? ` + ${stopLossType === 'fixed' ? 'Fixed' : 'Trail'} -${stopLossPct}% Stop` : '';
-      const trimTag = trimOn ? ` + ${trimPct}% Trim @+${trimStretch50Pct}%` : '';
+      const trimTag = trimOn ? (trimPct >= 100 ? ` + 100% Exit @+${trimStretch50Pct}%` : ` + ${trimPct}% Trim @+${trimStretch50Pct}%`) : '';
       const sleeveName = `🏛 ${mgrLabel} 13F · ${ruleLbl} (${scopeLbl}${weighting === 'equal' ? ' EW' : ''}${trimTag}${slTag})`;
       return {
         id: 'draft-13f',
@@ -10686,9 +10686,9 @@
         const sPct = data.config?.stopLossPct ?? 15;
         const compactLabel = (id) => {
           if (id === 'pure') return 'Pure 13F (None)';
-          if (id === 'parabolic') return `Parabolic ${tPct}% Trim`;
+          if (id === 'parabolic') return tPct >= 100 ? 'Parabolic 100% Exit' : `Parabolic ${tPct}% Trim`;
           if (id === 'stoploss') return `${slShort} -${sPct}% Stop`;
-          return `${tPct}% Trim + -${sPct}% Stop`;
+          return tPct >= 100 ? `100% Exit + -${sPct}% Stop` : `${tPct}% Trim + -${sPct}% Stop`;
         };
         kpis.style.display = '';
         kpis.innerHTML = `
