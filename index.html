@@ -7741,6 +7741,7 @@
       const liveSub = state.liveSubView || 'board';
       document.querySelectorAll('.ws-view').forEach((v) => v.classList.remove('active'));
       if (topTab === 'builder') {
+        if (typeof pitBtReqSeq === 'number') pitBtReqSeq++;
         document.getElementById('view-builder')?.classList.add('active');
         if (wbState && prevTopTab === 'pit' && typeof syncTab1FromTab2 === 'function') {
           syncTab1FromTab2();
@@ -7760,6 +7761,9 @@
           }
         }
       } else if (topTab === 'pit') {
+        if (wbState) { clearTimeout(wbState.pitInlineTimer); clearTimeout(wbState.previewTimer); }
+        if (typeof pitInlineReqSeq === 'number') pitInlineReqSeq++;
+        if (typeof guru13fReqSeq === 'number') guru13fReqSeq++;
         document.getElementById('view-pit')?.classList.add('active');
         if (wbState && typeof ensureTab2SyncedRun === 'function') {
           ensureTab2SyncedRun();
@@ -10474,7 +10478,7 @@
     }
 
     let guru13fChartInstance = null;
-    let guru13fReqSeq = 0;
+    var guru13fReqSeq = 0;
     async function runGuru13fBacktestUI() {
       const seq = ++guru13fReqSeq;
       const statusEl = document.getElementById('guru13fStatus');
@@ -12799,7 +12803,7 @@
     }
 
     let pitInlineChartInstance = null;
-    let pitInlineReqSeq = 0;
+    var pitInlineReqSeq = 0;
 
     function schedulePitInlineMatrix(delayMs = 180) {
       if (wbState.builderMode !== 'single') return;
@@ -14736,7 +14740,7 @@
       }
     }
 
-    let pitBtReqSeq = 0;
+    var pitBtReqSeq = 0;
     async function runPitBacktestUI() {
       const seq = ++pitBtReqSeq;
       const btn = document.getElementById('pitRunBtn');
