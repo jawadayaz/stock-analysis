@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.64)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.65)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1690,6 +1690,8 @@
     .wb-saved-chip { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); overflow: hidden; }
     .wb-saved-chip button.wb-saved-load { padding: 5px 9px 5px 11px; border: none; background: transparent; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
     .wb-saved-chip button.wb-saved-load:hover { background: #f1f5f9; }
+    .wb-saved-chip button.wb-saved-edit { padding: 5px 6px; border: none; border-left: 1px solid var(--border); background: transparent; color: var(--ink-secondary); font-size: 11.5px; cursor: pointer; line-height: 1; }
+    .wb-saved-chip button.wb-saved-edit:hover { background: #eff6ff; color: #1d4ed8; }
     .wb-saved-chip button.wb-saved-del { padding: 5px 8px 5px 4px; border: none; border-left: 1px solid var(--border); background: transparent; color: var(--ink-secondary); font-size: 12px; font-weight: 700; cursor: pointer; }
     .wb-saved-chip button.wb-saved-del:hover { background: #fef2f2; color: #b91c1c; }
     #wb13fModeWrap, #guru13fSummarySplit, #guru13fSummarySplit > *, #guru13fChartSplit, #guru13fChartSplit > *,
@@ -1742,7 +1744,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.64</span>
+        <span class="version-badge" id="versionBadge">v13.65</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2020,6 +2022,7 @@
                   <option value="35" selected>35% Trim</option>
                   <option value="50">50% Trim</option>
                   <option value="65">65% Trim</option>
+                  <option value="100">100% Trim (Full Exit)</option>
                 </select>
               </div>
               <div class="wb-field">
@@ -2249,6 +2252,7 @@
                     <option value="35">35% Trim</option>
                     <option value="50">50% Trim</option>
                     <option value="65">65% Trim</option>
+                    <option value="100">100% Trim (Full Exit)</option>
                   </select>
                 </div>
                 <div class="wb-field" id="guru13fTrimStretchWrap">
@@ -3029,7 +3033,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.64</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.65</strong></div>
     </footer>
   </div>
 
@@ -3119,7 +3123,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.64";
+    const APP_VERSION = "v13.65";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -11179,7 +11183,7 @@
           : { id: 'none', label: 'Pre-Tax', stRate: 0, ltRate: 0, ltDays: 365 });
 
       const dailyCashFactor = Math.pow(1 + 0.045, 1 / 252);
-      const trimPct = Math.max(10, Math.min(80, Math.round(Number(usiState.trimPct) || 35)));
+      const trimPct = Math.max(10, Math.min(100, Math.round(Number(usiState.trimPct) || 35)));
       const trimFrac = trimPct / 100;
       const trimStretch50Pct = Math.max(8, Math.min(60, Number(usiState.trimStretch50Pct) || 30));
       const stopLossPct = Math.max(5, Math.min(40, Math.round(Number(usiState.stopLossPct) || 15)));
@@ -11367,8 +11371,8 @@
 
           if (validP && validP > 0) {
             const curSh = getSh();
-            if (!wantHold && curSh > 1e-8) {
-              sellSh(curSh, validP, i);
+            if (!wantHold) {
+              if (curSh > 1e-8) sellSh(curSh, validP, i);
               trimmed = false; stopped = false; inCashDays = 0;
             } else if (wantHold && curSh <= 1e-8) {
               if (stopped) {
@@ -11383,6 +11387,17 @@
                     reason: hasGuru && guruEventToday
                       ? 'Next 13F filing confirmed holding — re-entered after stop-loss.'
                       : 'PIT Strategy buy/re-add signal — re-entered after stop-loss.',
+                  });
+                }
+              } else if (trimmed) {
+                if (showParabolic && hasGuru && guruEventToday && sharesAtTrim > 0 && guruState.totalSh >= sharesAtTrim * 0.95) {
+                  buyAmt(cash, validP, i);
+                  trimmed = false; peakHigh = validP; entryPrice = validP;
+                  overlayEvents.push({
+                    date: d, action: 'PARABOLIC_REBUY',
+                    label: 'Rebuy (13F Confirmed)', shortPill: '↻ Rebuy (13F)',
+                    trimPct, price: Math.round(validP * 100) / 100,
+                    reason: `Next 13F confirmed ≥95% shares (${guruState.totalSh.toLocaleString()}) — rebought ${trimPct >= 100 ? '100% back to full weight' : `trimmed ${trimPct}% back to 100%`}.`,
                   });
                 }
               } else {
@@ -11400,8 +11415,9 @@
                   reason: `Next 13F confirmed ≥95% shares (${guruState.totalSh.toLocaleString()}) — rebought trimmed ${trimPct}% back to 100%.`,
                 });
               } else if (showStrategy && pitTrimEv && !trimmed && !stopped) {
-                const pFrac = Number.isFinite(Number(pitTrimEv.trimPct)) ? Math.max(0.1, Math.min(0.8, Number(pitTrimEv.trimPct) / 100)) : trimFrac;
-                sellSh(getSh() * pFrac, validP, i);
+                const pFrac = Number.isFinite(Number(pitTrimEv.trimPct)) ? Math.max(0.1, Math.min(1.0, Number(pitTrimEv.trimPct) / 100)) : trimFrac;
+                const cSh = getSh();
+                sellSh(pFrac >= 0.9999 ? cSh : cSh * pFrac, validP, i);
               }
             }
 
@@ -11419,9 +11435,9 @@
                 });
                 inCashDays = 0;
               }
-            } else if (getSh() > 1e-8) {
+            } else if (getSh() > 1e-8 || trimmed) {
               if (validP > peakHigh) peakHigh = validP;
-              if (showStopLoss) {
+              if (showStopLoss && getSh() > 1e-8) {
                 const refP = stopLossType === 'fixed' ? (entryPrice || validP) : peakHigh;
                 const ddPct = refP > 0 ? ((validP - refP) / refP) * 100 : 0;
                 if (ddPct <= -stopLossPct) {
@@ -11438,33 +11454,39 @@
                 }
               }
               if (!stopped && showParabolic && ma50i > 0) {
-                if (!trimmed) {
+                if (!trimmed && getSh() > 1e-8) {
                   const ext50 = ((validP - ma50i) / ma50i) * 100;
                   const p20 = i >= 20 ? lastValidPrice(i - 20) : null;
                   const roc20 = p20 > 0 ? ((validP - p20) / p20) * 100 : 0;
                   if (ext50 >= trimStretch50Pct && roc20 >= 15) {
-                    sellSh(getSh() * trimFrac, validP, i);
+                    const cSh = getSh();
+                    sellSh(trimFrac >= 0.9999 ? cSh : cSh * trimFrac, validP, i);
                     trimmed = true; peakHigh = validP; sharesAtTrim = guruState.totalSh;
                     overlayEvents.push({
                       date: d, action: 'PARABOLIC_TRIM',
-                      label: `Parabolic Trim -${trimPct}%`, shortPill: `-${trimPct}% Trim`,
+                      label: trimPct >= 100 ? 'Parabolic Exit -100%' : `Parabolic Trim -${trimPct}%`,
+                      shortPill: trimPct >= 100 ? '-100% Exit' : `-${trimPct}% Trim`,
                       trimPct, price: Math.round(validP * 100) / 100,
                       ext50Pct: Math.round(ext50 * 10) / 10,
                       roc20Pct: Math.round(roc20 * 10) / 10,
-                      reason: `Parabolic surge (+${ext50.toFixed(1)}% vs 50DMA ≥ +${trimStretch50Pct}%, +${roc20.toFixed(1)}% 20D) — trimmed ${trimPct}% into cash.`,
+                      reason: trimPct >= 100
+                        ? `Parabolic surge (+${ext50.toFixed(1)}% vs 50DMA ≥ +${trimStretch50Pct}%, +${roc20.toFixed(1)}% 20D) — exited 100% into cash.`
+                        : `Parabolic surge (+${ext50.toFixed(1)}% vs 50DMA ≥ +${trimStretch50Pct}%, +${roc20.toFixed(1)}% 20D) — trimmed ${trimPct}% into cash.`,
                     });
                   }
-                } else {
+                } else if (trimmed) {
                   const ddFromPeak = peakHigh > 0 ? ((validP - peakHigh) / peakHigh) * 100 : 0;
                   if (ddFromPeak <= -20) {
+                    const hadZero = getSh() <= 1e-8;
                     buyAmt(cash, validP, i);
                     trimmed = false;
+                    if (hadZero) { entryPrice = validP; peakHigh = validP; }
                     overlayEvents.push({
                       date: d, action: 'PARABOLIC_REBUY',
                       label: `Rebuy (${ddFromPeak.toFixed(1)}% Pullback)`, shortPill: '↻ Rebuy (-20%)',
                       trimPct, price: Math.round(validP * 100) / 100,
                       ddPct: Math.round(ddFromPeak * 10) / 10,
-                      reason: `Pulled back ${ddFromPeak.toFixed(1)}% from $${peakHigh.toFixed(2)} peak — rebought trimmed ${trimPct}% to full weight.`,
+                      reason: `Pulled back ${ddFromPeak.toFixed(1)}% from $${peakHigh.toFixed(2)} peak — rebought ${trimPct >= 100 ? '100% to full weight' : `trimmed ${trimPct}% to full weight`}.`,
                     });
                   }
                 }
@@ -11536,7 +11558,7 @@
       const labelParts = [];
       if (showStrategy) labelParts.push('PIT Strategy');
       activeGuruIds.forEach((id) => labelParts.push(id === 'appaloosa' ? 'Tepper 13F' : (id === 'duquesne' ? 'Druckenmiller 13F' : `${id} 13F`)));
-      if (showParabolic) labelParts.push(`Parabolic -${trimPct}% Trim`);
+      if (showParabolic) labelParts.push(trimPct >= 100 ? 'Parabolic -100% Exit' : `Parabolic -${trimPct}% Trim`);
       if (showStopLoss) labelParts.push(`Stop -${stopLossPct}%`);
       const activeLabel = labelParts.length
         ? (hasBaseFilter ? labelParts.join(' + ') : `${labelParts.join(' + ')} (on B&H)`)
@@ -11639,7 +11661,9 @@
       }
 
       if (hasPrices) {
-        const trimLbl = `◆ Parabolic -${usiState.trimPct}% Trim (≥+${usiState.trimStretch50Pct}% 50D)`;
+        const trimLbl = usiState.trimPct >= 100
+          ? `◆ Parabolic -100% Exit (≥+${usiState.trimStretch50Pct}% 50D)`
+          : `◆ Parabolic -${usiState.trimPct}% Trim (≥+${usiState.trimStretch50Pct}% 50D)`;
         const slLbl = `✕ Stop-Loss -${usiState.stopLossPct}% (${usiState.stopLossType === 'fixed' ? 'Fixed' : 'Trail'})`;
         html += `
           <label class="usi-layer-pill ${usiState.showParabolic ? 'active-parabolic' : ''}" title="Toggle Parabolic Trim &amp; Re-Entry independently (on 13F, Strategy, or standalone B&amp;H)">
@@ -11846,7 +11870,7 @@
           slExitPins.push(sl ? (sl.price ?? closeData[idx]) : null);
           rebuyPins.push(rb ? (rb.price ?? closeData[idx]) : null);
           if (pt) {
-            pinCallouts.push({ idx, price: pt.price ?? closeData[idx], text: pt.shortPill || `-${usiState.trimPct}% Trim`, color: '#7e22ce', r: 10 });
+            pinCallouts.push({ idx, price: pt.price ?? closeData[idx], text: pt.shortPill || (usiState.trimPct >= 100 ? '-100% Exit' : `-${usiState.trimPct}% Trim`), color: '#7e22ce', r: 10 });
             pushTip(idx, `◆ ${pt.label || 'Parabolic Trim'}: ${pt.reason || ''}`);
           }
           if (sl) {
@@ -11859,7 +11883,7 @@
           }
         });
         if (pTrimPins.some((x) => x != null)) {
-          datasets.push({ label: `◆ Parabolic Trim -${usiState.trimPct}%`, data: pTrimPins, yAxisID: 'y', borderColor: '#6b21a8', backgroundColor: '#a855f7', showLine: false, pointStyle: 'rectRot', borderWidth: 1.8, pointRadius: 9, pointHoverRadius: 11, order: 0 });
+          datasets.push({ label: usiState.trimPct >= 100 ? '◆ Parabolic Exit -100%' : `◆ Parabolic Trim -${usiState.trimPct}%`, data: pTrimPins, yAxisID: 'y', borderColor: '#6b21a8', backgroundColor: '#a855f7', showLine: false, pointStyle: 'rectRot', borderWidth: 1.8, pointRadius: 9, pointHoverRadius: 11, order: 0 });
         }
         if (slExitPins.some((x) => x != null)) {
           datasets.push({ label: `✕ Stop-Loss -${usiState.stopLossPct}%`, data: slExitPins, yAxisID: 'y', borderColor: '#b91c1c', backgroundColor: '#ef4444', showLine: false, pointStyle: 'crossRot', borderWidth: 2.5, pointRadius: 10, pointHoverRadius: 12, order: 0 });
@@ -12534,7 +12558,7 @@
                 { label: '✕ Sold / Exit', data: exitPins, yAxisID: 'y', borderColor: '#b91c1c', backgroundColor: '#dc2626', showLine: false, pointStyle: 'crossRot', borderWidth: 2.8, pointRadius: 10, pointHoverRadius: 12, order: 1 },
                 { label: '● 13F Hold (size = shares)', data: holdPins, yAxisID: 'y', borderColor: '#475569', backgroundColor: '#94a3b8', showLine: false, pointStyle: 'circle', pointRadius: holdRadii, pointHoverRadius: holdRadii.map((r) => r + 2), order: 2 },
                 ...(overlay !== 'pure' ? [
-                  { label: `◆ Parabolic Trim -${trimPct}%`, data: ovTrimPins, yAxisID: 'y', borderColor: '#6b21a8', backgroundColor: '#a855f7', showLine: false, pointStyle: 'rectRot', borderWidth: 1.8, pointRadius: 9, pointHoverRadius: 11, order: 0 },
+                  { label: trimPct >= 100 ? '◆ Parabolic Exit -100%' : `◆ Parabolic Trim -${trimPct}%`, data: ovTrimPins, yAxisID: 'y', borderColor: '#6b21a8', backgroundColor: '#a855f7', showLine: false, pointStyle: 'rectRot', borderWidth: 1.8, pointRadius: 9, pointHoverRadius: 11, order: 0 },
                   { label: '★ Parabolic Re-Entry', data: ovRebuyPins, yAxisID: 'y', borderColor: '#0369a1', backgroundColor: '#0ea5e9', showLine: false, pointStyle: 'star', borderWidth: 2.2, pointRadius: 10, pointHoverRadius: 12, order: 0 },
                 ] : []),
               ],
@@ -13115,7 +13139,7 @@
 
       const trimRaw = document.getElementById('wbQuickTrimPct')?.value || 'off';
       const trimOn = trimRaw !== 'off';
-      const trimFrac = trimOn ? Math.max(0.1, Math.min(0.9, Number(trimRaw) / 100)) : Math.max(0.1, Math.min(0.9, (wbState.pitLastTrimPct || 35) / 100));
+      const trimFrac = trimOn ? Math.max(0.1, Math.min(1.0, Number(trimRaw) / 100)) : Math.max(0.1, Math.min(1.0, (wbState.pitLastTrimPct || 35) / 100));
       const trimStretch50Pct = Number(document.getElementById('wbQuickTrimStretch')?.value || 30);
 
       const slRaw = document.getElementById('wbQuickStopLoss')?.value || 'off';
@@ -13522,6 +13546,73 @@
       previewBuilderScreen();
     }
 
+    const BUILTIN_NAME_FALLBACK = new Set([
+      'garp compounders',
+      'dislocated compounders',
+      'garp + dislocated (combo)',
+      'garp + dislocated (max score)',
+      'garp pure buy & hold',
+    ]);
+    function isBuiltinStrategyName(rawName) {
+      const norm = String(rawName || '').trim().toLowerCase();
+      if (!norm) return false;
+      if (BUILTIN_NAME_FALLBACK.has(norm)) return true;
+      return wbState.builtinStrategies.some((s) => String(s.name || '').trim().toLowerCase() === norm)
+        || wbState.builtinPortfolios.some((p) => String(p.name || '').trim().toLowerCase() === norm);
+    }
+
+    function renameSavedItem(id) {
+      const item = wbState.customSaved.find((x) => x.id === id);
+      if (!item) return;
+      const isMulti = Array.isArray(item.sleeves) && item.sleeves.length > 1;
+      const statusEl = document.getElementById(
+        isMulti ? 'wbPortfolioStatus' : (wbState.builderMode === 'guru13f' ? 'guru13fStatus' : 'wbBuilderStatus')
+      );
+      const entered = window.prompt(isMulti ? 'Rename saved portfolio:' : 'Rename saved strategy / sleeve:', item.name);
+      if (entered === null) return;
+      const nextName = entered.trim();
+      if (!nextName) {
+        if (statusEl) statusEl.textContent = '⚠ Name cannot be empty.';
+        return;
+      }
+      if (nextName === item.name) return;
+      if (isBuiltinStrategyName(nextName)) {
+        if (statusEl) statusEl.textContent = `⚠ "${nextName}" is a reserved built-in preset name. Choose a different name.`;
+        return;
+      }
+      const normNext = nextName.toLowerCase();
+      const conflict = wbState.customSaved.find((x) =>
+        x.id !== id
+        && ((x.sleeves?.length || 1) > 1) === isMulti
+        && String(x.name || '').trim().toLowerCase() === normNext
+      );
+      if (conflict) {
+        if (statusEl) statusEl.textContent = `⚠ A saved ${isMulti ? 'portfolio' : 'strategy'} named "${conflict.name}" already exists.`;
+        return;
+      }
+      item.name = nextName;
+      if (!isMulti && item.sleeves?.[0]?.strategy) item.sleeves[0].strategy.name = nextName;
+      if (!isMulti) {
+        for (const saved of wbState.customSaved) {
+          if (Array.isArray(saved.sleeves)) {
+            for (const sl of saved.sleeves) {
+              if (sl?.strategy?.id === id) sl.strategy.name = nextName;
+            }
+          }
+        }
+      }
+      if (wbState.activeSavedId === id) {
+        const nameEl = document.getElementById(isMulti ? 'wbPortfolioName' : 'wbStrategyName');
+        if (nameEl) nameEl.value = nextName;
+      }
+      persistCustomSavedStrategies();
+      renderCustomSavedPillsAndSelects();
+      renderMultiSleeveRows();
+      syncDraftOptionLabel();
+      updateCollapsedSummaries();
+      if (statusEl) statusEl.textContent = `✓ Renamed to "${nextName}".`;
+    }
+
     function renderCustomSavedPillsAndSelects() {
       const savedStrategies = wbState.customSaved.filter((x) => !Array.isArray(x.sleeves) || x.sleeves.length <= 1);
       const savedPortfolios = wbState.customSaved.filter((x) => Array.isArray(x.sleeves) && x.sleeves.length > 1);
@@ -13531,7 +13622,7 @@
         if (!host) return;
         host.innerHTML = items.length
           ? `<span style="font-size:11px;font-weight:700;color:var(--ink-secondary);margin-right:4px;">${label}:</span>` + items.map((s) =>
-            `<span class="wb-saved-chip"><button type="button" class="wb-saved-load" data-wb-custom="${escapeHtml(s.id)}">★ ${escapeHtml(s.name)}</button><button type="button" class="wb-saved-del" data-wb-del="${escapeHtml(s.id)}" title="Delete">×</button></span>`
+            `<span class="wb-saved-chip"><button type="button" class="wb-saved-load" data-wb-custom="${escapeHtml(s.id)}">★ ${escapeHtml(s.name)}</button><button type="button" class="wb-saved-edit" data-wb-rename="${escapeHtml(s.id)}" title="Rename" aria-label="Rename ${escapeHtml(s.name)}">✎</button><button type="button" class="wb-saved-del" data-wb-del="${escapeHtml(s.id)}" title="Delete" aria-label="Delete ${escapeHtml(s.name)}">×</button></span>`
           ).join('')
           : '';
         host.querySelectorAll('[data-wb-custom]').forEach((btn) => {
@@ -13548,6 +13639,9 @@
             }
           });
         });
+        host.querySelectorAll('[data-wb-rename]').forEach((btn) => {
+          btn.addEventListener('click', () => renameSavedItem(btn.dataset.wbRename));
+        });
         host.querySelectorAll('[data-wb-del]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.wbDel;
@@ -13555,6 +13649,8 @@
             if (wbState.activeSavedId === id) wbState.activeSavedId = wbState.builderMode === 'multi' ? 'pf-50-50-sleeves' : 'garp-15';
             persistCustomSavedStrategies();
             renderCustomSavedPillsAndSelects();
+            renderMultiSleeveRows();
+            syncDraftOptionLabel();
           });
         });
       };
@@ -14687,27 +14783,37 @@
         const slBadge = stopLossEnabled ? ` + ${stopLossType === 'fixed' ? 'Fixed' : 'Trail'} -${stopLossPct}% Stop` : '';
         const trigTag = trimStretch50Pct !== 30 ? `@+${trimStretch50Pct}%` : '';
         const ovLbl = overlay === 'parabolic_earlier'
-          ? ` + ${trimPct}% Trim${trigTag}${slBadge}`
+          ? ` + ${trimPct >= 100 ? '100% Exit' : `${trimPct}% Trim`}${trigTag}${slBadge}`
           : (overlay === 'stop_loss'
             ? slBadge
             : (overlay === '3layer' ? ` + 3L ${trimPct}%${slBadge}` : ''));
         const wtLbl = weighting === 'equal' ? ' EW' : '';
-        const sleeveName = `🏛 ${mgrLabel} 13F · ${ruleLbl} (${scopeLbl}${wtLbl}${ovLbl})`;
+        const defaultSleeveName = `🏛 ${mgrLabel} 13F · ${ruleLbl} (${scopeLbl}${wtLbl}${ovLbl})`;
+        const entered = window.prompt('Name for this 13F Guru sleeve:', defaultSleeveName);
+        if (entered === null) return;
+        let sleeveName = entered.trim() || defaultSleeveName;
+        if (isBuiltinStrategyName(sleeveName)) sleeveName = `${sleeveName} (Custom)`;
         const stratObj = {
           id: `13f-custom-${Date.now().toString(36)}`,
           name: sleeveName,
           kind: 'guru13f',
           guru13f: { managerId, weighting, topN, entryFilter, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct },
         };
-        const existingIdx = wbState.customSaved.findIndex((x) => x.name === sleeveName);
+        const existingIdx = wbState.customSaved.findIndex((x) =>
+          String(x.name || '').trim().toLowerCase() === sleeveName.toLowerCase()
+          && ((x.sleeves?.length || 1) === 1)
+        );
         if (existingIdx >= 0) {
           stratObj.id = wbState.customSaved[existingIdx].id;
           wbState.customSaved[existingIdx] = { id: stratObj.id, name: sleeveName, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: stratObj }] };
         } else {
           wbState.customSaved.unshift({ id: stratObj.id, name: sleeveName, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: stratObj }] });
         }
+        wbState.activeSavedId = stratObj.id;
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
+        renderMultiSleeveRows();
+        syncDraftOptionLabel();
         const statusEl = document.getElementById('guru13fStatus');
         if (statusEl) statusEl.textContent = `✓ Saved "${sleeveName}" — now selectable as a sleeve in Multi-Sleeve Portfolio & Tab 2 PIT Backtest Lab!`;
       });
@@ -14888,20 +14994,6 @@
       document.getElementById('wbOpenLiveBoardBtn')?.addEventListener('click', goToLive);
       document.getElementById('wbMultiLiveBoardBtn')?.addEventListener('click', goToLive);
 
-      const BUILTIN_NAME_FALLBACK = new Set([
-        'garp compounders',
-        'dislocated compounders',
-        'garp + dislocated (combo)',
-        'garp + dislocated (max score)',
-        'garp pure buy & hold',
-      ]);
-      const isBuiltinStrategyName = (rawName) => {
-        const norm = String(rawName || '').trim().toLowerCase();
-        if (!norm) return false;
-        if (BUILTIN_NAME_FALLBACK.has(norm)) return true;
-        return wbState.builtinStrategies.some((s) => String(s.name || '').trim().toLowerCase() === norm)
-          || wbState.builtinPortfolios.some((p) => String(p.name || '').trim().toLowerCase() === norm);
-      };
       function syncSaveStrategyHint() {
         const hintEl = document.getElementById('wbSaveStrategyHint');
         const nameEl = document.getElementById('wbStrategyName');
