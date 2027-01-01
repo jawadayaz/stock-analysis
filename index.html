@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.68)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.69)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1744,7 +1744,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.68</span>
+        <span class="version-badge" id="versionBadge">v13.69</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1873,7 +1873,7 @@
             <!-- Row 1: Scope & Universe + Left-to-Right Entry Waterfall (4 cols) -->
             <div class="wf-row-tag">
               <span>Row 1 · Scope &amp; Entry Waterfall</span>
-              <span class="wf-flow-pill">S1 Price → S2 Fundamentals → S3 Dissonance (Pass/Fail · PIT MCap)</span>
+              <span class="wf-flow-pill">S1 Price → S2 Fundamentals → S3 Valuation (Pass/Fail · PIT MCap)</span>
             </div>
             <div class="wb-ctrl-row-4">
               <div class="wf-pair">
@@ -1917,7 +1917,7 @@
                   <label for="wfEntryFundMode"><span>Entry · Fundamentals</span><span class="wf-stage-badge" id="wfEntryFundBadge">S2</span></label>
                   <select id="wfEntryFundMode">
                     <option value="off">OFF (Skip Stage)</option>
-                    <option value="earnings_peg" selected>Earnings &amp; PEG Quality</option>
+                    <option value="eps_growth" selected>EPS Growth</option>
                     <option value="accel_rev">Accelerating Revenue</option>
                     <option value="intact_comp">Intact Compounder</option>
                     <option value="turnaround">Turnaround (Neg→Pos)</option>
@@ -1926,17 +1926,18 @@
                 <select id="wfEntryFundParam" class="wf-sub-select" aria-label="Entry Fundamentals Filter"></select>
                 <span class="wf-arrow">→</span>
               </div>
-              <div class="wf-pair stage-off" id="wfEntryDissBox">
+              <div class="wf-pair active-entry" id="wfEntryDissBox">
                 <div class="wb-field">
-                  <label for="wfEntryDissMode"><span>Entry · Dissonance</span><span class="wf-stage-badge off" id="wfEntryDissBadge">OFF</span></label>
+                  <label for="wfEntryDissMode"><span>Entry · Valuation</span><span class="wf-stage-badge" id="wfEntryDissBadge">S3</span></label>
                   <select id="wfEntryDissMode">
-                    <option value="off" selected>OFF (Skip Stage)</option>
-                    <option value="val_reset">Valuation Reset (P/S)</option>
-                    <option value="bathwater">Bathwater Selloff</option>
-                    <option value="no_bubble">Exclude Bubble Peak</option>
+                    <option value="off">OFF (Skip Stage)</option>
+                    <option value="peg_cap" selected>Effective PEG Cap</option>
+                    <option value="ps_reset">2Y P/S Reset</option>
+                    <option value="ps_cap">Max P/S Cap</option>
+                    <option value="pe_cap">Max P/E Cap</option>
                   </select>
                 </div>
-                <select id="wfEntryDissParam" class="wf-sub-select" aria-label="Entry Dissonance Filter" disabled></select>
+                <select id="wfEntryDissParam" class="wf-sub-select" aria-label="Entry Valuation Filter"></select>
               </div>
             </div>
 
@@ -1951,7 +1952,7 @@
             <div class="wb-ctrl-row-sep" style="margin-top:10px;padding-top:9px;">
               <div class="wf-row-tag">
                 <span>Row 2 · Exit Waterfall (100% Cash Exit) &amp; Redeploy</span>
-                <span class="wf-flow-pill exit">S1 Price AND S2 Fundamentals AND S3 Dissonance</span>
+                <span class="wf-flow-pill exit">S1 Price AND S2 Fundamentals AND S3 Valuation</span>
               </div>
               <div class="wb-ctrl-row-4">
                 <div class="wf-pair active-exit" id="wfExitPriceBox">
@@ -1983,14 +1984,14 @@
                 </div>
                 <div class="wf-pair stage-off" id="wfExitDissBox">
                   <div class="wb-field">
-                    <label for="wfExitDissMode"><span>Exit · Dissonance</span><span class="wf-stage-badge off" id="wfExitDissBadge">OFF</span></label>
+                    <label for="wfExitDissMode"><span>Exit · Valuation</span><span class="wf-stage-badge off" id="wfExitDissBadge">OFF</span></label>
                     <select id="wfExitDissMode">
                       <option value="off" selected>OFF (Skip Stage)</option>
                       <option value="ps_blowout">Multiple Blowout (P/S)</option>
                       <option value="euphoria">Euphoria Divergence</option>
                     </select>
                   </div>
-                  <select id="wfExitDissParam" class="wf-sub-select" aria-label="Exit Dissonance Trigger" disabled></select>
+                  <select id="wfExitDissParam" class="wf-sub-select" aria-label="Exit Valuation Trigger" disabled></select>
                 </div>
                 <div class="wf-pair" id="wfCashBox">
                   <div class="wb-field">
@@ -3035,7 +3036,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.68</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.69</strong></div>
     </footer>
   </div>
 
@@ -3125,7 +3126,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.68";
+    const APP_VERSION = "v13.69";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9923,10 +9924,11 @@
       },
       fundamentals: {
         off: [{ v: 'off', l: '— Stage Off' }],
-        earnings_peg: [
-          { v: 'std', l: 'EPS ≥10% · PEG ≤3.5' },
-          { v: 'val', l: 'EPS ≥15% · PEG ≤2.0' },
-          { v: 'hi', l: 'EPS ≥20% · PEG ≤3.5' },
+        eps_growth: [
+          { v: '10', l: 'EPS YoY ≥ 10%' },
+          { v: '15', l: 'EPS YoY ≥ 15%' },
+          { v: '20', l: 'EPS YoY ≥ 20%' },
+          { v: '30', l: 'EPS YoY ≥ 30%' },
         ],
         accel_rev: [
           { v: 'qoq0', l: 'QoQ Rev Δ ≥ 0pp' },
@@ -9946,19 +9948,26 @@
       },
       dissonance: {
         off: [{ v: 'off', l: '— Stage Off' }],
-        val_reset: [
-          { v: 'ps35', l: '2Y P/S Pct ≤ 35%' },
+        peg_cap: [
+          { v: '1.5', l: 'Eff. PEG ≤ 1.5' },
+          { v: '2.0', l: 'Eff. PEG ≤ 2.0' },
+          { v: '2.5', l: 'Eff. PEG ≤ 2.5' },
+          { v: '3.5', l: 'Eff. PEG ≤ 3.5' },
+        ],
+        ps_reset: [
           { v: 'ps20', l: '2Y P/S Pct ≤ 20%' },
-          { v: 'roc25', l: '6M P/S Drop ≤ -25%' },
-        ],
-        bathwater: [
-          { v: 'b20', l: 'Drop ≥20% & Rev Δ≥0pp' },
-          { v: 'b30', l: 'Drop ≥30% & Rev Δ≥+2pp' },
-        ],
-        no_bubble: [
-          { v: 'ps15', l: 'P/S ≤ 15×' },
-          { v: 'ps10', l: 'P/S ≤ 10×' },
+          { v: 'ps35', l: '2Y P/S Pct ≤ 35%' },
           { v: 'pct70', l: '2Y P/S Pct ≤ 70%' },
+        ],
+        ps_cap: [
+          { v: 'ps8', l: 'Live P/S ≤ 8×' },
+          { v: 'ps10', l: 'Live P/S ≤ 10×' },
+          { v: 'ps15', l: 'Live P/S ≤ 15×' },
+        ],
+        pe_cap: [
+          { v: 'pe25', l: 'Live P/E ≤ 25×' },
+          { v: 'pe35', l: 'Live P/E ≤ 35×' },
+          { v: 'pe50', l: 'Live P/E ≤ 50×' },
         ],
       },
     };
@@ -10018,8 +10027,8 @@
     const WF_DEFAULTS = {
       entry: {
         price: { uptrend: '25', pullback: '20', pullback_stab: '20', breakout: 'ma50', off: 'off' },
-        fundamentals: { earnings_peg: 'std', accel_rev: 'qoq2', intact_comp: 'dec10', turnaround: 'rev5', off: 'off' },
-        dissonance: { val_reset: 'ps35', bathwater: 'b20', no_bubble: 'ps15', off: 'off' },
+        fundamentals: { eps_growth: '10', accel_rev: 'qoq2', intact_comp: 'dec10', turnaround: 'rev5', off: 'off' },
+        dissonance: { peg_cap: '3.5', ps_reset: 'ps35', ps_cap: 'ps15', pe_cap: 'pe35', off: 'off' },
       },
       exit: {
         price: { below50: '6', below10: '20', below200: '0', off: 'off' },
@@ -10057,11 +10066,16 @@
           if (mode === 'pullback_stab') return `Drop ≥${param}% & ≥20D`;
           if (mode === 'breakout') return `Reclaim ${param === 'ma200' ? '200D' : '50D'}`;
         } else if (stage === 'fundamentals') {
+          if (mode === 'eps_growth') return `EPS≥${param || '10'}%`;
           if (mode === 'earnings_peg') return param === 'val' ? 'EPS≥15% · PEG≤2' : (param === 'hi' ? 'EPS≥20% · PEG≤3.5' : 'EPS≥10% · PEG≤3.5');
           if (mode === 'accel_rev') return param === 'qoq0' ? 'Rev Δ≥0pp' : (param === 'mrq15' ? 'MRQ≥15%' : (param === 'mrq25' ? 'MRQ≥25%' : 'Rev Δ≥+2pp'));
           if (mode === 'intact_comp') return `Intact (Δ≥${param === 'dec0' ? '0' : (param === 'dec5' ? '-5' : '-10')}pp)`;
           if (mode === 'turnaround') return `Turnaround (Rev≥${param === 'rev15' ? '15' : '5'}%)`;
         } else if (stage === 'dissonance') {
+          if (mode === 'peg_cap') return `PEG≤${param || '3.5'}`;
+          if (mode === 'ps_reset') return param === 'ps20' ? 'P/S Pct≤20%' : (param === 'pct70' ? 'P/S Pct≤70%' : 'P/S Pct≤35%');
+          if (mode === 'ps_cap') return param === 'ps8' ? 'P/S≤8×' : (param === 'ps10' ? 'P/S≤10×' : 'P/S≤15×');
+          if (mode === 'pe_cap') return param === 'pe25' ? 'P/E≤25×' : (param === 'pe50' ? 'P/E≤50×' : 'P/E≤35×');
           if (mode === 'val_reset') return param === 'ps20' ? 'P/S Pct≤20%' : (param === 'roc25' ? '6M P/S≤-25%' : 'P/S Pct≤35%');
           if (mode === 'bathwater') return `Bathwater (≥${param === 'b30' ? '30' : '20'}%)`;
           if (mode === 'no_bubble') return param === 'ps10' ? 'P/S≤10×' : (param === 'pct70' ? 'P/S Pct≤70%' : 'P/S≤15×');
@@ -13351,24 +13365,39 @@
       }
       setVal('wbScreenType', sc.type || 'garp');
 
+      const mapLegacyFund = (f) => {
+        if (!f || f.mode !== 'earnings_peg') return { fund: f, derivedPeg: null };
+        if (f.param === 'val') return { fund: { mode: 'eps_growth', param: '15' }, derivedPeg: { mode: 'peg_cap', param: '2.0' } };
+        if (f.param === 'hi') return { fund: { mode: 'eps_growth', param: '20' }, derivedPeg: { mode: 'peg_cap', param: '3.5' } };
+        return { fund: { mode: 'eps_growth', param: '10' }, derivedPeg: { mode: 'peg_cap', param: '3.5' } };
+      };
+      const mapLegacyDiss = (d, derivedPeg) => {
+        if (!d || !d.mode || d.mode === 'off') return derivedPeg || { mode: 'off', param: '3.5' };
+        if (d.mode === 'val_reset') return { mode: 'ps_reset', param: d.param === 'ps20' ? 'ps20' : 'ps35' };
+        if (d.mode === 'no_bubble') return d.param === 'pct70' ? { mode: 'ps_reset', param: 'pct70' } : { mode: 'ps_cap', param: d.param === 'ps10' ? 'ps10' : 'ps15' };
+        if (d.mode === 'bathwater') return derivedPeg || { mode: 'off', param: '3.5' };
+        return d;
+      };
       if (st.entryWaterfall?.enabled) {
+        const mf = mapLegacyFund(st.entryWaterfall.fundamentals);
+        const md = mapLegacyDiss(st.entryWaterfall.valuation ?? st.entryWaterfall.dissonance, mf.derivedPeg);
         applyWfStage('entry', 'price', 'Price', st.entryWaterfall.price);
-        applyWfStage('entry', 'fundamentals', 'Fund', st.entryWaterfall.fundamentals);
-        applyWfStage('entry', 'dissonance', 'Diss', st.entryWaterfall.dissonance);
+        applyWfStage('entry', 'fundamentals', 'Fund', mf.fund);
+        applyWfStage('entry', 'dissonance', 'Diss', md);
       } else {
         const stType = sc.type || 'garp';
         if (stType === 'dislocated') {
           applyWfStage('entry', 'price', 'Price', { mode: 'pullback', param: '20' });
           applyWfStage('entry', 'fundamentals', 'Fund', { mode: 'intact_comp', param: 'dec10' });
-          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'off', param: 'b20' });
+          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'off', param: '3.5' });
         } else if (stType === 'combo') {
           applyWfStage('entry', 'price', 'Price', { mode: 'pullback_stab', param: '20' });
           applyWfStage('entry', 'fundamentals', 'Fund', { mode: 'accel_rev', param: 'qoq2' });
-          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'bathwater', param: 'b20' });
+          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'ps_reset', param: 'ps35' });
         } else {
           applyWfStage('entry', 'price', 'Price', { mode: 'uptrend', param: '25' });
-          applyWfStage('entry', 'fundamentals', 'Fund', { mode: 'earnings_peg', param: 'std' });
-          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'off', param: 'b20' });
+          applyWfStage('entry', 'fundamentals', 'Fund', { mode: 'eps_growth', param: '10' });
+          applyWfStage('entry', 'dissonance', 'Diss', { mode: 'peg_cap', param: '3.5' });
         }
       }
 
