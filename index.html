@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.76)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.77)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1769,7 +1769,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.76</span>
+        <span class="version-badge" id="versionBadge">v13.77</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1889,6 +1889,7 @@
             </div>
           </div>
 
+          <div id="wbSaveNameWrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0;padding:6px 10px;border:1px solid #f59e0b;border-left:3px solid #b45309;border-radius:7px;background:#fffbeb;font-size:12px;color:#7c2d12;"><span aria-hidden="true">⚠</span><span id="wbSaveNameMsg" role="alert"></span><button type="button" class="wb-btn-secondary" id="wbOverwriteBtn" style="height:28px;font-size:12px;padding:0 10px;display:none;">↻ Overwrite</button></div>
           <div id="wbPitNotesWrap" class="wb-notes-wrap" style="display:none;"><label for="wbPitNotesInput">📝 Notes — <span data-notes-name>this item</span></label><textarea id="wbPitNotesInput" maxlength="2000" rows="3" placeholder="Why this sleeve/portfolio exists, what you learned, what to revisit… (saved automatically, max 2000 chars)"></textarea><div class="wb-notes-foot"><span id="wbPitNotesStatus" aria-live="polite"></span><span data-notes-count>0 / 2000</span></div></div>
           <input type="hidden" id="wbScreenType" value="garp" />
           <input type="hidden" id="wbStrategyName" value="GARP Compounders" />
@@ -2215,6 +2216,7 @@
                 <button type="button" class="wb-btn-secondary" id="guru13fSaveSleeveBtn" style="height:30px;font-size:12px;padding:0 10px;" title="Save active 13F settings as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
               </div>
             </div>
+            <div id="guru13fSaveNameWrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0;padding:6px 10px;border:1px solid #f59e0b;border-left:3px solid #b45309;border-radius:7px;background:#fffbeb;font-size:12px;color:#7c2d12;"><span aria-hidden="true">⚠</span><span id="guru13fSaveNameMsg" role="alert"></span><button type="button" class="wb-btn-secondary" id="guru13fOverwriteBtn" style="height:28px;font-size:12px;padding:0 10px;display:none;">↻ Overwrite</button></div>
             <div id="wb13fNotesWrap" class="wb-notes-wrap" style="display:none;"><label for="wb13fNotesInput">📝 Notes — <span data-notes-name>this item</span></label><textarea id="wb13fNotesInput" maxlength="2000" rows="3" placeholder="Why this sleeve/portfolio exists, what you learned, what to revisit… (saved automatically, max 2000 chars)"></textarea><div class="wb-notes-foot"><span id="wb13fNotesStatus" aria-live="polite"></span><span data-notes-count>0 / 2000</span></div></div>
             <!-- Hidden state selects synced with preset pills & clicked Exit-Rule Table row -->
             <select id="guru13fManagerSelect" style="display:none;" aria-hidden="true">
@@ -2375,6 +2377,7 @@
             <div class="wb-card" id="guru13fEntryMatrix" style="margin-bottom:0;padding:10px 12px;"></div>
             <div class="wb-card" id="guru13fKpis" style="margin-bottom:0;padding:10px 12px;"></div>
           </div>
+          <div class="wb-card" id="guru13fPeriodHoldingsHost" style="display:none;margin-bottom:14px;padding:10px 12px;min-width:0;max-width:100%;"></div>
 
           <!-- Row 2: Causal 13F Equity Curve (left) + Plain-English 13F Return Attribution (right) -->
           <div id="guru13fChartSplit" style="display:none;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch;">
@@ -2747,8 +2750,9 @@
               <span style="font-size:12px;font-weight:700;color:var(--ink);" id="pitSaveTweakLabel">Save tweaked setup:</span>
               <input id="pitSaveTweakName" type="text" placeholder="New strategy / portfolio name..." style="height:32px;padding:0 10px;border:1px solid var(--border-strong);border-radius:7px;font-size:12.5px;flex:1;min-width:190px;background:#fff;" />
               <button type="button" class="wb-btn-primary" id="pitSaveAsNewBtn" style="height:32px;font-size:12px;padding:0 12px;">✓ Save as New</button>
-              <button type="button" class="wb-btn-secondary" id="pitOverwriteBtn" style="height:32px;font-size:12px;padding:0 12px;display:none;">↻ Overwrite</button>
+              <button type="button" class="wb-btn-secondary" id="pitOverwriteBtn" style="height:32px;font-size:12px;padding:0 12px;">↻ Overwrite</button>
             </div>
+            <div id="pitSaveNameWrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0;padding:6px 10px;border:1px solid #f59e0b;border-left:3px solid #b45309;border-radius:7px;background:#fffbeb;font-size:12px;color:#7c2d12;"><span aria-hidden="true">⚠</span><span id="pitSaveNameMsg" role="alert"></span></div>
           </div>
         </div>
 
@@ -2832,6 +2836,7 @@
           <div class="wb-card-head" style="margin-bottom:0;">
             <div>
               <div class="wb-card-title" id="liveBoardTitle">Today's Action Board — What to Do Today</div>
+              <div class="wb-card-sub" id="liveBoardCaption" style="font-weight:600;color:var(--ink);"></div>
               <div class="wb-card-sub" id="liveBoardSub">Zero-token daily triggers for your active Strategy / Multi-Sleeve Portfolio. Click any stock to open the Unified Stock Inspector.</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -3073,7 +3078,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.76</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.77</strong></div>
     </footer>
   </div>
 
@@ -3163,7 +3168,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.76";
+    const APP_VERSION = "v13.77";
     // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
     const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 
@@ -7801,8 +7806,15 @@
       else if (view === 'live' && !state.liveSubView) state.liveSubView = 'board';
 
       // v13.66: Sync Tab 2 portfolio/tax/benchmark/horizon BEFORE mounting inherited controls
-      if (topTab === 'pit' && prevTopTab === 'builder' && wbState && typeof syncTab2FromTab1 === 'function') {
-        syncTab2FromTab1();
+      if (topTab === 'pit' && prevTopTab !== 'pit' && wbState && typeof syncTab2FromTab1 === 'function') {
+        const curPf = document.getElementById('pitPortfolioSelect')?.value || 'draft';
+        if (prevTopTab === 'builder' || curPf === 'draft' || curPf === 'draft-13f') {
+          syncTab2FromTab1();
+        } else {
+          // Coming back from Tab 3 with an explicitly chosen Tab 2 portfolio: keep it, but the horizon still follows Tab 1.
+          const sel13 = wbState.builderMode === 'guru13f' || resolvePortfolioById(curPf)?.sleeves?.[0]?.strategy?.kind === 'guru13f';
+          setPreferredPitHorizonFromTab1(sel13);
+        }
       }
 
       state.activeView = view;
@@ -9605,22 +9617,35 @@
           openStockDeepDive(act.ticker);
           badges.push(`✓ Inspecting ${act.ticker}`);
         } else if (act.type === 'set_pit_strategy') {
+          if (act.taxRegime) setTaxRegimeEverywhere(act.taxRegime);
           if (typeof applyCopilotPitStrategy === 'function') applyCopilotPitStrategy(act);
           badges.push('✓ Updated Strategy Builder');
         } else if (act.type === 'run_pit_backtest') {
           const sel = document.getElementById('pitPortfolioSelect');
           if (sel) sel.value = act.portfolioId || wbState.activeSavedId || 'draft';
-          if (act.taxRegime) {
-            const tSel = document.getElementById('pitTaxSelect');
-            if (tSel) tSel.value = act.taxRegime;
-          }
+          // Tax first (all three selects), BEFORE setActiveView, so the Tab 1 -> Tab 2 sync cannot clobber it.
+          if (act.taxRegime) setTaxRegimeEverywhere(act.taxRegime);
           if (act.benchmark) {
             const bSel = document.getElementById('pitBenchmarkSelect');
             if (bSel) bSel.value = act.benchmark;
+            const wbBm = document.getElementById('wbBenchmarkSelect');
+            if (wbBm && [...wbBm.options].some((o) => o.value === act.benchmark)) wbBm.value = act.benchmark;
           }
+          const seqBefore = typeof pitBtReqSeq === 'number' ? pitBtReqSeq : -1;
+          wbState.keepTab2Portfolio = Boolean(act.portfolioId && act.portfolioId !== 'draft' && act.portfolioId !== 'draft-13f');
           setActiveView('pit');
-          if (typeof runPitBacktestUI === 'function') await runPitBacktestUI();
-          badges.push('✓ Ran Zero-Survivorship PIT Backtest');
+          wbState.keepTab2Portfolio = false;
+          // setActiveView already starts a run (ensureTab2SyncedRun) when the config changed: await it instead of starting a second one.
+          if (seqBefore >= 0 && pitBtReqSeq !== seqBefore && window._pitLastRunPromise) await window._pitLastRunPromise;
+          else if (typeof runPitBacktestUI === 'function') await runPitBacktestUI();
+          let taxOk = true;
+          if (act.taxRegime) {
+            const want = String(act.taxRegime).toLowerCase();
+            const wantRe = want === 'us' ? /US Tax/i : want === 'india' ? /India/i : /Pre-?Tax/i;
+            const provTxt = document.getElementById('pitProvenanceBar')?.textContent || '';
+            taxOk = wantRe.test(provTxt);
+          }
+          badges.push(taxOk ? '✓ Ran Zero-Survivorship PIT Backtest' : `⚠ Backtest ran but the tax regime shown in the provenance bar does not match the requested "${act.taxRegime}" — tax not applied, check the Tax Regime control`);
         } else if (act.type === 'pin_pit_run') {
           if (wbState.lastPitOk !== false && typeof pinCurrentPitRun === 'function') {
             pinCurrentPitRun();
@@ -9634,6 +9659,7 @@
           if (typeof runLiveBoardUI === 'function') await runLiveBoardUI();
           badges.push("✓ Opened Today's Action Board");
         } else if (act.type === 'run_13f_backtest') {
+          if (act.taxRegime) setTaxRegimeEverywhere(act.taxRegime);
           setActiveView('builder');
           if (typeof applyCopilot13fAction === 'function') {
             await applyCopilot13fAction(act);
@@ -9913,6 +9939,22 @@
       } catch {
         wbState.customSaved = [];
       }
+      // v13.77 one-time migration: later duplicates (case-insensitive) get " (2)", " (3)" suffixes; ids and notes (keyed by id) are untouched.
+      const seenNames = new Set();
+      let renamed = false;
+      for (const it of wbState.customSaved) {
+        const base = String(it?.name || '').trim();
+        if (!base) continue;
+        let cand = base;
+        let n = 1;
+        while (seenNames.has(cand.toLowerCase())) { n++; cand = `${base} (${n})`; renamed = true; }
+        if (cand !== it.name) {
+          it.name = cand;
+          if (it.sleeves?.length === 1 && it.sleeves[0]?.strategy) it.sleeves[0].strategy.name = cand;
+        }
+        seenNames.add(cand.toLowerCase());
+      }
+      if (renamed) { try { localStorage.setItem(PIT_STORAGE_KEY, JSON.stringify(wbState.customSaved.slice(0, 20))); } catch {} }
     }
 
     function persistCustomSavedStrategies() {
@@ -10876,10 +10918,7 @@
           slEl.value = v;
         }
       }
-      if (act.taxRegime) {
-        const xs = document.getElementById('guru13fTaxSelect');
-        if (xs) xs.value = act.taxRegime === 'none' ? 'pretax' : act.taxRegime;
-      }
+      if (act.taxRegime) setTaxRegimeEverywhere(act.taxRegime);
       setBuilderMode('guru13f');
       await runGuru13fBacktestUI();
     }
@@ -10892,6 +10931,9 @@
       const fmtPct = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
       const fmtDd = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(1)}%`);
       const clsPct = (v) => (v == null ? '' : (v >= 0 ? 'pos' : 'neg'));
+
+      // v13.77: same Period Scan & Allocation panel as the PIT tabs (one shared renderer, rows == run.periodHoldings)
+      renderPeriodHoldingsPanel('guru13fPeriodHoldingsHost', data, { source: 'guru13f', toggleBtnId: 'guru13fHoldingsToggleBtn' });
 
       const titleEl = document.getElementById('guru13fTitle');
       if (titleEl && data.manager?.name) {
@@ -11912,6 +11954,7 @@
         btn.addEventListener('click', () => {
           usiState.chartHorizonYears = Number(btn.dataset.usiHorizon);
           renderUsiPerfStrip();
+          renderUsiLayerBar();
           renderUnifiedStockChart();
           renderUnifiedStockLedger();
         });
@@ -11924,12 +11967,17 @@
       if (!bar || !data) return;
 
       const hasPit = Boolean(data.pitReplay && data.pitReplay.series?.length);
-      const pitTradesCount = data.pitReplay?.trades?.length || 0;
+      // v13.77 (UX-28): the chip counts Strategy trades inside the SAME window as the ledger filter (usiState.chartStartDate), never whole-history
+      const pitTradesAll = data.pitReplay?.trades?.length || 0;
+      const winStartChip = usiState.chartStartDate || '';
+      const pitTradesCount = winStartChip
+        ? (data.pitReplay?.trades || []).filter((t) => String(t.date || '') >= winStartChip).length
+        : pitTradesAll;
       const gurus = data.heldByGurus || [];
       const hasPrices = Boolean(getUsiCanonicalPriceSeries(data));
 
       let html = `<span style="font-size:11px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.04em;">Signal Layers:</span>`;
-      if (hasPit && pitTradesCount > 0) {
+      if (hasPit && pitTradesAll > 0) {
         html += `
           <label class="usi-layer-pill ${usiState.showStrategy ? 'active-strat' : ''}" title="Toggle active PIT strategy Buy/Trim/Exit pins">
             <input type="checkbox" id="usiToggleStrategy" ${usiState.showStrategy ? 'checked' : ''} />
@@ -11974,8 +12022,8 @@
 
       bar.innerHTML = html;
       const syncAllUsi = () => {
-        renderUsiLayerBar();
         renderUsiPerfStrip();
+        renderUsiLayerBar();
         renderUnifiedStockChart();
         renderUnifiedStockLedger();
         renderUnifiedStockFundamentals();
@@ -12080,11 +12128,13 @@
           sExit.push(ex ? (ex.price ?? closeData[idx]) : null);
           list.forEach((t) => pushTip(idx, `📊 Strategy ${t.action} @ $${Number(t.price).toFixed(2)}: ${t.reason || ''}`));
         });
-        datasets.push(
+        // v13.77 (UX-28): only add a Strategy pin dataset (and therefore its legend entry) when it has at least one in-window point
+        const stratPinSets = [
           { label: '▲ Strategy Buy / Re-Add', data: sBuy, yAxisID: 'y', borderColor: '#047857', backgroundColor: '#10b981', showLine: false, pointStyle: 'triangle', pointRadius: 7.5, pointHoverRadius: 9.5, order: 2 },
           { label: '▼ Strategy Trim', data: sTrim, yAxisID: 'y', borderColor: '#b45309', backgroundColor: '#f59e0b', showLine: false, pointStyle: 'triangle', rotation: 180, pointRadius: 7.5, pointHoverRadius: 9.5, order: 2 },
           { label: '✕ Strategy Exit', data: sExit, yAxisID: 'y', borderColor: '#b91c1c', backgroundColor: '#ef4444', showLine: false, pointStyle: 'crossRot', borderWidth: 2.5, pointRadius: 8.5, pointHoverRadius: 10.5, order: 2 },
-        );
+        ];
+        for (const ds of stratPinSets) if (ds.data.some((v) => v != null)) datasets.push(ds);
       }
 
       // Layer B: 13F Guru Pins (supports 1 or multiple gurus simultaneously!)
@@ -12651,8 +12701,8 @@
         if (gurus.length) subParts.push(`Held by ${gurus.map((g) => g.id === 'appaloosa' ? 'Tepper' : 'Druckenmiller').join(' & ')}`);
         if (subEl) subEl.textContent = subParts.length ? `${subParts.join(' · ')} · Toggle layers below to compare signals.` : 'Toggle Strategy & 13F Guru layers below.';
 
-        renderUsiLayerBar();
         renderUsiPerfStrip();
+        renderUsiLayerBar();
         renderUnifiedStockChart();
         renderUnifiedStockLedger();
         renderUnifiedStockFundamentals();
@@ -13403,6 +13453,7 @@
         day0: { cls: 'wb-badge-buy', lbl: '● Day-0' },
         fill: { cls: 'wb-badge-hold', lbl: '+ 5D Fill' },
         redeploy: { cls: 'wb-badge-trim', lbl: '↻ Redeploy' },
+        filing: { cls: 'wb-badge-hold', lbl: '◆ 13F Filing' },
       };
       const chips = rows.slice(0, 3).map((h) => `${escapeHtml(h.ticker)} ${Math.round(h.allocPct)}%`).join(' · ')
         + (rows.length > 3 ? ` +${rows.length - 3} more` : '');
@@ -13934,6 +13985,42 @@
       if (BUILTIN_NAME_FALLBACK.has(norm)) return true;
       return wbState.builtinStrategies.some((s) => String(s.name || '').trim().toLowerCase() === norm)
         || wbState.builtinPortfolios.some((p) => String(p.name || '').trim().toLowerCase() === norm);
+    }
+
+    // v13.77: ONE naming rule for Tab 1 Save as Sleeve (PIT + 13F), Tab 2 Save as New and Tab 2 / Tab 1 Overwrite.
+    // Names are unique case-insensitively across ALL saved items (strategies, 13F sleeves, portfolios); built-in names are reserved and never auto-suffixed;
+    // a 13F sleeve can never replace a PIT strategy (or vice versa). mode 'new' blocks any existing name; mode 'overwrite' allows replacing a same-kind item.
+    const SAVE_BUILTIN_MSG = 'This is a reserved built-in preset name. Choose a different name.';
+    function savedItemKind(item) {
+      if (Array.isArray(item?.sleeves) && item.sleeves.length > 1) return 'portfolio';
+      return item?.sleeves?.[0]?.strategy?.kind === 'guru13f' ? 'guru13f' : 'pit';
+    }
+    function validateAndResolveSaveName(rawName, kind, { mode = 'new' } = {}) {
+      const name = String(rawName || '').trim();
+      if (!name) return { ok: false, code: 'empty', name, message: 'Enter a name first.' };
+      if (isBuiltinStrategyName(name)) return { ok: false, code: 'builtin', name, message: SAVE_BUILTIN_MSG };
+      const norm = name.toLowerCase();
+      const existing = wbState.customSaved.find((x) => String(x.name || '').trim().toLowerCase() === norm) || null;
+      if (!existing) return { ok: true, name, existing: null };
+      const exKind = savedItemKind(existing);
+      const kindLbl = { pit: 'PIT strategy', guru13f: '13F sleeve', portfolio: 'portfolio' };
+      if (exKind !== kind) {
+        return { ok: false, code: 'kind', name, existing, message: `Name exists as a saved ${kindLbl[exKind]} - choose another (a ${kindLbl[kind]} cannot overwrite it).` };
+      }
+      if (mode === 'overwrite') return { ok: true, name: existing.name, existing };
+      return { ok: false, code: 'exists', name, existing, message: 'Name exists - choose another or Overwrite.' };
+    }
+    // Inline, accessible message (never window.alert). prefix: 'wb' | 'pit' | 'guru13f'
+    function showSaveNameMsg(prefix, text, { overwriteName = null } = {}) {
+      const wrap = document.getElementById(`${prefix}SaveNameWrap`);
+      const msg = document.getElementById(`${prefix}SaveNameMsg`);
+      const btn = document.getElementById(prefix === 'pit' ? 'pitOverwriteBtn' : `${prefix}OverwriteBtn`);
+      if (msg) msg.textContent = text || '';
+      if (wrap) wrap.style.display = text ? 'flex' : 'none';
+      if (btn && prefix !== 'pit') {
+        btn.style.display = overwriteName ? '' : 'none';
+        btn.dataset.overwriteName = overwriteName || '';
+      }
     }
 
     function renameSavedItem(id) {
@@ -14476,8 +14563,8 @@
       // Show Save as New / Overwrite bar whenever viewing an unsaved draft or after applying a tweak
       if (saveRow) {
         const isDraft = curPfId === 'draft' || Boolean(wbState.tweakAppliedLabel);
-        saveRow.style.display = isDraft ? 'flex' : 'none';
-        if (isDraft) {
+        saveRow.style.display = 'flex';
+        {
           const srcCustom = wbState.customSaved.find((x) => x.id === wbState.tweakSourceId);
           const baseName = (srcCustom?.name || data.portfolio?.name || 'Strategy').replace(/\s*\([^)]*\)\s*$/, '').trim();
           if (nameInp && wbState.tweakAppliedLabel) {
@@ -14487,12 +14574,9 @@
           }
           if (saveLbl) saveLbl.textContent = isMulti ? 'Save tweaked portfolio:' : 'Save tweaked strategy:';
           if (overBtn) {
-            if (srcCustom) {
-              overBtn.style.display = '';
-              overBtn.textContent = `↻ Overwrite "${srcCustom.name}"`;
-            } else {
-              overBtn.style.display = 'none';
-            }
+            overBtn.style.display = '';
+            overBtn.textContent = '↻ Overwrite';
+            overBtn.title = 'Replace the saved item whose name is typed here (or the saved item currently selected) with this setup. Keeps its id and notes.';
           }
         }
       }
@@ -14703,7 +14787,7 @@
       }
     }
 
-    function selectPitWindow(key) {
+    function selectPitWindow(key, fromUser = false) {
       const data = wbState.pitResult;
       if (!data) return;
       wbState.selectedRowKey = key;
@@ -14728,7 +14812,7 @@
           || (pf?.sleeves?.length === 1 && pf.sleeves[0]?.strategy?.kind === 'guru13f');
         const snapV = String(snapHorizonVal(r.years));
         const hzEl = document.getElementById(is13fActive ? 'guru13fHorizonSelect' : 'wbHorizonSelect');
-        if (hzEl && hzEl.value !== snapV && [...hzEl.options].some((o) => o.value === snapV)) {
+        if (fromUser && hzEl && hzEl.value !== snapV && [...hzEl.options].some((o) => o.value === snapV)) {
           hzEl.value = snapV;
           if (is13fActive) wbState.guru13fDirtyFromPit = true;
           else wbState.pitInlineDirtyFromPit = true;
@@ -14966,6 +15050,32 @@
       return JSON.stringify({ strategy, windowMode, horizonYears, taxRegime, benchmark });
     }
 
+    // v13.77: one writer for the tax regime. Copilot vocabulary none|pretax|us|india -> wb/13F selects use pretax, Tab 2 uses none.
+    // Silent (no change events): callers run the backtest themselves so exactly one run fires per action.
+    function setTaxRegimeEverywhere(regime) {
+      const r = String(regime || '').toLowerCase();
+      if (!['none', 'pretax', 'us', 'india'].includes(r)) return false;
+      const gross = r === 'none' || r === 'pretax';
+      const setIf = (id, v) => { const el = document.getElementById(id); if (el && [...el.options].some((o) => o.value === v)) el.value = v; };
+      setIf('wbTaxRegimeSelect', gross ? 'pretax' : r);
+      setIf('guru13fTaxSelect', gross ? 'pretax' : r);
+      setIf('pitTaxSelect', gross ? 'none' : r);
+      wbState.pitInlineDirtyFromPit = true;
+      wbState.guru13fDirtyFromPit = true;
+      if (typeof updateCollapsedSummaries === 'function') updateCollapsedSummaries();
+      if (typeof saveWorkbenchSession === 'function') saveWorkbenchSession();
+      return true;
+    }
+
+    // v13.77: Tab 1's horizon control is the single owner of the analysis period. Every entry into Tab 2 re-derives the preferred
+    // horizon row from it (PIT -> wbHorizonSelect, 13F -> guru13fHorizonSelect); Tab 2 auto-selection never writes back.
+    function setPreferredPitHorizonFromTab1(is13f) {
+      const hz = is13f
+        ? (document.getElementById('guru13fHorizonSelect')?.value || '5')
+        : (document.getElementById('wbHorizonSelect')?.value || '3');
+      wbState.preferPitHorizonLabel = fmtHorizonLbl(hz);
+    }
+
     function syncTab2FromTab1() {
       const sel = document.getElementById('pitPortfolioSelect');
       const pitTax = document.getElementById('pitTaxSelect');
@@ -14978,17 +15088,19 @@
         pfId = saved13f ? saved13f.id : 'draft-13f';
         const gTax = document.getElementById('guru13fTaxSelect')?.value || 'us';
         if (pitTax) pitTax.value = gTax === 'pretax' ? 'none' : gTax;
-        wbState.preferPitHorizonLabel = fmtHorizonLbl(document.getElementById('guru13fHorizonSelect')?.value || '5');
+        setPreferredPitHorizonFromTab1(true);
       } else {
         pfId = wbState.activeSavedId || 'draft';
         const wbTax = document.getElementById('wbTaxRegimeSelect')?.value || 'us';
         if (pitTax) pitTax.value = wbTax === 'pretax' ? 'none' : wbTax;
         const wbBm = document.getElementById('wbBenchmarkSelect')?.value || 'XLK';
         if (pitBm) pitBm.value = wbBm;
-        wbState.preferPitHorizonLabel = fmtHorizonLbl(document.getElementById('wbHorizonSelect')?.value || '3');
+        setPreferredPitHorizonFromTab1(false);
       }
       if (typeof syncDraftOptionLabel === 'function') syncDraftOptionLabel();
-      if (sel) {
+      if (wbState.keepTab2Portfolio) {
+        wbState.keepTab2Portfolio = false; // Copilot named an explicit portfolio for this run: do not overwrite it
+      } else if (sel) {
         const hasOpt = [...sel.options].some((o) => o.value === pfId);
         sel.value = hasOpt ? pfId : (wbState.builderMode === 'guru13f' ? 'draft-13f' : 'draft');
       }
@@ -15071,6 +15183,24 @@
       }
     }
 
+    // v13.77: the Action Board defaults to the exact rules shown in Tab 1 / Tab 2 (same resolver the Tab 2 backtest uses).
+    // Only a different portfolio chosen in the Tab 3 dropdown runs a built-in preset / saved item as stored.
+    function resolveLiveBoardPortfolio() {
+      const pfId = document.getElementById('liveBoardPortfolioSelect')?.value || 'draft';
+      if (wbState.liveBoardOverridePortfolio) {
+        const o = wbState.liveBoardOverridePortfolio;
+        return { portfolio: o, caption: `Using Tab 1 live rules: ${String(o.name || '13F Guru Clone').replace(/^🏛\s*/, '')}` };
+      }
+      const activeId = wbState.activeSavedId || 'draft';
+      if (pfId === 'draft' || pfId === activeId) {
+        const pf = resolveActiveTab2Portfolio(pfId);
+        return { portfolio: pf, caption: `Using Tab 1 live rules: ${pf?.name || 'Builder Draft'}${pfId === 'draft' ? ' (edited)' : ''}` };
+      }
+      const pf = resolvePortfolioById(pfId);
+      const isBuiltin = wbState.builtinPortfolios.some((p) => p.id === pfId) || wbState.builtinStrategies.some((x) => x.id === pfId);
+      return { portfolio: pf, caption: `${isBuiltin ? 'Built-in preset' : 'Saved portfolio'}: ${pf?.name || pfId}` };
+    }
+
     function syncLiveBoardFromActive() {
       const pfId = state.activeView === 'pit'
         ? (document.getElementById('pitPortfolioSelect')?.value || 'draft')
@@ -15078,7 +15208,7 @@
       wbState.liveBoardOverridePortfolio = pfId === 'draft-13f' ? readGuru13fPortfolioFromForm() : null;
       const sel = document.getElementById('liveBoardPortfolioSelect');
       if (sel && pfId !== 'draft-13f' && [...sel.options].some((o) => o.value === pfId)) sel.value = pfId;
-      const portfolio = wbState.liveBoardOverridePortfolio || resolvePortfolioById(sel?.value || pfId);
+      const { portfolio } = resolveLiveBoardPortfolio();
       const sig = JSON.stringify(portfolio);
       if (!window._liveBoardLoaded || sig !== wbState.lastLiveBoardSig) {
         runLiveBoardUI();
@@ -15086,7 +15216,12 @@
     }
 
     var pitBtReqSeq = 0;
-    async function runPitBacktestUI() {
+    function runPitBacktestUI() {
+      const p = runPitBacktestUIImpl();
+      window._pitLastRunPromise = p;
+      return p;
+    }
+    async function runPitBacktestUIImpl() {
       const seq = ++pitBtReqSeq;
       const btn = document.getElementById('pitRunBtn');
       const cumBody = document.getElementById('pitCumTableBody');
@@ -15169,7 +15304,7 @@
           ).join('');
         }
         document.querySelectorAll('tr[data-pit-row]').forEach((tr) => {
-          tr.addEventListener('click', () => selectPitWindow(tr.dataset.pitRow));
+          tr.addEventListener('click', () => selectPitWindow(tr.dataset.pitRow, true));
         });
         if (defaultKey) selectPitWindow(defaultKey);
       } catch (err) {
@@ -15185,8 +15320,9 @@
       const grid = document.getElementById('liveBoardGrid');
       const titleEl = document.getElementById('liveBoardTitle');
       const subEl = document.getElementById('liveBoardSub');
-      const pfId = document.getElementById('liveBoardPortfolioSelect')?.value || 'draft';
-      const portfolio = wbState.liveBoardOverridePortfolio || resolvePortfolioById(pfId);
+      const captionEl = document.getElementById('liveBoardCaption');
+      const { portfolio, caption } = resolveLiveBoardPortfolio();
+      if (captionEl) captionEl.textContent = caption;
       if (!grid) return;
       grid.innerHTML = `<div class="wb-card"><div class="wb-card-sub">⟳ Evaluating today's live triggers...</div></div>`;
       try {
@@ -15344,8 +15480,35 @@
         const defaultSleeveName = `🏛 ${mgrLabel} 13F · ${ruleLbl} (${scopeLbl}${wtLbl}${ovLbl})`;
         const entered = window.prompt('Name for this 13F Guru sleeve:', defaultSleeveName);
         if (entered === null) return;
-        let sleeveName = entered.trim() || defaultSleeveName;
-        if (isBuiltinStrategyName(sleeveName)) sleeveName = `${sleeveName} (Custom)`;
+        const v13 = validateAndResolveSaveName(entered.trim() || defaultSleeveName, 'guru13f', { mode: 'new' });
+        if (!v13.ok) {
+          showSaveNameMsg('guru13f', v13.message, { overwriteName: v13.code === 'exists' ? v13.existing.name : null });
+          return;
+        }
+        save13fSleeve(v13.name, null);
+      });
+      document.getElementById('guru13fOverwriteBtn')?.addEventListener('click', () => {
+        const target = document.getElementById('guru13fOverwriteBtn')?.dataset.overwriteName || '';
+        const v = validateAndResolveSaveName(target, 'guru13f', { mode: 'overwrite' });
+        if (!v.ok || !v.existing) { showSaveNameMsg('guru13f', v.message || 'Nothing to overwrite.'); return; }
+        if (!window.confirm(`Overwrite saved 13F sleeve "${v.existing.name}" with the current 13F settings? Its id and notes are kept.`)) return;
+        save13fSleeve(v.existing.name, v.existing.id);
+      });
+      function save13fSleeve(sleeveName, overwriteId) {
+        const managerId = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
+        const weighting = document.getElementById('guru13fWeightSelect')?.value || '13f';
+        const topN = Number(document.getElementById('guru13fTopNSelect')?.value ?? 15);
+        const entryFilter = document.getElementById('guru13fEntryFilterSelect')?.value || 'all';
+        const trimRawSave = document.getElementById('guru13fTrimPctSelect')?.value || 'off';
+        const slRawSave = document.getElementById('guru13fStopLossPctSelect')?.value || 'off';
+        const trimOnSave = trimRawSave !== 'off';
+        const stopLossEnabled = slRawSave !== 'off';
+        const overlay = trimOnSave ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
+        const trimPct = trimOnSave ? Number(trimRawSave) : (wbState.guru13fLastTrimPct || 35);
+        const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
+        const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
+        const stopLossPct = stopLossEnabled ? Number(slRawSave) : (wbState.guru13fLastStopPct || 15);
+        showSaveNameMsg('guru13f', '');
         const stratObj = {
           id: `13f-custom-${Date.now().toString(36)}`,
           name: sleeveName,
@@ -15354,10 +15517,7 @@
         };
         const carriedNotes = loadNotesForId(getActiveNotesKey());
         const prevNotesKey = getActiveNotesKey();
-        const existingIdx = wbState.customSaved.findIndex((x) =>
-          String(x.name || '').trim().toLowerCase() === sleeveName.toLowerCase()
-          && ((x.sleeves?.length || 1) === 1)
-        );
+        const existingIdx = overwriteId ? wbState.customSaved.findIndex((x) => x.id === overwriteId) : -1;
         if (existingIdx >= 0) {
           stratObj.id = wbState.customSaved[existingIdx].id;
           wbState.customSaved[existingIdx] = { id: stratObj.id, name: sleeveName, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: stratObj }] };
@@ -15365,14 +15525,14 @@
           wbState.customSaved.unshift({ id: stratObj.id, name: sleeveName, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: stratObj }] });
         }
         wbState.activeSavedId = stratObj.id;
-        commitNotesOnSave(stratObj.id, carriedNotes, prevNotesKey);
+        commitNotesOnSave(stratObj.id, (existingIdx >= 0 && loadNotesForId(stratObj.id)) ? loadNotesForId(stratObj.id) : carriedNotes, prevNotesKey);
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
         renderMultiSleeveRows();
         syncDraftOptionLabel();
         const statusEl = document.getElementById('guru13fStatus');
-        if (statusEl) statusEl.textContent = `✓ Saved "${sleeveName}" — now selectable as a sleeve in Multi-Sleeve Portfolio & Tab 2 PIT Backtest Lab!`;
-      });
+        if (statusEl) statusEl.textContent = `✓ ${existingIdx >= 0 ? 'Overwrote' : 'Saved'} "${sleeveName}" — now selectable as a sleeve in Multi-Sleeve Portfolio & Tab 2 PIT Backtest Lab!`;
+      }
       const onGuru13fControlEdited = () => {
         updateCollapsedSummaries();
         const gTax = document.getElementById('guru13fTaxSelect')?.value || 'us';
@@ -15433,9 +15593,26 @@
         const curName = (document.getElementById('wbStrategyName')?.value || 'Custom Waterfall Strategy').trim();
         const entered = window.prompt('Name for this PIT Waterfall strategy sleeve:', curName);
         if (entered === null) return;
+        const wantName = entered.trim() || curName;
+        const v = validateAndResolveSaveName(wantName, 'pit', { mode: 'new' });
+        if (!v.ok) {
+          showSaveNameMsg('wb', v.message, { overwriteName: v.code === 'exists' ? v.existing.name : null });
+          return;
+        }
+        showSaveNameMsg('wb', '');
         const nameEl = document.getElementById('wbStrategyName');
-        if (nameEl) nameEl.value = entered.trim() || curName;
-        if (typeof window.__wbSaveCurrentStrategy === 'function') window.__wbSaveCurrentStrategy(false);
+        if (nameEl) nameEl.value = v.name;
+        if (typeof window.__wbSaveCurrentStrategy === 'function') window.__wbSaveCurrentStrategy(false, { mode: 'new' });
+      });
+      document.getElementById('wbOverwriteBtn')?.addEventListener('click', () => {
+        const target = document.getElementById('wbOverwriteBtn')?.dataset.overwriteName || '';
+        const v = validateAndResolveSaveName(target, 'pit', { mode: 'overwrite' });
+        if (!v.ok || !v.existing) { showSaveNameMsg('wb', v.message || 'Nothing to overwrite.'); return; }
+        if (!window.confirm(`Overwrite saved strategy "${v.existing.name}" with the current Tab 1 rules? Its id and notes are kept.`)) return;
+        const nameEl = document.getElementById('wbStrategyName');
+        if (nameEl) nameEl.value = v.existing.name;
+        showSaveNameMsg('wb', '');
+        if (typeof window.__wbSaveCurrentStrategy === 'function') window.__wbSaveCurrentStrategy(false, { mode: 'overwrite', keepNotes: true });
       });
       document.getElementById('wbPitOpenLabBtn')?.addEventListener('click', () => {
         goToPit();
@@ -15578,38 +15755,32 @@
           String(x.name || '').trim().toLowerCase() === norm && (x.sleeves?.length || 1) === 1
         );
         if (existingCustom) {
-          hintEl.textContent = `Clicking Save overwrites your saved strategy "${existingCustom.name}".`;
+          hintEl.textContent = `"${existingCustom.name}" already exists - Save as Sleeve will ask you to choose another name or Overwrite.`;
         } else if (isBuiltinStrategyName(raw)) {
-          const customTarget = `${raw} (Custom)`;
-          const existsTarget = wbState.customSaved.some((x) =>
-            String(x.name || '').trim().toLowerCase() === customTarget.toLowerCase() && (x.sleeves?.length || 1) === 1
-          );
-          hintEl.textContent = existsTarget
-            ? `Built-in preset is locked — overwrites "${customTarget}".`
-            : `Built-in preset is locked — saves as "${customTarget}".`;
+          hintEl.textContent = SAVE_BUILTIN_MSG;
         } else {
           hintEl.textContent = 'Saves as a new custom strategy (selectable in Multi-Sleeve & Copilot).';
         }
       }
       document.getElementById('wbStrategyName')?.addEventListener('input', syncSaveStrategyHint);
 
-      const saveCurrentItem = (isMulti) => {
+      const saveCurrentItem = (isMulti, { mode = 'overwrite', keepNotes = false } = {}) => {
         const pf = readPortfolioConfigFromForm();
-        let finalName = String(pf.name || '').trim() || (isMulti ? 'Custom Portfolio' : 'Custom Strategy');
-        if (!isMulti && isBuiltinStrategyName(finalName)) {
-          finalName = `${finalName} (Custom)`;
-          const nameInput = document.getElementById('wbStrategyName');
-          if (nameInput) nameInput.value = finalName;
+        const wantName = String(pf.name || '').trim() || (isMulti ? 'Custom Portfolio' : 'Custom Strategy');
+        const v = validateAndResolveSaveName(wantName, isMulti ? 'portfolio' : 'pit', { mode });
+        const stElv = document.getElementById(isMulti ? 'wbPortfolioStatus' : 'wbBuilderStatus');
+        if (!v.ok) {
+          if (stElv) stElv.textContent = `⚠ ${v.message}`;
+          if (!isMulti) showSaveNameMsg('wb', v.message, { overwriteName: v.code === 'exists' ? v.existing.name : null });
+          return;
         }
+        const finalName = v.name;
         pf.name = finalName;
         if (!isMulti && pf.sleeves?.[0]?.strategy) pf.sleeves[0].strategy.name = finalName;
         const normName = finalName.toLowerCase();
         const carriedNotes = loadNotesForId(getActiveNotesKey());
         const prevNotesKey = getActiveNotesKey();
-        const existingIdx = wbState.customSaved.findIndex((x) =>
-          String(x.name || '').trim().toLowerCase() === normName
-          && ((x.sleeves?.length || 1) > 1) === isMulti
-        );
+        const existingIdx = wbState.customSaved.findIndex((x) => String(x.name || '').trim().toLowerCase() === normName);
         let savedId;
         let verb = 'Saved new';
         if (existingIdx >= 0) {
@@ -15621,11 +15792,11 @@
           wbState.customSaved.unshift({ ...pf, id: savedId });
         }
         wbState.activeSavedId = savedId;
-        commitNotesOnSave(savedId, carriedNotes, prevNotesKey);
+        commitNotesOnSave(savedId, (keepNotes && loadNotesForId(savedId)) ? loadNotesForId(savedId) : carriedNotes, prevNotesKey);
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
         syncDraftOptionLabel();
-        if (!isMulti) syncSaveStrategyHint();
+        if (!isMulti) { syncSaveStrategyHint(); showSaveNameMsg('wb', ''); }
         const stEl = document.getElementById(isMulti ? 'wbPortfolioStatus' : 'wbBuilderStatus');
         if (stEl) stEl.textContent = `✓ ${verb} ${isMulti ? 'portfolio' : 'strategy'} "${finalName}".`;
       };
@@ -15768,8 +15939,8 @@
             layerChanged = true;
           }
           if (layerChanged) {
-            renderUsiLayerBar();
             renderUsiPerfStrip();
+            renderUsiLayerBar();
             renderUnifiedStockChart();
             renderUnifiedStockFundamentals();
           }
@@ -15796,60 +15967,72 @@
         wbState.baselineResult = null;
         if (wbState.selectedRowKey) selectPitWindow(wbState.selectedRowKey);
       });
-      document.getElementById('pitSaveAsNewBtn')?.addEventListener('click', () => {
-        const nameInp = document.getElementById('pitSaveTweakName');
-        const desiredName = String(nameInp?.value || '').trim();
-        if (!desiredName) return;
-        const isMulti = wbState.builderMode === 'multi';
-        const pf = readPortfolioConfigFromForm();
-        pf.name = desiredName;
-        if (!isMulti && pf.sleeves?.[0]?.strategy) pf.sleeves[0].strategy.name = desiredName;
-        const savedId = `${isMulti ? 'pf' : 'strat'}-${Date.now().toString(36)}`;
+      // v13.77 Tab 2 save bar: Save as New and Overwrite share validateAndResolveSaveName with Tab 1 / 13F.
+      const pitSaveTarget = () => {
+        // Item currently displayed in Tab 2 = exact config the user sees (resolveActiveTab2Portfolio), not the hidden Tab 1 form.
+        const curPfId = document.getElementById('pitPortfolioSelect')?.value || 'draft';
+        const pf = JSON.parse(JSON.stringify(resolveActiveTab2Portfolio(curPfId)));
+        const kind = savedItemKind(pf);
+        return { curPfId, pf, kind };
+      };
+      const pitFinishSave = (pf, savedId, name, { isNew }) => {
+        pf.name = name;
+        if (pf.sleeves?.length === 1 && pf.sleeves[0]?.strategy) {
+          pf.sleeves[0].strategy.name = name;
+          if (pf.sleeves[0].strategy.kind === 'guru13f') pf.sleeves[0].strategy.id = savedId;
+        }
         const carriedNotes = loadNotesForId(getActiveNotesKey());
         const prevNotesKey = getActiveNotesKey();
-        wbState.customSaved.unshift({ ...pf, id: savedId });
+        const idx = wbState.customSaved.findIndex((x) => x.id === savedId);
+        if (idx >= 0) wbState.customSaved[idx] = { ...pf, id: savedId };
+        else wbState.customSaved.unshift({ ...pf, id: savedId });
         wbState.activeSavedId = savedId;
-        commitNotesOnSave(savedId, carriedNotes, prevNotesKey);
+        commitNotesOnSave(savedId, (!isNew && loadNotesForId(savedId)) ? loadNotesForId(savedId) : carriedNotes, prevNotesKey);
         wbState.tweakSourceId = savedId;
         wbState.tweakAppliedLabel = null;
-        if (isMulti) {
+        if (pf.sleeves?.length > 1) {
           const el = document.getElementById('wbPortfolioName');
-          if (el) el.value = desiredName;
-        } else {
+          if (el) el.value = name;
+        } else if (pf.sleeves?.[0]?.strategy?.kind !== 'guru13f') {
           const el = document.getElementById('wbStrategyName');
-          if (el) el.value = desiredName;
+          if (el) el.value = name;
         }
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
         syncDraftOptionLabel();
         const sel = document.getElementById('pitPortfolioSelect');
         if (sel) sel.value = savedId;
+        showSaveNameMsg('pit', '');
         const lbl = document.getElementById('pitSaveTweakLabel');
-        if (lbl) lbl.textContent = `✓ Saved as "${desiredName}"!`;
+        if (lbl) lbl.textContent = isNew ? `✓ Saved as "${name}"!` : `✓ Overwrote "${name}"!`;
+      };
+      document.getElementById('pitSaveAsNewBtn')?.addEventListener('click', () => {
+        const nameInp = document.getElementById('pitSaveTweakName');
+        const { pf, kind } = pitSaveTarget();
+        const v = validateAndResolveSaveName(nameInp?.value, kind, { mode: 'new' });
+        if (!v.ok) { showSaveNameMsg('pit', v.message); return; }
+        const savedId = `${kind === 'portfolio' ? 'pf' : 'strat'}-${Date.now().toString(36)}`;
+        pitFinishSave(pf, savedId, v.name, { isNew: true });
       });
       document.getElementById('pitOverwriteBtn')?.addEventListener('click', () => {
-        const targetId = wbState.tweakSourceId;
-        const idx = wbState.customSaved.findIndex((x) => x.id === targetId);
-        if (idx < 0) return;
-        const origName = wbState.customSaved[idx].name;
-        const isMulti = wbState.builderMode === 'multi';
-        const pf = readPortfolioConfigFromForm();
-        pf.name = origName;
-        if (!isMulti && pf.sleeves?.[0]?.strategy) pf.sleeves[0].strategy.name = origName;
-        const carriedNotes = loadNotesForId(getActiveNotesKey());
-        const prevNotesKey = getActiveNotesKey();
-        wbState.customSaved[idx] = { ...pf, id: targetId };
-        wbState.activeSavedId = targetId;
-        commitNotesOnSave(targetId, carriedNotes, prevNotesKey);
-        wbState.tweakAppliedLabel = null;
-        persistCustomSavedStrategies();
-        renderCustomSavedPillsAndSelects();
-        syncDraftOptionLabel();
-        const sel = document.getElementById('pitPortfolioSelect');
-        if (sel) sel.value = targetId;
-        const lbl = document.getElementById('pitSaveTweakLabel');
-        if (lbl) lbl.textContent = `✓ Overwrote "${origName}"!`;
+        const nameInp = document.getElementById('pitSaveTweakName');
+        const { curPfId, pf, kind } = pitSaveTarget();
+        const typed = String(nameInp?.value || '').trim();
+        let target = null;
+        if (typed) {
+          const v = validateAndResolveSaveName(typed, kind, { mode: 'overwrite' });
+          if (!v.ok) { showSaveNameMsg('pit', v.message); return; }
+          target = v.existing;
+        }
+        if (!target) {
+          const src = wbState.customSaved.find((x) => x.id === curPfId) || wbState.customSaved.find((x) => x.id === wbState.tweakSourceId);
+          if (src && savedItemKind(src) === kind) target = src;
+        }
+        if (!target) { showSaveNameMsg('pit', 'Nothing to overwrite - type the exact name of a saved item of the same type.'); return; }
+        if (!window.confirm(`Overwrite saved "${target.name}" with the current Tab 2 setup? Its id and notes are kept.`)) return;
+        pitFinishSave(pf, target.id, target.name, { isNew: false });
       });
+      document.getElementById('pitSaveTweakName')?.addEventListener('input', () => showSaveNameMsg('pit', ''));
       document.getElementById('pitAskCopilotRowBtn')?.addEventListener('click', () => {
         const lbl = wbState.selectedRowObj?.label || '5Y';
         setCopilotOpen(true);
@@ -16100,6 +16283,7 @@
             }
             setActiveView(targetView);
           }
+          if (targetView === 'pit') setPreferredPitHorizonFromTab1(wbState.builderMode === 'guru13f');
         }
       } finally {
         wbState.restoringSession = false;
