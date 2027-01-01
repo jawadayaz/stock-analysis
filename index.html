@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.74)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.75)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1251,15 +1251,16 @@
         display: none;
       }
       .workspace-tabs { width: 100%; }
-      .ws-btn {
+      .workspace-tabs .ws-btn {
         padding: 8px 6px;
+        min-height: 38px;
         font-size: 12px;
         flex: 1 1 0;
         min-width: 0;
         justify-content: center;
       }
-      .ws-long { display: none; }
-      .ws-short { display: inline; }
+      .ws-btn .ws-long { display: none; }
+      .ws-btn .ws-short { display: inline; }
       #wsContextHint,
       #wbModeDesc {
         display: none;
@@ -1681,6 +1682,7 @@
     .usi-perf-val { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.2; white-space: nowrap; }
     .usi-perf-sub { font-size: 10px; color: var(--ink-secondary); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     @media (max-width: 640px) { .usi-perf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .usi-perf-sub.usi-sub-wrap, .usi-score-item .sub.usi-sub-wrap { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
     .usi-funda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
     .usi-funda-kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
     .usi-funda-kpi .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary); }
@@ -1766,7 +1768,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.74</span>
+        <span class="version-badge" id="versionBadge">v13.75</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -3070,7 +3072,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.74</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.75</strong></div>
     </footer>
   </div>
 
@@ -3160,7 +3162,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.74";
+    const APP_VERSION = "v13.75";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -11801,6 +11803,7 @@
           bhMaxDrawdownPct: bh.maxDrawdownPct,
           edgeVsBhPct: notHeld ? null : Math.round(((layer.returnPct ?? 0) - (bh.returnPct ?? 0)) * 10) / 10,
           daysHeld: layer.daysHeld,
+          overlayEventCount: (layer.overlayEvents || []).length,
         });
       }
 
@@ -11847,17 +11850,18 @@
           </button>`;
         }
         const retCls = h.returnPct >= 0 ? 'wb-pos' : 'wb-neg';
-        const noOverlayTrades = res.isAnyLayerOn && !res.hasBaseFilter && usiState.showParabolic && !usiState.showStopLoss
-          && !(res.chartOverlayEvents || []).length && Math.abs(Number(h.edgeVsBhPct) || 0) < 0.05;
+        const overlayOn = Boolean(usiState.showParabolic || usiState.showStopLoss);
+        const noOverlayTrades = overlayOn && !(h.overlayEventCount > 0) && Math.abs(Number(h.edgeVsBhPct) || 0) < 0.05;
+        const noOvName = usiState.showParabolic && usiState.showStopLoss ? 'Trim / Stop' : (usiState.showStopLoss ? 'Stop-Loss' : 'Parabolic Trim');
         const subHtml = noOverlayTrades
-          ? `Parabolic Trim: no trims triggered · B&amp;H ${fmtS(h.bhReturnPct)}`
+          ? `${noOvName}: ${usiState.showParabolic && !usiState.showStopLoss ? 'no trims triggered' : 'not triggered'} · B&amp;H ${fmtS(h.bhReturnPct)}`
           : res.isAnyLayerOn
           ? `<span class="${h.edgeVsBhPct >= 0 ? 'wb-pos' : 'wb-neg'}" style="font-weight:700;">${fmtS(h.edgeVsBhPct)}</span> vs B&amp;H (${fmtS(h.bhReturnPct)})`
           : `Buy &amp; Hold · Pre ${fmtS(h.preTaxReturnPct)}`;
         return `<button type="button" class="usi-perf-card ${isAct ? 'active' : ''}" data-usi-horizon="${h.years}" title="Click to zoom chart to trailing ${h.years}Y (${escapeHtml(h.startDate)} → ${escapeHtml(h.endDate)})">
           <div class="usi-perf-top"><span class="yr">${h.years}Y${isAct ? ' ●' : ''}</span><span>DD ${h.maxDrawdownPct.toFixed(1)}%</span></div>
           <div class="usi-perf-val ${retCls}">${fmtS(h.returnPct)}</div>
-          <div class="usi-perf-sub">${subHtml}</div>
+          <div class="usi-perf-sub${noOverlayTrades ? ' usi-sub-wrap' : ''}">${subHtml}</div>
         </button>`;
       }).join('');
       const modeHint = res.hasBaseFilter ? 'Binary In/Out + 4.5% cash' : 'Standalone + 4.5% cash';
@@ -12474,7 +12478,7 @@
               <div class="usi-score-item">
                 <div class="lbl">P/E · PEG · 200D</div>
                 <div class="val">${f.peTTM != null ? `${f.peTTM}x` : '—'} · PEG ${f.peg ?? '—'}</div>
-                <div class="sub">200D ${fmtP(f.ext200Pct)} · P/S Pct ${f.psPct2y != null ? `${f.psPct2y}%` : '—'}</div>
+                <div class="sub usi-sub-wrap">200D ${fmtP(f.ext200Pct)} · P/S Pct ${f.psPct2y != null ? `${f.psPct2y}%` : '—'}</div>
               </div>
             </div>
           </div>
