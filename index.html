@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.72)</title>
+  <meta name="theme-color" content="#f8fafc" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.73)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1247,11 +1250,16 @@
       .workspace-tabs::-webkit-scrollbar {
         display: none;
       }
+      .workspace-tabs { width: 100%; }
       .ws-btn {
-        padding: 8px 10px;
+        padding: 8px 6px;
         font-size: 12px;
-        flex-shrink: 0;
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
       }
+      .ws-long { display: none; }
+      .ws-short { display: inline; }
       #wsContextHint,
       #wbModeDesc {
         display: none;
@@ -1291,6 +1299,7 @@
       gap: 6px;
     }
 
+    .ws-short { display: none; }
     .ws-btn:hover {
       color: var(--ink);
     }
@@ -1486,6 +1495,9 @@
       }
     }
     /* Option B — Signal Recipe Builder (Visual Weight Bar + Compact Factor Cards) */
+    .recipe-head > div { min-width: 0; max-width: 100%; }
+    .recipe-head .sc-switch { flex-wrap: wrap; max-width: 100%; }
+    .recipe-head .sc-switch button { white-space: normal; text-align: left; }
     .recipe-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .recipe-bar { display: flex; height: 11px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border-strong); background: #f1f5f9; margin: 10px 0 11px; }
     .recipe-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 10px; }
@@ -1722,13 +1734,15 @@
     .wf-stage-badge { font-size: 9px; font-weight: 800; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 4px; padding: 0 4px; line-height: 1.4; flex-shrink: 0; }
     .wf-stage-badge.exit { color: #b45309; background: #fffbeb; border-color: #fde68a; }
     .wf-stage-badge.off { color: var(--ink-secondary); background: #f1f5f9; border-color: var(--border); }
-    .wf-arrow { position: absolute; right: -9px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; border-radius: 999px; background: #fff; border: 1px solid var(--border-strong); color: #0f766e; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); pointer-events: none; }
+    .wf-pair:has(> .wf-arrow) { padding-right: 24px; }
+    .wf-arrow { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; border-radius: 999px; background: #fff; border: 1px solid var(--border-strong); color: #0f766e; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); pointer-events: none; }
     .wf-arrow.exit { color: #b45309; }
     .wf-pair select.wf-sub-select { height: 30px; font-size: 11.5px; font-weight: 600; color: #334155; }
     .wf-pair select:disabled { opacity: 0.65; cursor: not-allowed; background: #f1f5f9; color: #94a3b8; }
     @media (max-width: 960px) {
       .wb-ctrl-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .wf-arrow { display: none; }
+      .wf-pair:has(> .wf-arrow) { padding-right: 8px; }
     }
     @media (max-width: 820px) {
       .wb-steps-grid, .wb-kpi-grid, .wb-board-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1752,7 +1766,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.72</span>
+        <span class="version-badge" id="versionBadge">v13.73</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1770,9 +1784,9 @@
     <!-- Primary 3-Tab Strategy Workbench Navigation -->
     <nav class="workspace-nav" aria-label="Primary Workspace">
       <div class="workspace-tabs" id="workspaceTabs" role="tablist">
-        <button type="button" class="ws-btn active" data-ws-view="builder" role="tab">1. Strategy &amp; Portfolio Builder</button>
-        <button type="button" class="ws-btn" data-ws-view="pit" role="tab">2. PIT Backtest Lab</button>
-        <button type="button" class="ws-btn" data-ws-view="live" id="wsLiveBtn" role="tab">3. Live Monitor &amp; Deep-Dive</button>
+        <button type="button" class="ws-btn active" data-ws-view="builder" role="tab" aria-label="1. Strategy &amp; Portfolio Builder" title="1. Strategy &amp; Portfolio Builder"><span class="ws-long">1. Strategy &amp; Portfolio Builder</span><span class="ws-short">1 Build</span></button>
+        <button type="button" class="ws-btn" data-ws-view="pit" role="tab" aria-label="2. PIT Backtest Lab" title="2. PIT Backtest Lab"><span class="ws-long">2. PIT Backtest Lab</span><span class="ws-short">2 Backtest</span></button>
+        <button type="button" class="ws-btn" data-ws-view="live" id="wsLiveBtn" role="tab" aria-label="3. Live Monitor &amp; Deep-Dive" title="3. Live Monitor &amp; Deep-Dive"><span class="ws-long">3. Live Monitor &amp; Deep-Dive</span><span class="ws-short">3 Live</span></button>
       </div>
       <div id="wsContextHint" style="font-size:12px;color:var(--ink-secondary);padding-bottom:8px;">
         Build a strategy or sleeve portfolio -> Backtest zero-survivorship PIT (1Y–5Y + 2022–2026) -> Check today's actions &amp; 3-Stage Waterfall Deep-Dive.
@@ -1797,7 +1811,7 @@
       <div class="field">
         <label for="benchmarkSelect">Benchmark Index</label>
         <select id="benchmarkSelect">
-          <option value="">Auto (NASDAQ-100 / S&amp;P 500)</option>
+          <option value="">Auto (NDX / S&amp;P)</option>
           <option value="^NDX">NASDAQ-100 (^NDX)</option>
           <option value="^GSPC">S&amp;P 500 (^GSPC)</option>
         </select>
@@ -3056,7 +3070,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.72</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.73</strong></div>
     </footer>
   </div>
 
@@ -3146,7 +3160,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.72";
+    const APP_VERSION = "v13.73";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -8369,7 +8383,7 @@
                           ${r.capexPass ? `<span class="badge" style="margin-left:4px;font-size:10px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;" title="Operating margin dipped during strong ≥15% revenue acceleration (CapEx growth investment)">⚡ CapEx Pass</span>` : ''}
                           ${r.stretchedEntry ? `<span class="badge badge-warn" style="margin-left:4px;font-size:10px;">⚠ Extended</span>` : ''}
                         </td>
-                        <td class="num"><strong>${r.score}</strong></td>
+                        <td class="num"><strong>${r.score != null && Number.isFinite(Number(r.score)) ? r.score : '—'}</strong></td>
                         <td class="num">$${r.close.toFixed(2)}</td>
                         <td class="num ${r.dd52Pct != null && r.dd52Pct <= -15 ? 'neg' : ''}">${r.dd52Pct != null ? `<strong>${r.dd52Pct.toFixed(1)}%</strong>` : '—'}</td>
                         <td class="num">
@@ -11833,7 +11847,11 @@
           </button>`;
         }
         const retCls = h.returnPct >= 0 ? 'wb-pos' : 'wb-neg';
-        const subHtml = res.isAnyLayerOn
+        const noOverlayTrades = res.isAnyLayerOn && !res.hasBaseFilter && usiState.showParabolic && !usiState.showStopLoss
+          && !(res.chartOverlayEvents || []).length && Math.abs(Number(h.edgeVsBhPct) || 0) < 0.05;
+        const subHtml = noOverlayTrades
+          ? `Parabolic Trim: no trims triggered · B&amp;H ${fmtS(h.bhReturnPct)}`
+          : res.isAnyLayerOn
           ? `<span class="${h.edgeVsBhPct >= 0 ? 'wb-pos' : 'wb-neg'}" style="font-weight:700;">${fmtS(h.edgeVsBhPct)}</span> vs B&amp;H (${fmtS(h.bhReturnPct)})`
           : `Buy &amp; Hold · Pre ${fmtS(h.preTaxReturnPct)}`;
         return `<button type="button" class="usi-perf-card ${isAct ? 'active' : ''}" data-usi-horizon="${h.years}" title="Click to zoom chart to trailing ${h.years}Y (${escapeHtml(h.startDate)} → ${escapeHtml(h.endDate)})">
@@ -11900,15 +11918,17 @@
           ? `◆ Parabolic -100% Exit (≥+${usiState.trimStretch50Pct}% 50D)`
           : `◆ Parabolic -${usiState.trimPct}% Trim (≥+${usiState.trimStretch50Pct}% 50D)`;
         const slLbl = `✕ Stop-Loss -${usiState.stopLossPct}% (${usiState.stopLossType === 'fixed' ? 'Fixed' : 'Trail'})`;
+        const slChip = usiState.stopLossEnabled ? `
+          <label class="usi-layer-pill ${usiState.showStopLoss ? 'active-stop' : ''}" title="Toggle Hard Stop-Loss Exit independently (on 13F, Strategy, or standalone B&amp;H)">
+            <input type="checkbox" id="usiToggleStopLoss" ${usiState.showStopLoss ? 'checked' : ''} />
+            <span>${slLbl}</span>
+          </label>` : '';
         html += `
           <label class="usi-layer-pill ${usiState.showParabolic ? 'active-parabolic' : ''}" title="Toggle Parabolic Trim &amp; Re-Entry independently (on 13F, Strategy, or standalone B&amp;H)">
             <input type="checkbox" id="usiToggleParabolic" ${usiState.showParabolic ? 'checked' : ''} />
             <span>${trimLbl}</span>
           </label>
-          <label class="usi-layer-pill ${usiState.showStopLoss ? 'active-stop' : ''}" title="Toggle Hard Stop-Loss Exit independently (on 13F, Strategy, or standalone B&amp;H)">
-            <input type="checkbox" id="usiToggleStopLoss" ${usiState.showStopLoss ? 'checked' : ''} />
-            <span>${slLbl}</span>
-          </label>
+          ${slChip}
         `;
       }
 
@@ -12276,7 +12296,7 @@
         all: `All (${counts.all})`,
         strategy: `Strategy (${counts.strategy})`,
         guru: `13F Filings (${counts.guru})`,
-        overlay: `Trim / Stop Overlay (${counts.overlay})`,
+        overlay: `${usiState.stopLossEnabled ? (usiState.showParabolic ? 'Trim / Stop' : 'Stop-Loss') : 'Parabolic'} Overlay (${counts.overlay})`,
       };
       document.querySelectorAll('#usiLedgerFilters [data-usi-ledger]').forEach((b) => {
         const k = b.dataset.usiLedger;
@@ -14246,7 +14266,7 @@
             ${tickerCell(r, i)}
             ${includeScoreTag ? (isWfPicks
               ? `<td style="white-space:nowrap;"><span class="wb-badge wb-badge-buy" style="font-size:10.5px;">${escapeHtml(r.stageSummary || r.tag || 'WF ✓')}</span></td>`
-              : `<td><strong>${r.score}</strong></td>`) : ''}
+              : `<td><strong>${r.score != null && Number.isFinite(Number(r.score)) ? r.score : '—'}</strong></td>`) : ''}
             ${cols.map((c) => `<td class="${c.cls ? c.cls(r) : ''}">${c.render(r)}</td>`).join('')}
             ${includeScoreTag ? (isWfPicks ? `<td style="font-size:11px;color:var(--ink-secondary);">PIT MCap</td>` : tagCell(r)) : ''}
           </tr>
@@ -15163,12 +15183,11 @@
               <span class="wb-badge ${badgeCls}">${icon} ${title} (${items.length})</span>
             </div>
             ${items.length ? `<div class="wb-table-wrap"><table class="wb-table">
-              <thead><tr><th>Ticker</th><th>Score</th><th>Close</th><th>vs 50D</th><th style="text-align:left;">Reason</th></tr></thead>
+              <thead><tr><th>Ticker</th><th>Close</th><th>vs 50D</th><th style="text-align:left;">Reason</th></tr></thead>
               <tbody>
                 ${items.map((x) => `
                   <tr data-live-ticker="${escapeHtml(x.ticker)}">
                     <td><strong>${escapeHtml(x.ticker)}</strong></td>
-                    <td>${x.score}</td>
                     <td>$${x.close != null ? Number(x.close).toFixed(2) : '—'}</td>
                     <td class="${pctClass(x.ext50Pct)}">${fmtPctSigned(x.ext50Pct)}</td>
                     <td style="text-align:left;white-space:normal;font-size:11.5px;color:var(--ink-secondary);">${escapeHtml(x.reason)}</td>
