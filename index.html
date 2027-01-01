@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.75)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.76)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -431,6 +431,7 @@
     }
 
     /* Hero KPI Strip */
+    .asof-tag { display:inline-block; font-size:10.5px; font-weight:500; color:var(--ink-secondary); border:1px solid var(--border); border-radius:5px; padding:0 5px; margin-left:6px; white-space:nowrap; font-variant-numeric:tabular-nums; vertical-align:middle; }
     .forecaster-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1768,7 +1769,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.75</span>
+        <span class="version-badge" id="versionBadge">v13.76</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1914,13 +1915,13 @@
                   </select>
                 </div>
                 <select id="wbQuickUniverse" class="wf-sub-select" aria-label="Stock Universe" title="Zero-survivorship PIT pool or thematic universe">
-                  <option value="tech-pit" selected>Pure Tech PIT Pool (151)</option>
-                  <option value="tech-150">Current Top 150 Tech</option>
-                  <option value="tech-100">Current Top 100 Tech</option>
-                  <option value="ndx-100">NASDAQ-100 (100)</option>
-                  <option value="ai-semis">AI Semis (15)</option>
-                  <option value="cloud-cyber">Cloud &amp; Cyber (12)</option>
-                  <option value="mag-7">Magnificent 7 (7)</option>
+                  <option value="tech-pit" selected>Pure Tech PIT Pool</option>
+                  <option value="tech-150">Current Top Tech (extended)</option>
+                  <option value="tech-100">Current Top Tech (core)</option>
+                  <option value="ndx-100">NASDAQ Index Members</option>
+                  <option value="ai-semis">AI Semis</option>
+                  <option value="cloud-cyber">Cloud &amp; Cyber</option>
+                  <option value="mag-7">Magnificent 7</option>
                   <option value="custom">Custom Tickers...</option>
                 </select>
               </div>
@@ -2496,7 +2497,7 @@
           <div class="wb-card-head">
             <div>
               <div class="wb-card-title" id="wbScreenPreviewTitle">Today's Live Screen Preview</div>
-              <div class="wb-card-sub" id="wbScreenPreviewSub">Click any stock row to open the Unified Stock Inspector (Strategy + 13F Guru overlays, PIT Fundamentals &amp; Waterfall Deep-Dive).</div>
+              <div class="wb-card-sub" id="wbScreenPreviewSub">Click any stock row to open the Unified Stock Inspector (Strategy + 13F Guru overlays, PIT Fundamentals &amp; Waterfall Deep-Dive).<span id="wbScreenAsOfTag"></span></div>
             </div>
             <span class="wb-badge wb-badge-hold" id="wbScreenCountBadge">Loading...</span>
           </div>
@@ -2522,7 +2523,7 @@
                       <button type="button" class="wb-btn-secondary" id="spColCloseBtn" style="height:22px;font-size:10.5px;padding:0 7px;">✕</button>
                     </div>
                   </div>
-                  <div style="font-size:11px;color:var(--ink-secondary);margin-bottom:8px;">Ticker, Score, and Tag are always shown. Pick any columns from Fundamentals, Financials, or Technicals:</div>
+                  <div style="font-size:11px;color:var(--ink-secondary);margin-bottom:8px;">Ticker and Tag are always shown. Pick any columns from Fundamentals, Financials, or Technicals:</div>
                   <div id="spColGroups"></div>
                 </div>
               </div>
@@ -2533,7 +2534,7 @@
               <thead id="wbScreenPreviewHead">
                 <tr>
                   <th># · Ticker</th>
-                  <th>Score</th>
+                  <th>Stages</th>
                   <th>Close</th>
                   <th>MCap</th>
                   <th>52W Drop</th>
@@ -2771,7 +2772,7 @@
                   <th>PIT Tech EW</th>
                   <th id="pitBmColHdr1">XLK</th>
                   <th>Max DD (vs B&amp;H)</th>
-                  <th>Sharpe / Calmar</th>
+                  <th title="Calmar needs >=0.5Y window and |Max DD| > 0.5%">Sharpe / Calmar</th>
                   <th>ST / LT Tax</th>
                 </tr>
               </thead>
@@ -2802,7 +2803,7 @@
                   <th>PIT Tech EW</th>
                   <th id="pitBmColHdr2">XLK</th>
                   <th>Max DD (vs B&amp;H)</th>
-                  <th>Sharpe / Calmar</th>
+                  <th title="Calmar needs >=0.5Y window and |Max DD| > 0.5%">Sharpe / Calmar</th>
                   <th>ST / LT Tax</th>
                 </tr>
               </thead>
@@ -3072,7 +3073,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.75</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.76</strong></div>
     </footer>
   </div>
 
@@ -3162,7 +3163,45 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.75";
+    const APP_VERSION = "v13.76";
+    // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
+    const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
+
+    // Universe labels: counts come only from /api/pit/meta (wbState.meta.universes). Before meta loads, or if it fails, no numbers are shown.
+    const UNIVERSE_LABEL_DEFS = {
+      'tech-pit': { plain: 'Pure Tech PIT Pool', withN: (n) => `Pure Tech PIT Pool (${n})` },
+      'tech-150': { plain: 'Current Top Tech (extended)', withN: (n) => `Current Top 150 Tech (${n} with data)` },
+      'tech-100': { plain: 'Current Top Tech (core)', withN: (n) => `Current Top 100 Tech (${n} with data)` },
+      'ndx-100': { plain: 'NASDAQ Index Members', withN: (n) => `NASDAQ-100 (${n} in dataset)` },
+      'ai-semis': { plain: 'AI Semis', withN: (n) => `AI Semis (${n})` },
+      'cloud-cyber': { plain: 'Cloud & Cyber', withN: (n) => `Cloud & Cyber (${n})` },
+      'mag-7': { plain: 'Magnificent 7', withN: (n) => `Magnificent 7 (${n})` },
+    };
+    function universeCount(id) {
+      const arr = (typeof wbState !== 'undefined' && wbState?.meta?.universes) ? wbState.meta.universes[id] : null;
+      return Array.isArray(arr) && arr.length ? arr.length : null;
+    }
+    function universeLabel(id) {
+      const d = UNIVERSE_LABEL_DEFS[id];
+      if (!d) return id;
+      const n = universeCount(id);
+      return n != null ? d.withN(n) : d.plain;
+    }
+    function applyUniverseLabels() {
+      document.querySelectorAll('#wbQuickUniverse option').forEach((o) => {
+        if (UNIVERSE_LABEL_DEFS[o.value]) o.textContent = universeLabel(o.value);
+      });
+    }
+    // As-of tag for every visible price with its % vs 50D: names the last daily close date and its data source.
+    function asOfTagHtml(dateIso, source) {
+      const d = String(dateIso || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+      const tip = source === 'Yahoo live'
+        ? 'Last daily bar of the live Yahoo Finance series used for this price and its 50D average.'
+        : 'Last daily close in the point-in-time (PIT) dataset synced to the worker; prices and 50D here come from that dataset, not a live quote.';
+      return `<span class="asof-tag" title="${tip}">Close ${d} · ${source}</span>`;
+    }
+    const CALMAR_TIP = 'Calmar needs >=0.5Y window and |Max DD| > 0.5%';
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -4563,8 +4602,8 @@
       bBadge.className = `badge ${alpha >= 0 ? 'badge-pos' : 'badge-neg'}`;
       bBadge.textContent = `${alphaIcon} ${fmtSigned(alpha, '%')} vs ${m.benchmark?.name || 'Index'}`;
 
-      document.getElementById('kpiPriceMeta').textContent =
-        `${m.companyName} ($${m.summary?.startPrice ?? '—'} → $${m.summary?.endPrice ?? '—'}) · ${m.benchmark?.name}: ${fmtSigned(bRet, '%')}`;
+      document.getElementById('kpiPriceMeta').innerHTML =
+        `${esc(m.companyName)} ($${m.summary?.startPrice ?? '—'} → $${m.summary?.endPrice ?? '—'}) · ${esc(m.benchmark?.name)}: ${fmtSigned(bRet, '%')}${asOfTagHtml(m.stockSeries?.at?.(-1)?.date, 'Yahoo live')}`;
 
       document.getElementById('chartHeading').textContent =
         `${m.ticker} (${m.companyName}) — Narrative & Fundamentals vs. ${m.benchmark?.name || 'Index'}`;
@@ -4950,6 +4989,7 @@
               <span class="badge ${badgeCls}" style="margin-right:8px;font-size:11.5px;">${esc(headline)}</span>
               <span style="color:var(--ink);font-weight:500;">${esc(dirFundNote)}</span>
             </div>
+            ${asOfTagHtml(state.market?.stockSeries?.at?.(-1)?.date, 'Yahoo live')}
             ${partialAgents.length ? `<span style="font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:2px 8px;border-radius:6px;">⚠ Partial data: ${esc(partialAgents.join(', '))}</span>` : ''}
           </div>
           ${funnelHtml}
@@ -6195,7 +6235,7 @@
             <div class="bt-kpi-row tabular">
               <div class="bt-kpi">
                 <div class="bt-kpi-label">Signals (${sc.side === 'buy' ? '▲ Buy' : sc.side === 'sell' ? '▼ Sell' : '▲ Buy + ▼ Sell'})</div>
-                <div class="bt-kpi-val">${filteredSigs.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">(${evaluated.length} eval)</span></div>
+                <div class="bt-kpi-val">${filteredSigs.length} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)" title="eval = signals with a known 30/60/90D outcome">(${evaluated.length} eval)</span></div>
               </div>
               <div class="bt-kpi">
                 <div class="bt-kpi-label">+${h}D Hit Rate</div>
@@ -6575,7 +6615,7 @@
       gs.hideExtended = false;
       gs.open = true;
       gs.error = '';
-      gs.progress = forceRefresh ? 'Refreshing Top 150 Pure Tech screener...' : 'Checking live GARP-15 cache...';
+      gs.progress = forceRefresh ? 'Refreshing Top Pure Tech screener...' : 'Checking live GARP-15 cache...';
       renderPortfolioPanel();
       try {
         const res = await fetch(`${ACTIVE_WORKER_URL}/api/screen/garp15${forceRefresh ? '?refresh=1' : ''}`);
@@ -6585,14 +6625,14 @@
           gs.top15 = data.top15;
           gs.allRanked = Array.isArray(data.allRanked) && data.allRanked.length ? data.allRanked : data.top15;
           gs.eligibleCount = data.eligibleCount || data.top15.length;
-          gs.totalCount = data.totalCount || 150;
+          gs.totalCount = data.totalCount || 0;
           gs.updatedAt = data.updatedAt || new Date().toISOString();
           gs.progress = '';
         } else {
           const allScored = [];
           const totalChunks = data.totalChunks || 8;
           for (let c = 0; c < totalChunks; c++) {
-            gs.progress = `Screening Top 150 Pure Tech (${Math.min(data.totalTickers || 150, c * 20)}/${data.totalTickers || 150})...`;
+            gs.progress = (data.totalTickers ? `Screening Top Pure Tech (${Math.min(data.totalTickers, c * 20)}/${data.totalTickers})...` : 'Screening Top Pure Tech...');
             renderPortfolioPanel();
             const cr = await fetch(`${ACTIVE_WORKER_URL}/api/screen/garp15?chunk=${c}`);
             const cd = await cr.json();
@@ -6602,7 +6642,7 @@
           gs.top15 = allScored.slice(0, 15);
           gs.allRanked = allScored.slice(0, 60);
           gs.eligibleCount = allScored.length;
-          gs.totalCount = data.totalTickers || 150;
+          gs.totalCount = data.totalTickers || 0;
           gs.updatedAt = new Date().toISOString();
           gs.progress = '';
           // Persist merged snapshot to KV in background so next click is instant
@@ -6642,7 +6682,7 @@
       gs.hideExtended = false;
       gs.open = true;
       gs.error = '';
-      gs.progress = forceRefresh ? 'Refreshing Dislocated Compounders across Top 150 Pure Tech...' : 'Checking Dislocated Compounders cache...';
+      gs.progress = forceRefresh ? 'Refreshing Dislocated Compounders across Top Pure Tech...' : 'Checking Dislocated Compounders cache...';
       renderPortfolioPanel();
       try {
         const res = await fetch(`${ACTIVE_WORKER_URL}/api/screen/dislocated${forceRefresh ? '?refresh=1' : ''}`);
@@ -6652,7 +6692,7 @@
           gs.allRanked = data.allRanked;
           gs.top15 = data.allRanked.slice(0, 15);
           gs.eligibleCount = data.eligibleCount || data.allRanked.length;
-          gs.totalCount = data.totalCount || 150;
+          gs.totalCount = data.totalCount || 0;
           gs.updatedAt = data.updatedAt || new Date().toISOString();
           gs.progress = '';
         } else {
@@ -6669,7 +6709,7 @@
           gs.allRanked = allScored.slice(0, 80);
           gs.top15 = allScored.slice(0, 15);
           gs.eligibleCount = allScored.length;
-          gs.totalCount = data.totalTickers || 150;
+          gs.totalCount = data.totalTickers || 0;
           gs.updatedAt = new Date().toISOString();
           gs.progress = '';
           fetch(`${ACTIVE_WORKER_URL}/api/screen/dislocated/cache`, {
@@ -6894,10 +6934,10 @@
                 <div class="v">${r.maxDrawdownPct.toFixed(1)}%</div>
                 <div class="sub">B&amp;H Max DD: ${r.buyHoldMaxDrawdownPct.toFixed(1)}%</div>
               </div>
-              <div class="garp-kpi" title="Sharpe = excess return per unit of volatility; Calmar = annualized return (CAGR) ÷ |Max Drawdown| (higher is better for both)">
+              <div class="garp-kpi" title="Sharpe = excess return per unit of volatility; Calmar = annualized return (CAGR) ÷ |Max Drawdown| (higher is better for both). Calmar needs >=0.5Y window and |Max DD| > 0.5%">
                 <div class="k">Sharpe · Calmar</div>
-                <div class="v">${r.sharpe.toFixed(2)} <span style="font-size:15px;color:var(--ink-secondary);font-weight:700;">· ${Number(r.calmar ?? 0).toFixed(2)}</span></div>
-                <div class="sub">B&amp;H Shp ${r.buyHoldSharpe.toFixed(2)} · Cal ${Number(r.buyHoldCalmar ?? 0).toFixed(2)} · ${r.avgInvestedPct}% inv (${r.redeployCount} redp)</div>
+                <div class="v">${r.sharpe.toFixed(2)} <span style="font-size:15px;color:var(--ink-secondary);font-weight:700;">· ${fmtRatio(r.calmar)}</span></div>
+                <div class="sub">B&amp;H Shp ${r.buyHoldSharpe.toFixed(2)} · Cal ${fmtRatio(r.buyHoldCalmar)} · ${r.avgInvestedPct}% inv (${r.redeployCount} redp)</div>
               </div>
               <div class="garp-kpi">
                 <div class="k">vs. ${esc(r.benchmark || 'XLK')} ETF</div>
@@ -7545,8 +7585,8 @@
         tickers: ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'AVGO', 'META', 'TSLA', 'GOOGL', 'COST', 'NFLX', 'AMD', 'PLTR', 'TMUS', 'CSCO', 'LIN', 'PEP', 'ISRG', 'INTU', 'TXN', 'QCOM'],
       },
       'ndx-100': {
-        title: 'NASDAQ-100 (Full 100)',
-        description: 'All 100 NASDAQ-100 index constituents',
+        title: 'NASDAQ-100 (Full)',
+        description: 'All NASDAQ-100 index constituents',
         tickers: ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'AVGO', 'META', 'TSLA', 'GOOGL', 'COST', 'NFLX', 'AMD', 'PLTR', 'TMUS', 'CSCO', 'LIN', 'PEP', 'ISRG', 'INTU', 'TXN', 'QCOM', 'AMGN', 'BKNG', 'ADBE', 'AMAT', 'APP', 'HON', 'PANW', 'CRWD', 'LRCX', 'MU', 'KLAC', 'GILD', 'ADP', 'MELI', 'ASML', 'SNPS', 'CDNS', 'SBUX', 'VRTX', 'REGN', 'ADI', 'CEG', 'MDLZ', 'CTAS', 'PYPL', 'INTC', 'MRVL', 'ABNB', 'ORLY', 'FTNT', 'DASH', 'CSX', 'MAR', 'PCAR', 'NXPI', 'ROP', 'WDAY', 'ADSK', 'AEP', 'MNST', 'PAYX', 'CPRT', 'CHTR', 'FANG', 'ROST', 'KDP', 'DDOG', 'EXC', 'FAST', 'ODFL', 'MSTR', 'ARM', 'BKR', 'EA', 'XEL', 'TEAM', 'VRSK', 'CTSH', 'CCEP', 'GEHC', 'TTD', 'KHC', 'ZS', 'IDXX', 'CSGP', 'DXCM', 'LULU', 'CDW', 'ON', 'ANSS', 'GFS', 'MDB', 'BIIB', 'WBD', 'ILMN', 'MRNA', 'SMCI', 'PDD', 'AXON', 'TTWO'],
       },
       'tech-100': {
@@ -8263,12 +8303,12 @@
 
           <div class="pf-chips" style="margin-top:10px;">
             <span class="preset-label">Presets:</span>
-            <button type="button" class="btn-subtle" data-pf-preset="tech-150" style="${pf.activePreset === 'tech-150' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Top 150 Pure Tech</button>
-            <button type="button" class="btn-subtle" data-pf-preset="ai-semis" style="${pf.activePreset === 'ai-semis' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">AI Semis (15)</button>
-            <button type="button" class="btn-subtle" data-pf-preset="mag-7" style="${pf.activePreset === 'mag-7' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Mag 7 (7)</button>
-            <button type="button" class="btn-subtle" data-pf-preset="cloud-cyber" style="${pf.activePreset === 'cloud-cyber' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Cloud &amp; Cyber (12)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="tech-150" style="${pf.activePreset === 'tech-150' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Top Pure Tech${universeCount('tech-150') != null ? ` (${universeCount('tech-150')} with data)` : ''}</button>
+            <button type="button" class="btn-subtle" data-pf-preset="ai-semis" style="${pf.activePreset === 'ai-semis' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">AI Semis${universeCount('ai-semis') != null ? ` (${universeCount('ai-semis')})` : ''}</button>
+            <button type="button" class="btn-subtle" data-pf-preset="mag-7" style="${pf.activePreset === 'mag-7' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Mag 7${universeCount('mag-7') != null ? ` (${universeCount('mag-7')})` : ''}</button>
+            <button type="button" class="btn-subtle" data-pf-preset="cloud-cyber" style="${pf.activePreset === 'cloud-cyber' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Cloud &amp; Cyber${universeCount('cloud-cyber') != null ? ` (${universeCount('cloud-cyber')})` : ''}</button>
             <button type="button" class="btn-subtle" data-pf-preset="ndx-20" style="${pf.activePreset === 'ndx-20' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">NASDAQ-100 Top 20</button>
-            <button type="button" class="btn-subtle" data-pf-preset="ndx-100" style="${pf.activePreset === 'ndx-100' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Full NASDAQ-100 (100)</button>
+            <button type="button" class="btn-subtle" data-pf-preset="ndx-100" style="${pf.activePreset === 'ndx-100' ? 'border-color:#0f172a;background:#0f172a;color:#fff;font-weight:700;' : ''}">Full NASDAQ-100${universeCount('ndx-100') != null ? ` (${universeCount('ndx-100')} in dataset)` : ''}</button>
           </div>
 
           <div class="pf-chips" style="margin-top:8px;">
@@ -8309,7 +8349,7 @@
           if (gp.above200Only) garpTags.push('> 200DMA');
           const dispRows = getDisplayedScreenerRows();
           const sortOpts = [
-            ['garp', 'Score'],
+            ['garp', 'GARP-15 Score'],
             ['drop', '52W Drop'],
             ['mrq', 'Rev / MRQ'],
             ['growth', 'EPS Growth'],
@@ -8339,10 +8379,10 @@
               ${gs.loading
                 ? esc(gs.progress || 'Screening stocks...')
                 : gs.mode === 'dislocated'
-                  ? `Showing ${dispRows.length} dislocated compounders (accelerating fundamentals + MRQ Rev + CapEx-aware) from Top ${gs.totalCount} Pure Tech. Click any row to inspect.`
+                  ? `Showing ${dispRows.length} dislocated compounders (accelerating fundamentals + MRQ Rev + CapEx-aware) from ${gs.totalCount ? `Top ${gs.totalCount} ` : 'Top '}Pure Tech. Click any row to inspect.`
                   : gs.mode === 'portfolio'
-                    ? `Screened ${dispRows.length}/${gs.totalCount} stocks in "${esc(gs.title)}" (${gs.eligibleCount} pass GARP). Click any row to inspect.`
-                    : `Showing ${dispRows.length} of ${gs.eligibleCount} eligible stocks from Top ${gs.totalCount} Pure Tech (100%-Capped PEG + Rev Confirm + Turnarounds). Click any row to inspect.`}
+                    ? `Screened ${dispRows.length}${gs.totalCount ? `/${gs.totalCount}` : ''} stocks in "${esc(gs.title)}" (${gs.eligibleCount} pass GARP). Click any row to inspect.`
+                    : `Showing ${dispRows.length} of ${gs.eligibleCount} eligible stocks from ${gs.totalCount ? `Top ${gs.totalCount} ` : 'Top '}Pure Tech (100%-Capped PEG + Rev Confirm + Turnarounds). Click any row to inspect.`}
             </div>
             ${!gs.loading && (gs.allRanked.length || gs.top15.length) ? `
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
@@ -8365,7 +8405,7 @@
                     <tr>
                       <th class="num">#</th>
                       <th>Ticker</th>
-                      <th class="num">Score</th>
+                      <th class="num" title="Legacy GARP-15 0-100 screener score">GARP-15 Score</th>
                       <th class="num">Close</th>
                       <th class="num">52W Drop</th>
                       <th class="num">vs 50D · 20D</th>
@@ -10655,41 +10695,45 @@
       if (isSingle) schedulePitInlineMatrix(0);
     }
 
-    async function postJsonWithRetry(url, payload, retries = 1) {
+    // Shared JSON API client for every /api/pit/* and /api/13f/* call (idempotent POST/GET):
+    // retries once on 5xx, network failure or a non-JSON body, never calls res.json() on a non-JSON body,
+    // and always throws a readable message (with the worker requestId when present), never "Unexpected token".
+    async function apiJson(url, { method = 'POST', payload, retries = 1 } = {}) {
       let lastErr = null;
       for (let attempt = 0; attempt <= retries; attempt++) {
+        let res;
         try {
-          const res = await fetch(url, {
-            method: 'POST',
+          res = await fetch(url, method === 'GET' ? { method: 'GET' } : {
+            method,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
+            body: JSON.stringify(payload ?? {}),
           });
-          if (!res.ok) {
-            if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < retries) {
-              await new Promise((r) => setTimeout(r, 350));
-              continue;
-            }
-            let msg = `HTTP ${res.status}`;
-            try {
-              const ct = res.headers.get('content-type') || '';
-              if (ct.includes('json')) {
-                const j = await res.json();
-                if (j?.error) msg = j.error;
-              }
-            } catch {}
-            throw new Error(msg);
-          }
-          return await res.json();
-        } catch (err) {
-          lastErr = err;
-          if (attempt < retries && !/HTTP 4\d\d/.test(String(err?.message || ''))) {
-            await new Promise((r) => setTimeout(r, 350));
-            continue;
-          }
-          throw err;
+        } catch (netErr) {
+          lastErr = new Error('Network error: could not reach the server. Please try again.');
+          if (attempt < retries) { await new Promise((r) => setTimeout(r, 350)); continue; }
+          throw lastErr;
         }
+        const ct = res.headers.get('content-type') || '';
+        let data = null;
+        let isJson = false;
+        if (ct.includes('json')) {
+          try { data = await res.json(); isJson = true; } catch { /* malformed JSON body: treated as non-JSON */ }
+        }
+        if (res.ok && isJson) return data;
+        const refId = data?.requestId || res.headers.get('X-Request-Id') || '';
+        const base = (isJson && data?.error)
+          ? String(data.error)
+          : (res.ok ? 'The server returned an unreadable response' : `Server error (HTTP ${res.status}). Please try again`);
+        lastErr = new Error(`${base}${refId ? ` (ref ${refId})` : ''}`);
+        lastErr.status = res.status;
+        lastErr.requestId = refId || null;
+        if ((res.status >= 500 || res.ok) && attempt < retries) { await new Promise((r) => setTimeout(r, 350)); continue; }
+        throw lastErr;
       }
       throw lastErr || new Error('Request failed');
+    }
+    async function postJsonWithRetry(url, payload, retries = 1) {
+      return apiJson(url, { method: 'POST', payload, retries });
     }
 
     let guru13fChartInstance = null;
@@ -10847,7 +10891,6 @@
       const snap = data.latestSnapshot;
       const fmtPct = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
       const fmtDd = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(1)}%`);
-      const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
       const clsPct = (v) => (v == null ? '' : (v >= 0 ? 'pos' : 'neg'));
 
       const titleEl = document.getElementById('guru13fTitle');
@@ -10890,7 +10933,7 @@
                   <th>${escapeHtml(retColHeader)}</th>
                   <th>vs. SPY / QQQ</th>
                   <th>Max DD</th>
-                  <th>Sharpe / Calmar</th>
+                  <th title="Calmar needs >=0.5Y window and |Max DD| > 0.5%">Sharpe / Calmar</th>
                 </tr>
               </thead>
               <tbody>
@@ -10953,7 +10996,7 @@
                   <th>${escapeHtml(retColHeader)}</th>
                   <th>vs. SPY / QQQ</th>
                   <th>Max DD</th>
-                  <th>Sharpe / Calmar</th>
+                  <th title="Calmar needs >=0.5Y window and |Max DD| > 0.5%">Sharpe / Calmar</th>
                 </tr>
               </thead>
               <tbody>
@@ -11179,7 +11222,6 @@
       const qTitle = document.getElementById('guru13fQuartersTitle');
       const fmtPct = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
       const fmtDd = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(1)}%`);
-      const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
       const clsPct = (v) => (v == null ? '' : (v >= 0 ? 'pos' : 'neg'));
       const ruleLbl = overrideLabel || `${guru13fRuleName(data.config?.entryFilter)} · ${data.config?.topN > 0 ? `Top ${data.config.topN}` : 'All'}`;
       if (qTitle) qTitle.textContent = `Quarter-by-Quarter Causal Performance (${data.window?.quartersSimulated || 0} Filings · ${data.window?.horizonLabel || fmtHorizonLbl(data.config?.horizonYears || 5)} · ${ruleLbl})`;
@@ -11228,10 +11270,7 @@
       const qBody = document.getElementById('guru13fQuartersBody');
       if (qBody) qBody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--ink-secondary);padding:14px;">⟳ Filtering quarterly performance (${escapeHtml(guru13fRuleName(effRule))} · ${effTop > 0 ? `Top ${effTop}` : 'All'})...</td></tr>`;
       try {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/backtest`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        const d = await apiJson(`${ACTIVE_WORKER_URL}/api/13f/backtest`, { payload: {
             managerId: base.manager?.id || 'duquesne',
             horizonYears: base.config?.horizonYears || 5,
             weighting: base.config?.weighting || '13f',
@@ -11241,10 +11280,8 @@
             trimPct: base.config?.trimPct ?? 35,
             trimStretch50Pct: base.config?.trimStretch50Pct ?? 30,
             taxRegime: base.config?.taxRegime || 'pretax',
-          }),
-        });
-        const d = await res.json();
-        if (!res.ok || d.error) throw new Error(d.error || `HTTP ${res.status}`);
+        } });
+        if (d.error) throw new Error(d.error);
         renderGuru13fQuartersTable(d, `${guru13fRuleName(effRule)} · ${effTop > 0 ? `Top ${effTop}` : 'All'}`);
       } catch (err) {
         if (qBody) qBody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#b91c1c;padding:14px;">Filter failed: ${escapeHtml(err.message)}</td></tr>`;
@@ -11257,7 +11294,6 @@
       const hBody = document.getElementById('guru13fHoldingsBody');
       const fmtPct = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
       const fmtDd = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(1)}%`);
-      const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
       const clsPct = (v) => (v == null ? '' : (v >= 0 ? 'pos' : 'neg'));
       if (!hCard || !hBody || !snap) return;
 
@@ -12422,10 +12458,10 @@
           } else {
             const screenType = document.getElementById('wbScreenType')?.value || 'garp';
             if (screenType === 'garp' || screenType === 'combo') {
-              overlayPills.push(`<span class="wb-badge ${f.garpPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">GARP: ${f.garpPasses ? `Buy Qualified (${f.garpScore})` : 'No Pass'}</span>`);
+              overlayPills.push(`<span class="wb-badge ${f.garpPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">GARP: ${f.garpPasses ? 'Buy Qualified' : 'No Pass'}</span>`);
             }
             if (screenType === 'dislocated' || screenType === 'combo') {
-              overlayPills.push(`<span class="wb-badge ${f.dislocatedPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">Dislocated: ${f.dislocatedPasses ? `Buy Qualified (${f.dislocatedScore})` : 'No Pass'}</span>`);
+              overlayPills.push(`<span class="wb-badge ${f.dislocatedPasses ? 'wb-badge-buy' : 'wb-badge-hold'}">Dislocated: ${f.dislocatedPasses ? 'Buy Qualified' : 'No Pass'}</span>`);
             }
           }
           const isStoppedOut = hasStopOv && latestStopEv?.action === 'STOP_EXIT'
@@ -12451,7 +12487,7 @@
         wrap.innerHTML = `
           <div class="usi-scorecard">
             <div class="usi-score-head">
-              <div style="font-size:11.5px;font-weight:700;color:var(--ink);">PIT Fundamentals (${escapeHtml(f.asOfDate)}${f.quarterEnd ? ` · Q ${escapeHtml(f.quarterEnd)}` : ''})</div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--ink);">PIT Fundamentals (${escapeHtml(f.asOfDate)}${f.quarterEnd ? ` · Q ${escapeHtml(f.quarterEnd)}` : ''})${asOfTagHtml(f.asOfDate, 'PIT dataset')}</div>
               ${overlayPills.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">${overlayPills.join('')}</div>` : ''}
             </div>
             <div class="usi-score-grid">
@@ -12667,13 +12703,8 @@
       if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-secondary);padding:16px;">⟳ Loading 13F annotated chart &amp; filing ledger...</td></tr>`;
 
       try {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/13f/stock-replay`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ managerId, ticker: sym, horizonYears, overlay, trimPct }),
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+        const data = await apiJson(`${ACTIVE_WORKER_URL}/api/13f/stock-replay`, { payload: { managerId, ticker: sym, horizonYears, overlay, trimPct } });
+        if (data.error) throw new Error(data.error);
 
         const events = data.events || [];
         const overlayEvents = data.overlayEvents || [];
@@ -13111,7 +13142,6 @@
 
       const fmtPct = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
       const fmtDd = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(1)}%`);
-      const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
       const clsPct = (v) => (v == null ? '' : (Number(v) >= 0 ? 'pos' : 'neg'));
 
       const taxRegime = data.taxRegime || 'us';
@@ -13137,7 +13167,7 @@
                   <th>${escapeHtml(retColHeader)}</th>
                   <th>vs. Bench / B&amp;H</th>
                   <th>Max DD</th>
-                  <th>Sharpe / Calmar</th>
+                  <th title="Calmar needs >=0.5Y window and |Max DD| > 0.5%">Sharpe / Calmar</th>
                 </tr>
               </thead>
               <tbody>
@@ -13202,7 +13232,7 @@
                   <th>${escapeHtml(retColHeader)}</th>
                   <th>vs. Bench / B&amp;H</th>
                   <th>Max DD</th>
-                  <th>Sharpe / Calmar</th>
+                  <th title="Calmar needs >=0.5Y window and |Max DD| > 0.5%">Sharpe / Calmar</th>
                 </tr>
               </thead>
               <tbody>
@@ -13376,7 +13406,8 @@
       };
       const chips = rows.slice(0, 3).map((h) => `${escapeHtml(h.ticker)} ${Math.round(h.allocPct)}%`).join(' · ')
         + (rows.length > 3 ? ` +${rows.length - 3} more` : '');
-      const title = `📋 Period Scan &amp; Allocation (${rows.length} stock${rows.length === 1 ? '' : 's'} · ${fmtP(runObj.initialDeployedPct)} deployed · ${fmtP(runObj.endCashPct)} end cash)`;
+      const title = `📋 Period Scan &amp; Allocation (${rows.length} stock${rows.length === 1 ? '' : 's'} · Invested ${fmtP(runObj.initialDeployedPct)} at entry · ${fmtP(runObj.endCashPct)} cash at period end)`;
+      const titleTip = 'Invested X% at entry = share of the portfolio deployed into stocks on the first entry day (runs initialDeployedPct). Y% cash at period end = T-bill cash weight on the last day of the window (runs endCashPct). Both come from this run.';
       const hasSleeve = rows.some((h) => h.sleeveName);
       const body = isOpen ? `
         <div class="wb-table-wrap" style="margin-top:8px;">
@@ -13409,7 +13440,7 @@
       host.style.display = 'block';
       host.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div style="font-size:12px;font-weight:700;color:var(--ink);">${title}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--ink);" title="${escapeHtml(titleTip)}">${title}</div>
           <button type="button" class="wb-btn-secondary" id="${opts.toggleBtnId || hostId + 'ToggleBtn'}" aria-expanded="${isOpen}" style="height:28px;font-size:11.5px;padding:0 10px;">${isOpen ? '▴ Hide' : '▾ Show'}</button>
         </div>${body}`;
       host.querySelector('button').addEventListener('click', () => {
@@ -14044,13 +14075,7 @@
         const payload = portfolio.sleeves.length > 1
           ? { portfolio, forceReload }
           : { strategy: portfolio.sleeves[0].strategy, forceReload };
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/screen`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const data = await apiJson(`${ACTIVE_WORKER_URL}/api/pit/screen`, { payload });
         const picks = data.picks || [];
         const modeTxt = data.isMultiSleeve ? `${data.sleeveCount}-sleeve combined · ` : '';
         if (badgeEl) badgeEl.textContent = `✓ ${picks.length} picks (${modeTxt}${data.eligibleCount} eligible / ${data.universeCount} scanned · ${data.asOfDate})`;
@@ -14189,6 +14214,8 @@
 
       const picks = wbState.lastScreenPicks || [];
       const tab = spState.activeTab;
+      const asOfTagEl = document.getElementById('wbScreenAsOfTag');
+      if (asOfTagEl) asOfTagEl.innerHTML = asOfTagHtml(wbState.lastScreenAsOfDate, 'PIT dataset');
 
       // Toggle contextual right-side controls
       const colWrap = document.getElementById('spColPickerWrap');
@@ -14321,7 +14348,7 @@
         y5: r5?.netReturnPct,
         y5Bh: r5?.sameStocksBhPct,
         y5Dd: r5?.maxDdPct,
-        y5ShpCal: r5 ? `${r5.sharpe} / ${r5.calmar}` : '—',
+        y5ShpCal: r5 ? `${fmtRatio(r5.sharpe)} / ${fmtRatio(r5.calmar)}` : '—',
         c2022: c22?.netReturnPct,
         c2026: c26?.netReturnPct,
       });
@@ -14331,7 +14358,7 @@
 
     function renderPitRowHtml(row, key, bmLabel, isSelected) {
       const ddStr = `${row.maxDdPct}% / ${row.bhMaxDdPct}%`;
-      const shpCal = `${row.sharpe} / ${row.calmar}`;
+      const shpCal = `${fmtRatio(row.sharpe)} / ${fmtRatio(row.calmar)}`;
       return `
         <tr data-pit-row="${escapeHtml(key)}" class="${isSelected ? 'wb-row-selected' : ''}" title="Click to plot ${escapeHtml(row.label)} equity curve">
           <td><strong>${escapeHtml(row.label)}</strong></td>
@@ -14563,20 +14590,14 @@
       if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-secondary);padding:16px;">⟳ Loading annotated price chart &amp; trade ledger...</td></tr>`;
 
       try {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/stock-replay`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        const data = await apiJson(`${ACTIVE_WORKER_URL}/api/pit/stock-replay`, { payload: {
             ticker: sym,
             portfolio,
             startDate: r?.startDate,
             endDate: r?.endDate,
             taxRegime,
             benchmark,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        } });
 
         const trades = data.trades || [];
         const series = data.series || [];
@@ -14718,15 +14739,22 @@
 
       document.getElementById('pitKpi1Label').textContent = `Strategy Net (${r.label})`;
       document.getElementById('pitKpi1Val').innerHTML = `<span class="${pctClass(r.netReturnPct)}">${fmtPctSigned(r.netReturnPct)}</span>`;
-      document.getElementById('pitKpi1Sub').textContent = `Pre-Tax: ${fmtPctSigned(r.preTaxReturnPct)} · ${r.redeployCount || 0} redeploys`;
+      {
+        const taxPaidAmt = Math.round((r.stTaxPaid || 0) + (r.ltTaxPaid || 0));
+        const kpi1Sub = document.getElementById('pitKpi1Sub');
+        kpi1Sub.textContent = `Taxes added back (same trades): ${fmtPctSigned(r.preTaxReturnPct)} · $${taxPaidAmt.toLocaleString('en-US')} tax paid · ${r.redeployCount || 0} redeploys`;
+        kpi1Sub.title = 'Net return with the taxes paid added back on the same trades. This is not the Pre-Tax regime result: tax payments change what was reinvested and which trims happen, so running the Pre-Tax regime gives a different number.';
+      }
 
       document.getElementById('pitKpi2Val').innerHTML = `<span class="${pctClass(r.sameStocksBhPct)}">${fmtPctSigned(r.sameStocksBhPct)}</span>`;
       document.getElementById('pitKpi2Sub').innerHTML = `Trading Edge: <strong class="${pctClass(r.edgeVsSameStocksPct)}">${fmtPctSigned(r.edgeVsSameStocksPct)}</strong> · PIT Tech EW: ${fmtPctSigned(r.universeEwPct)}`;
 
       document.getElementById('pitKpi3Val').textContent = `${r.maxDdPct}%`;
-      document.getElementById('pitKpi3Sub').textContent = `Same-Stocks B&H Max DD: ${r.bhMaxDdPct}%`;
+      document.getElementById('pitKpi3Sub').textContent = `Same-Stocks B&H Max DD: ${r.bhMaxDdPct}%${r.avgInvestedPct != null ? ` · Avg invested ${r.avgInvestedPct}% over the window` : ''}`;
+      document.getElementById('pitKpi3Sub').title = 'Avg invested = time-weighted share of the portfolio held in stocks across the window (run avgInvestedPct); the rest sat in T-bill cash.';
 
-      document.getElementById('pitKpi4Val').textContent = `${r.sharpe} · ${r.calmar}`;
+      document.getElementById('pitKpi4Val').textContent = `${fmtRatio(r.sharpe)} · ${fmtRatio(r.calmar)}`;
+      document.getElementById('pitKpi4Val').title = CALMAR_TIP;
       document.getElementById('pitKpi4Sub').textContent = `Tax Paid (ST/LT): ${fmtTaxCompact(r.stTaxPaid, r.ltTaxPaid)}`;
 
       document.getElementById('pitChartTitle').textContent = `${data.portfolio?.name} — ${r.label} Equity Curve (${r.startDate} → ${r.endDate})`;
@@ -14776,13 +14804,14 @@
         if (ul) {
           ul.innerHTML = (attr.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join('');
         }
-        // Transparent Return Bridge: Stock Selection vs Benchmark + Trading Rules + Taxes/Cash = Total Net vs Benchmark
+        // Transparent Return Bridge: Stock Selection vs Benchmark + Trading Rules = Net Edge vs Benchmark (tax drag is a memo, already inside Trading)
         const bridgeEl = document.getElementById('pitReturnBridge');
         if (bridgeEl) {
           const bmLbl = data.meta?.benchmark || 'XLK';
           const selBench = attr.selectionVsBenchPct != null ? attr.selectionVsBenchPct : ((r.sameStocksBhPct ?? 0) - (r.benchmarkPct ?? 0));
           const netBench = attr.netVsBenchPct != null ? attr.netVsBenchPct : ((r.netReturnPct ?? 0) - (r.benchmarkPct ?? 0));
           const taxDollars = attr.totalTaxPaid ?? Math.round((r.stTaxPaid || 0) + (r.ltTaxPaid || 0));
+          const taxDragTxt = (attr.taxDragPct > 0.05 ? attr.taxDragPct : 0).toFixed(1);
           const taxK = taxDollars >= 1000 ? `$${(taxDollars / 1000).toFixed(1)}k` : `$${taxDollars}`;
           bridgeEl.innerHTML = `
             <div>
@@ -14793,17 +14822,13 @@
             <div>
               <div style="font-size:10.5px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;">2. Trading Rules (vs Same-Stocks B&amp;H)</div>
               <div style="font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;" class="${pctClass(edge)}">${fmtPctSigned(edge)}</div>
-              <div style="font-size:11px;color:var(--ink-secondary);">All Helps ${fmtPctSigned(attr.totalHelpedPct)} · All Drags ${fmtPctSigned(attr.totalHurtPct)}</div>
-            </div>
-            <div>
-              <div style="font-size:10.5px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;">3. Taxes &amp; Cash Drag</div>
-              <div style="font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);">${attr.taxDragPct > 0.1 ? `-${attr.taxDragPct.toFixed(1)}pp` : '0.0pp'}</div>
-              <div style="font-size:11px;color:var(--ink-secondary);">${taxK} FIFO tax · Avg ${attr.avgInvestedPct ?? 100}% invested</div>
+              <div style="font-size:11px;color:var(--ink-secondary);" title="Sum of per-position helps and drags before tax. It explains where the trading edge came from but is not additive to the headline Net Edge.">Gross pre-tax position attribution (not additive to the headline): Helps ${fmtPctSigned(attr.totalHelpedPct)} · Drags ${fmtPctSigned(attr.totalHurtPct)}</div>
             </div>
             <div>
               <div style="font-size:10.5px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;">= Net Edge vs ${escapeHtml(bmLbl)}</div>
               <div style="font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;" class="${pctClass(netBench)}">${fmtPctSigned(netBench)}</div>
               <div style="font-size:11px;color:var(--ink-secondary);">Strategy Net ${fmtPctSigned(r.netReturnPct)} vs ${escapeHtml(bmLbl)} ${fmtPctSigned(r.benchmarkPct)}</div>
+              <div style="font-size:11px;color:var(--ink-secondary);" title="Memo only, already inside Trading Rules and Net Edge (Selection + Trading = Net Edge). Taxes added back (same trades) is not the Pre-Tax regime result: tax payments change what was reinvested and which trims happen."><span>of which tax drag ${taxDragTxt}pp</span> · ${taxK} FIFO tax · Avg ${attr.avgInvestedPct ?? 100}% invested</div>
             </div>
           `;
         }
@@ -15165,13 +15190,7 @@
       if (!grid) return;
       grid.innerHTML = `<div class="wb-card"><div class="wb-card-sub">⟳ Evaluating today's live triggers...</div></div>`;
       try {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/live-board`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ portfolio, forceReload }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const data = await apiJson(`${ACTIVE_WORKER_URL}/api/pit/live-board`, { payload: { portfolio, forceReload } });
         window._liveBoardLoaded = true;
         wbState.lastLiveBoardSig = JSON.stringify(portfolio);
         const boardTickers = [...(data.buys || []), ...(data.trims || []), ...(data.exits || []), ...(data.holds || [])]
@@ -15184,7 +15203,7 @@
         const renderBucket = (title, badgeCls, icon, items, emptyMsg) => `
           <div class="wb-card">
             <div class="wb-card-head" style="margin-bottom:8px;">
-              <span class="wb-badge ${badgeCls}">${icon} ${title} (${items.length})</span>
+              <span class="wb-badge ${badgeCls}">${icon} ${title} (${items.length})</span>${asOfTagHtml(data.asOfDate, 'PIT dataset')}
             </div>
             ${items.length ? `<div class="wb-table-wrap"><table class="wb-table">
               <thead><tr><th>Ticker</th><th>Close</th><th>vs 50D</th><th style="text-align:left;">Reason</th></tr></thead>
@@ -15902,10 +15921,11 @@
       });
 
       try {
-        const res = await fetch(`${ACTIVE_WORKER_URL}/api/pit/meta`);
-        if (res.ok) {
-          const data = await res.json();
+        {
+          const data = await apiJson(`${ACTIVE_WORKER_URL}/api/pit/meta`, { method: 'GET' });
           wbState.meta = data.meta;
+          applyUniverseLabels();
+          if (typeof renderPortfolioPanel === 'function' && state.activeView === 'portfolio') renderPortfolioPanel();
           wbState.builtinStrategies = data.builtinStrategies || [];
           wbState.builtinPortfolios = data.builtinPortfolios || [];
           const prov = document.getElementById('pitProvenanceBar');
