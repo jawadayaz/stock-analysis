@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.73)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.74)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1766,7 +1766,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.73</span>
+        <span class="version-badge" id="versionBadge">v13.74</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1982,7 +1982,7 @@
                 <div class="wf-pair active-exit" id="wfExitPriceBox">
                   <div class="wb-field">
                     <label for="wfExitPriceMode"><span>Exit · Price Action</span><span class="wf-stage-badge exit" id="wfExitPriceBadge">S1</span></label>
-                    <select id="wfExitPriceMode">
+                    <select id="wfExitPriceMode" title="Crack Below 50DMA / 200DMA applies only to positions that closed at/above that DMA on their entry day; otherwise the price stage is skipped for that position (fundamentals/valuation decide alone, or no waterfall exit if price was the only stage).">
                       <option value="off">OFF (Skip Stage)</option>
                       <option value="below50" selected>Crack Below 50DMA</option>
                       <option value="below10">Crack Below 10DMA</option>
@@ -3070,7 +3070,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.73</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.74</strong></div>
     </footer>
   </div>
 
@@ -3160,7 +3160,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.73";
+    const APP_VERSION = "v13.74";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
