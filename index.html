@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.77)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.78)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1758,6 +1758,12 @@
       .wb-fields { grid-template-columns: 1fr; }
       .wb-card { padding: 13px 12px; }
     }
+    /* v13.78 (UX-34): Tab 3 content wraps inside the viewport instead of clipping (verdict banner, funnel chips, badges) */
+    #view-live { min-width: 0; max-width: 100%; }
+    #deepDiveVerdictBanner { box-sizing: border-box; max-width: 100%; min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+    #deepDiveVerdictBanner * { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+    #deepDiveVerdictBanner .badge { white-space: normal; display: inline-block; }
+    #view-live .badge, #view-live .wb-badge { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -1769,7 +1775,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.77</span>
+        <span class="version-badge" id="versionBadge">v13.78</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2565,7 +2571,7 @@
           <div class="wb-card-head" style="margin-bottom:10px;">
             <div>
               <div class="wb-card-title">Zero-Survivorship Point-in-Time (PIT) Backtest Lab</div>
-              <div class="wb-card-sub">Tests your exact Strategy or Multi-Sleeve Portfolio across cumulative 1Y–5Y AND every individual 1Y window (2022–2026).</div>
+              <div class="wb-card-sub" id="pitRangeSub">Tests your exact Strategy or Multi-Sleeve Portfolio across cumulative <span id="pitRangeLbl">1M–5Y</span> windows and each calendar year (2022–2026).</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="wb-btn-secondary wb-notes-btn" id="pitNotesToggleBtn" style="" aria-expanded="false" aria-controls="pitNotesWrap" title="Persistent notes for the active sleeve / portfolio">📝 Notes<span class="wb-notes-dot" aria-hidden="true" hidden>●</span></button>
@@ -3078,7 +3084,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.77</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.78</strong></div>
     </footer>
   </div>
 
@@ -3168,7 +3174,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.77";
+    const APP_VERSION = "v13.78";
     // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
     const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 
@@ -7813,7 +7819,9 @@
         } else {
           // Coming back from Tab 3 with an explicitly chosen Tab 2 portfolio: keep it, but the horizon still follows Tab 1.
           const sel13 = wbState.builderMode === 'guru13f' || resolvePortfolioById(curPf)?.sleeves?.[0]?.strategy?.kind === 'guru13f';
-          setPreferredPitHorizonFromTab1(sel13);
+          // v13.78: Tab 1 is in 13F mode but Tab 2 still holds a stale non-13F selection (e.g. built-in garp-15 from before Tab 1 switched) -> re-derive from Tab 1.
+          if (wbState.builderMode === 'guru13f' && !sel13) syncTab2FromTab1();
+          else setPreferredPitHorizonFromTab1(sel13);
         }
       }
 
@@ -11977,7 +11985,7 @@
       const hasPrices = Boolean(getUsiCanonicalPriceSeries(data));
 
       let html = `<span style="font-size:11px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.04em;">Signal Layers:</span>`;
-      if (hasPit && pitTradesAll > 0) {
+      if (hasPit && pitTradesAll > 0 && pitTradesCount > 0) { // v13.78: zero-count chips are not rendered
         html += `
           <label class="usi-layer-pill ${usiState.showStrategy ? 'active-strat' : ''}" title="Toggle active PIT strategy Buy/Trim/Exit pins">
             <input type="checkbox" id="usiToggleStrategy" ${usiState.showStrategy ? 'checked' : ''} />
@@ -12379,7 +12387,7 @@
           + (usiState.activeGurus.size ? guruRows.filter((r) => r.shown).length : 0)
           + ((usiState.showParabolic || usiState.showStopLoss) ? overlayRows.length : 0),
         strategy: stratRows.length,
-        guru: guruRows.length,
+        guru: usiState.activeGurus.size ? guruRows.filter((r) => r.shown).length : guruRows.length,
         overlay: overlayRows.length,
       };
       const labelMap = {
@@ -12388,17 +12396,29 @@
         guru: `13F Filings (${counts.guru})`,
         overlay: `${usiState.stopLossEnabled ? (usiState.showParabolic ? 'Trim / Stop' : 'Stop-Loss') : 'Parabolic'} Overlay (${counts.overlay})`,
       };
+      // v13.78: zero-count filters are hidden (and aria-disabled); the active filter falls back to the first non-empty one.
+      if (counts[usiState.ledgerFilter] === 0) {
+        const fb = ['all', 'strategy', 'guru', 'overlay'].find((k) => counts[k] > 0);
+        if (fb) usiState.ledgerFilter = fb;
+      }
       document.querySelectorAll('#usiLedgerFilters [data-usi-ledger]').forEach((b) => {
         const k = b.dataset.usiLedger;
         if (labelMap[k]) b.textContent = labelMap[k];
-        if (k === 'strategy' && !hasStratTrades) {
-          b.style.display = 'none';
-        } else {
-          b.style.display = '';
-          b.style.opacity = (k !== 'all' && counts[k] === 0) ? '0.45' : '1';
-        }
+        const empty = counts[k] === 0;
+        b.style.display = empty ? 'none' : '';
+        b.style.opacity = '1';
+        b.disabled = empty;
+        b.setAttribute('aria-disabled', empty ? 'true' : 'false');
+        if (k === 'all') b.title = 'All = distinct events from the currently shown layers in this window (each event counted once; it is not the sum of the other filters).';
         b.classList.toggle('active', k === usiState.ledgerFilter);
       });
+      // header chip mirrors the Strategy filter (same window: usiState.chartStartDate)
+      const hdrChip = document.getElementById('usiHeaderStrategyBadge');
+      if (hdrChip) {
+        hdrChip.textContent = `📊 PIT Strategy (${counts.strategy})`;
+        hdrChip.setAttribute('aria-disabled', counts.strategy === 0 ? 'true' : 'false');
+        hdrChip.style.opacity = counts.strategy === 0 ? '0.45' : '1';
+      }
 
       let rows = [];
       if (usiState.ledgerFilter === 'strategy') {
@@ -12468,18 +12488,18 @@
               if (daysAgo <= 14) {
                 overlayPills.push(`<span class="wb-badge wb-badge-buy">▲ Buy Re-Entry Triggered (${escapeHtml(latestTrimEv.date)})</span>`);
               } else if (f.ext50Pct >= trigPct) {
-                overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
+                overlayPills.push(`${trimPillHtml("triggered", f.ext50Pct, trigPct, fmtP)}`);
               } else if (f.ext50Pct >= armPct) {
-                overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
+                overlayPills.push(`${trimPillHtml("armed", f.ext50Pct, trigPct, fmtP)}`);
               } else {
-                overlayPills.push(`<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+                overlayPills.push(`${trimPillHtml("neutral", f.ext50Pct, trigPct, fmtP)}`);
               }
             } else if (f.ext50Pct >= trigPct) {
-              overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
+              overlayPills.push(`${trimPillHtml("triggered", f.ext50Pct, trigPct, fmtP)}`);
             } else if (f.ext50Pct >= armPct) {
-              overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
+              overlayPills.push(`${trimPillHtml("armed", f.ext50Pct, trigPct, fmtP)}`);
             } else {
-              overlayPills.push(`<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+              overlayPills.push(`${trimPillHtml("neutral", f.ext50Pct, trigPct, fmtP)}`);
             }
           }
           if (hasStopOv) {
@@ -12519,9 +12539,9 @@
           if (hasParabolicOv && !isStoppedOut && f.ext50Pct != null) {
             const trigPct = Number(usiState.trimStretch50Pct || 30);
             const armPct = Math.max(12, trigPct - 10);
-            if (f.ext50Pct >= trigPct) overlayPills.push(`<span class="wb-badge wb-badge-trim">▼ Sell Trim Triggered (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
-            else if (f.ext50Pct >= armPct) overlayPills.push(`<span class="wb-badge wb-badge-trim">⚡ Sell Trim Armed (${fmtP(f.ext50Pct)} vs 50D · ≥+${trigPct}%)</span>`);
-            else overlayPills.push(`<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${fmtP(f.ext50Pct)} vs 50D)</span>`);
+            if (f.ext50Pct >= trigPct) overlayPills.push(`${trimPillHtml("triggered", f.ext50Pct, trigPct, fmtP)}`);
+            else if (f.ext50Pct >= armPct) overlayPills.push(`${trimPillHtml("armed", f.ext50Pct, trigPct, fmtP)}`);
+            else overlayPills.push(`${trimPillHtml("neutral", f.ext50Pct, trigPct, fmtP)}`);
           }
           if (hasStopOv) {
             if (latestStopEv?.action === 'STOP_EXIT') {
@@ -12683,7 +12703,7 @@
         if (badgesEl) {
           const pills = [];
           if (data.pitReplay && pitTradesCount > 0) {
-            pills.push(`<span class="wb-badge wb-badge-buy">📊 PIT Strategy (${pitTradesCount})</span>`);
+            pills.push(`<span class="wb-badge wb-badge-buy" id="usiHeaderStrategyBadge">📊 PIT Strategy (${pitTradesCount})</span>`);
           } else if (data.fundamentals || data.pitReplay) {
             pills.push(`<span class="wb-badge wb-badge-hold">● In PIT Dataset</span>`);
           }
@@ -13972,6 +13992,24 @@
       previewBuilderScreen();
     }
 
+    // v13.78: ONE trim-signal classifier (identical formula to trimSignalState in pitBacktestEngine.js, which feeds the Action Board card note).
+    // armed iff value >= max(12, trigger-10); triggered iff value >= trigger. The pill always states both thresholds.
+    function trimSignalState(ext50Pct, triggerPct) {
+      const trig = Number(triggerPct);
+      const arm = Math.max(12, trig - 10);
+      if (!Number.isFinite(Number(ext50Pct)) || !Number.isFinite(trig)) return { state: 'none', armPct: arm, triggerPct: trig };
+      const v = Number(ext50Pct);
+      return { state: v >= trig ? 'triggered' : (v >= arm ? 'armed' : 'neutral'), armPct: arm, triggerPct: trig };
+    }
+    function trimPillHtml(_legacyKind, ext50Pct, triggerPct, fmtP) {
+      const sig = trimSignalState(ext50Pct, triggerPct);
+      const kind = sig.state; // the classifier alone decides; call-site branching can never contradict it
+      const now = `now ${fmtP(ext50Pct)} vs 50D`;
+      if (kind === 'triggered') return `<span class="wb-badge wb-badge-trim" title="Trim fires at >=+${sig.triggerPct}% above the 50D average">▼ Trim Triggered at ≥+${sig.triggerPct}% (${now})</span>`;
+      if (kind === 'armed') return `<span class="wb-badge wb-badge-trim" title="Armed from >=+${sig.armPct}%; the trim itself only fires at >=+${sig.triggerPct}%">⚡ Trim Armed at ≥+${sig.armPct}% · trims at ≥+${sig.triggerPct}% (${now})</span>`;
+      return `<span class="wb-badge wb-badge-hold">● Trim Overlay: Neutral (${now} · armed at ≥+${sig.armPct}% · trims at ≥+${sig.triggerPct}%)</span>`;
+    }
+
     const BUILTIN_NAME_FALLBACK = new Set([
       'garp compounders',
       'dislocated compounders',
@@ -13979,12 +14017,22 @@
       'garp + dislocated (max score)',
       'garp pure buy & hold',
     ]);
+    // v13.78: names compared ignoring case, surrounding/repeated whitespace and leading emoji/symbols; the reserved list also
+    // includes every built-in pill label (PIT presets + 13F gurus) read from the same #wbPresetPills source the user sees.
+    function normalizeReservedName(raw) {
+      return String(raw || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+    function builtinPillNames() {
+      return [...document.querySelectorAll('#wbPresetPills [data-wb-preset], #wbPresetPills [data-wb-guru]')]
+        .map((b) => normalizeReservedName(b.textContent)).filter(Boolean);
+    }
     function isBuiltinStrategyName(rawName) {
-      const norm = String(rawName || '').trim().toLowerCase();
+      const norm = normalizeReservedName(rawName);
       if (!norm) return false;
       if (BUILTIN_NAME_FALLBACK.has(norm)) return true;
-      return wbState.builtinStrategies.some((s) => String(s.name || '').trim().toLowerCase() === norm)
-        || wbState.builtinPortfolios.some((p) => String(p.name || '').trim().toLowerCase() === norm);
+      if (builtinPillNames().includes(norm)) return true;
+      return wbState.builtinStrategies.some((s) => normalizeReservedName(s.name) === norm)
+        || wbState.builtinPortfolios.some((p) => normalizeReservedName(p.name) === norm);
     }
 
     // v13.77: ONE naming rule for Tab 1 Save as Sleeve (PIT + 13F), Tab 2 Save as New and Tab 2 / Tab 1 Overwrite.
@@ -15194,6 +15242,8 @@
       const activeId = wbState.activeSavedId || 'draft';
       if (pfId === 'draft' || pfId === activeId) {
         const pf = resolveActiveTab2Portfolio(pfId);
+        // v13.78: a saved item selected in Tab 2 / Tab 1 is named as such; "Using Tab 1 live rules" only describes the live draft.
+        if (pfId !== 'draft' && pfId !== 'draft-13f') return { portfolio: pf, caption: `Using Tab 2 portfolio: ${pf?.name || pfId}` };
         return { portfolio: pf, caption: `Using Tab 1 live rules: ${pf?.name || 'Builder Draft'}${pfId === 'draft' ? ' (edited)' : ''}` };
       }
       const pf = resolvePortfolioById(pfId);
@@ -15271,6 +15321,13 @@
         wbState.lastPitOk = true;
         wbState.lastPitRunSig = runSig;
         window._pitLastResult = data;
+        {
+          // v13.78: subtitle range is derived from the rows actually returned/rendered
+          const order = ['1M', '3M', '6M', '1Y', '2Y', '3Y', '4Y', '5Y'];
+          const have = order.filter((l) => (data.cumulative || []).some((r) => String(r.label || '').trim().split(/\s+/)[0] === l));
+          const lblEl = document.getElementById('pitRangeLbl');
+          if (lblEl && have.length >= 2) lblEl.textContent = `${have[0]}–${have[have.length - 1]}`;
+        }
 
         const hdr1 = document.getElementById('pitBmColHdr1');
         const hdr2 = document.getElementById('pitBmColHdr2');
@@ -16022,6 +16079,7 @@
         if (typed) {
           const v = validateAndResolveSaveName(typed, kind, { mode: 'overwrite' });
           if (!v.ok) { showSaveNameMsg('pit', v.message); return; }
+          if (!v.existing) { showSaveNameMsg('pit', `Nothing to overwrite: no saved item named "${typed}". Use Save as New.`); return; }
           target = v.existing;
         }
         if (!target) {
