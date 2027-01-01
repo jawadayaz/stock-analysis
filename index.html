@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.70)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.71)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1752,7 +1752,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.70</span>
+        <span class="version-badge" id="versionBadge">v13.71</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2145,6 +2145,7 @@
             </div>
             <div class="wb-card" id="wbPitInlineNarrative" style="margin-bottom:0;padding:14px 16px;font-size:12.5px;line-height:1.55;display:flex;flex-direction:column;justify-content:flex-start;"></div>
           </div>
+          <div class="wb-card" id="wbPitPeriodHoldingsHost" style="display:none;margin-bottom:0;padding:10px 12px;min-width:0;max-width:100%;"></div>
         </div>
 
         <!-- ── MODE B: MULTI-SLEEVE PORTFOLIO COMPOSER (ANY NUMBER OF STRATEGIES) ── -->
@@ -2709,6 +2710,7 @@
           </div>
           <ul class="wb-narr-bullets" id="pitNarrBullets"></ul>
           <div id="pitReturnBridge" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0 12px;padding:10px 12px;background:#f8fafc;border:1px solid var(--border);border-radius:9px;"></div>
+          <div id="pitPeriodHoldingsHost" style="display:none;margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;min-width:0;max-width:100%;"></div>
           <div class="wb-narr-grid" id="pitNarrGrid">
             <div class="wb-narr-col">
               <div class="wb-narr-col-title wb-pos" id="pitNarrHelpedTitle">▲ Top Contributors / Saves vs. B&amp;H</div>
@@ -3054,7 +3056,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.70</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.71</strong></div>
     </footer>
   </div>
 
@@ -3144,7 +3146,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.70";
+    const APP_VERSION = "v13.71";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9681,6 +9683,12 @@
                   c2022: gy(2022)?.netReturnPct, c2026: gy(2026)?.netReturnPct,
                 };
               })() : null,
+              pitPeriodHoldings: (typeof wbState !== 'undefined' && Array.isArray(wbState.selectedRowObj?.periodHoldings)) ? {
+                initialDeployedPct: wbState.selectedRowObj.initialDeployedPct,
+                initialCashLeftPct: wbState.selectedRowObj.initialCashLeftPct,
+                endCashPct: wbState.selectedRowObj.endCashPct,
+                holdings: wbState.selectedRowObj.periodHoldings.map((h) => ({ ticker: h.ticker, role: h.role, entryDate: h.entryDate, allocPct: h.allocPct })),
+              } : null,
               pitSelectedAttribution: (typeof wbState !== 'undefined' && wbState.selectedRowObj?.attribution) ? {
                 label: wbState.selectedRowObj.label,
                 bullets: wbState.selectedRowObj.attribution.bullets || [],
@@ -13133,6 +13141,7 @@
             const rowId = tr.getAttribute('data-pit-entry-row');
             const rowObj = (Array.isArray(data.entryMatrix) ? data.entryMatrix : []).find((r) => r.id === rowId);
             if (!rowObj || rowObj.active) return;
+            renderPeriodHoldingsPanel('wbPitPeriodHoldingsHost', rowObj, { source: 'builder', toggleBtnId: 'wbPitHoldingsToggleBtn' });
             if (rowObj.entryWaterfall) {
               const ew = rowObj.entryWaterfall;
               const applyStage = (stage, cap, obj) => {
@@ -13197,6 +13206,7 @@
             const rowId = tr.getAttribute('data-pit-exit-row');
             const rowObj = (Array.isArray(data.exitMatrix) ? data.exitMatrix : []).find((r) => r.id === rowId);
             if (!rowObj || rowObj.active) return;
+            renderPeriodHoldingsPanel('wbPitPeriodHoldingsHost', rowObj, { source: 'builder', toggleBtnId: 'wbPitHoldingsToggleBtn' });
             const setExitStage = (stage, cap, mode, param) => {
               const mEl = document.getElementById(`wfExit${cap}Mode`);
               if (mEl) mEl.value = mode;
@@ -13239,6 +13249,8 @@
           });
         });
       }
+
+      renderPeriodHoldingsPanel('wbPitPeriodHoldingsHost', data.summary, { source: 'builder', toggleBtnId: 'wbPitHoldingsToggleBtn' });
 
       // Equity Curve Chart
       const chartTitleEl = document.getElementById('wbPitInlineChartTitle');
@@ -13320,6 +13332,71 @@
           <ul style="margin:0;padding-left:18px;color:var(--ink);">${bullets}</ul>
         `;
       }
+    }
+
+    // Shared collapsible "Period Scan & Allocation" panel (Tab 1 inline matrix + Tab 2 Return Analysis)
+    const periodHoldingsLast = {};
+    const periodHoldingsOpen = (() => { try { return JSON.parse(localStorage.getItem('sa_period_holdings_open_v1') || '{}') || {}; } catch (_) { return {}; } })();
+    function renderPeriodHoldingsPanel(hostId, runObj, opts = {}) {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      const rows = Array.isArray(runObj?.periodHoldings) ? runObj.periodHoldings : null;
+      if (!rows || runObj?.initialDeployedPct == null) { host.style.display = 'none'; host.innerHTML = ''; return; }
+      periodHoldingsLast[hostId] = { runObj, opts };
+      const isOpen = Boolean(periodHoldingsOpen[hostId]);
+      const fmtP = (v) => (v == null || !Number.isFinite(Number(v)) ? '—' : `${Number(v).toFixed(1)}%`);
+      const roleMeta = {
+        day0: { cls: 'wb-badge-buy', lbl: '● Day-0' },
+        fill: { cls: 'wb-badge-hold', lbl: '+ 5D Fill' },
+        redeploy: { cls: 'wb-badge-trim', lbl: '↻ Redeploy' },
+      };
+      const chips = rows.slice(0, 3).map((h) => `${escapeHtml(h.ticker)} ${Math.round(h.allocPct)}%`).join(' · ')
+        + (rows.length > 3 ? ` +${rows.length - 3} more` : '');
+      const title = `📋 Period Scan &amp; Allocation (${rows.length} stock${rows.length === 1 ? '' : 's'} · ${fmtP(runObj.initialDeployedPct)} deployed · ${fmtP(runObj.endCashPct)} end cash)`;
+      const hasSleeve = rows.some((h) => h.sleeveName);
+      const body = isOpen ? `
+        <div class="wb-table-wrap" style="margin-top:8px;">
+          <table class="wb-table" style="min-width:560px;">
+            <thead><tr>
+              <th style="text-align:left;">Stock</th><th style="text-align:left;">Entry</th><th>Entry Date</th>
+              <th>Init Alloc %</th><th>End Wt %</th><th>Stock Ret %</th><th style="text-align:left;">Status</th>
+            </tr></thead>
+            <tbody>
+              ${rows.map((h) => {
+                const rm = roleMeta[h.role] || roleMeta.fill;
+                const ret = Number(h.bhRetPct);
+                return `<tr data-ph-ticker="${escapeHtml(h.ticker)}">
+                  <td style="text-align:left;font-weight:700;">${escapeHtml(h.ticker)}</td>
+                  <td style="text-align:left;"><span class="wb-badge ${rm.cls}" style="font-size:10px;padding:1px 6px;">${rm.lbl}</span>${hasSleeve && h.sleeveName ? ` <span class="wb-badge wb-badge-hold" style="font-size:10px;padding:1px 6px;">${escapeHtml(h.sleeveName)}</span>` : ''}</td>
+                  <td class="tabular">${escapeHtml(h.entryDate)}</td>
+                  <td class="tabular">${fmtP(h.allocPct)}</td>
+                  <td class="tabular">${fmtP(h.endAllocPct)}</td>
+                  <td class="tabular ${ret >= 0 ? 'wb-pos' : 'wb-neg'}">${fmtPctSigned(ret)}</td>
+                  <td style="text-align:left;white-space:normal;font-size:11.5px;">${escapeHtml(h.status || '—')}</td>
+                </tr>`;
+              }).join('')}
+              <tr style="cursor:default;background:#f8fafc;font-weight:700;">
+                <td style="text-align:left;" colspan="2">Cash / T-Bills</td><td class="tabular">—</td>
+                <td class="tabular">${fmtP(runObj.initialCashLeftPct)}</td><td class="tabular">${fmtP(runObj.endCashPct)}</td><td class="tabular">—</td><td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>` : `<div style="margin-top:6px;font-size:11.5px;color:var(--ink-secondary);overflow-wrap:anywhere;">${chips || 'No stock qualified — 100% T-bill cash'}</div>`;
+      host.style.display = 'block';
+      host.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="font-size:12px;font-weight:700;color:var(--ink);">${title}</div>
+          <button type="button" class="wb-btn-secondary" id="${opts.toggleBtnId || hostId + 'ToggleBtn'}" aria-expanded="${isOpen}" style="height:28px;font-size:11.5px;padding:0 10px;">${isOpen ? '▴ Hide' : '▾ Show'}</button>
+        </div>${body}`;
+      host.querySelector('button').addEventListener('click', () => {
+        periodHoldingsOpen[hostId] = !isOpen;
+        try { localStorage.setItem('sa_period_holdings_open_v1', JSON.stringify(periodHoldingsOpen)); } catch (_) { /* storage unavailable: in-memory state still works */ }
+        const last = periodHoldingsLast[hostId];
+        renderPeriodHoldingsPanel(hostId, last.runObj, last.opts);
+      });
+      host.querySelectorAll('tr[data-ph-ticker]').forEach((tr) => {
+        tr.addEventListener('click', () => openUnifiedStockModal(tr.dataset.phTicker, { source: opts.source || 'pit' }));
+      });
     }
 
     function schedulePreviewBuilderScreen() {
@@ -14649,6 +14726,7 @@
       const attr = r.attribution;
       if (narrCard && attr) {
         narrCard.style.display = '';
+        renderPeriodHoldingsPanel('pitPeriodHoldingsHost', r, { source: 'pit', toggleBtnId: 'pitHoldingsToggleBtn' });
         document.getElementById('pitNarrTitle').textContent = `Return Analysis (${r.label}: ${r.startDate} → ${r.endDate})`;
         const edge = r.edgeVsSameStocksPct ?? 0;
         const vBadge = document.getElementById('pitNarrVerdictBadge');
