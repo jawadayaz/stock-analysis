@@ -7818,9 +7818,11 @@
           syncTab2FromTab1();
         } else {
           // Coming back from Tab 3 with an explicitly chosen Tab 2 portfolio: keep it, but the horizon still follows Tab 1.
-          const sel13 = wbState.builderMode === 'guru13f' || resolvePortfolioById(curPf)?.sleeves?.[0]?.strategy?.kind === 'guru13f';
+          const selIs13f = resolvePortfolioById(curPf)?.sleeves?.[0]?.strategy?.kind === 'guru13f';
+          const sel13 = wbState.builderMode === 'guru13f' || selIs13f;
           // v13.78: Tab 1 is in 13F mode but Tab 2 still holds a stale non-13F selection (e.g. built-in garp-15 from before Tab 1 switched) -> re-derive from Tab 1.
-          if (wbState.builderMode === 'guru13f' && !sel13) syncTab2FromTab1();
+          // (a Tab 2 pick of a non-13F item always flips builderMode to 'single' in the select's change handler, so this only fires for a stale value)
+          if (wbState.builderMode === 'guru13f' && !selIs13f) syncTab2FromTab1();
           else setPreferredPitHorizonFromTab1(sel13);
         }
       }
@@ -15242,8 +15244,8 @@
       const activeId = wbState.activeSavedId || 'draft';
       if (pfId === 'draft' || pfId === activeId) {
         const pf = resolveActiveTab2Portfolio(pfId);
-        // v13.78: a saved item selected in Tab 2 / Tab 1 is named as such; "Using Tab 1 live rules" only describes the live draft.
-        if (pfId !== 'draft' && pfId !== 'draft-13f') return { portfolio: pf, caption: `Using Tab 2 portfolio: ${pf?.name || pfId}` };
+        // v13.78: a saved CUSTOM item (never a built-in id such as garp-15) selected in Tab 2 / Tab 1 is named as such; "Using Tab 1 live rules" only describes the live draft.
+        if (wbState.customSaved.some((x) => x.id === pfId)) return { portfolio: pf, caption: `Using Tab 2 portfolio: ${pf?.name || pfId}` };
         return { portfolio: pf, caption: `Using Tab 1 live rules: ${pf?.name || 'Builder Draft'}${pfId === 'draft' ? ' (edited)' : ''}` };
       }
       const pf = resolvePortfolioById(pfId);
