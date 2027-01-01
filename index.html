@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.69)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.70)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1615,7 +1615,7 @@
     .wb-provenance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); font-size: 12px; color: var(--ink-secondary); }
     .wb-live-subnav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .wb-board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-    .wb-sleeve-row { display: grid; grid-template-columns: 74px 1fr 84px 24px 32px; gap: 8px; align-items: center; }
+    .wb-sleeve-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 84px 24px 32px; gap: 8px; align-items: center; }
     .wb-mode-bar { display: inline-flex; gap: 4px; padding: 4px; background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; }
     .wb-mode-btn { padding: 7px 13px; border: none; border-radius: 7px; background: transparent; color: var(--ink-secondary); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.12s; }
     .wb-mode-btn.active { background: #0f172a; color: #fff; box-shadow: 0 1px 3px rgba(15,23,42,0.18); }
@@ -1687,6 +1687,14 @@
     .wb-step-dim { opacity: 0.52; pointer-events: none; }
     .wb-step-note { font-size: 11.5px; color: var(--ink-secondary); background: #fff; border: 1px dashed var(--border-strong); border-radius: 6px; padding: 6px 8px; }
     .wb-banner-info { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12px; font-weight: 500; }
+    .wb-notes-btn { position: relative; gap: 4px; }
+    .wb-notes-btn.has-notes { border: 2px solid var(--ink); font-weight: 700; }
+    .wb-notes-btn .wb-notes-dot { font-size: 10px; margin-left: 3px; }
+    .wb-notes-wrap { width: 100%; box-sizing: border-box; min-width: 0; margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fafafa; }
+    .wb-notes-wrap label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-secondary); margin-bottom: 4px; overflow-wrap: anywhere; }
+    .wb-notes-wrap textarea { width: 100%; box-sizing: border-box; min-width: 0; min-height: 64px; resize: vertical; padding: 7px 9px; border: 1px solid var(--border-strong); border-radius: 7px; font: inherit; font-size: 12.5px; line-height: 1.4; }
+    .wb-notes-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--ink-secondary); margin-top: 3px; }
+    .wb-saved-note { padding: 0 4px; font-size: 11px; cursor: help; align-self: center; }
     .wb-saved-chip { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); overflow: hidden; }
     .wb-saved-chip button.wb-saved-load { padding: 5px 9px 5px 11px; border: none; background: transparent; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
     .wb-saved-chip button.wb-saved-load:hover { background: #f1f5f9; }
@@ -1744,7 +1752,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.69</span>
+        <span class="version-badge" id="versionBadge">v13.70</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -1858,11 +1866,13 @@
               <div class="wb-card-sub">Strict left-to-right pass/fail waterfall (Stage 1 → 2 → 3). Click any row in the Entry-Waterfall or Exit-Rule table below to switch active rules.</div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0;margin-left:auto;">
+              <button type="button" class="wb-btn-secondary wb-notes-btn" id="wbPitNotesToggleBtn" style="height:30px;font-size:12px;padding:0 10px;" aria-expanded="false" aria-controls="wbPitNotesWrap" title="Persistent notes for the active sleeve / portfolio">📝 Notes<span class="wb-notes-dot" aria-hidden="true" hidden>●</span></button>
               <button type="button" class="wb-btn-secondary" id="wbPitControlsCollapseBtn" style="height:30px;font-size:12px;padding:0 10px;" aria-expanded="true">▴ Collapse</button>
               <button type="button" class="wb-btn-secondary" id="wbSaveSleeveTopBtn" style="height:30px;font-size:12px;padding:0 10px;" title="Save active PIT waterfall strategy as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
             </div>
           </div>
 
+          <div id="wbPitNotesWrap" class="wb-notes-wrap" style="display:none;"><label for="wbPitNotesInput">📝 Notes — <span data-notes-name>this item</span></label><textarea id="wbPitNotesInput" maxlength="2000" rows="3" placeholder="Why this sleeve/portfolio exists, what you learned, what to revisit… (saved automatically, max 2000 chars)"></textarea><div class="wb-notes-foot"><span id="wbPitNotesStatus" aria-live="polite"></span><span data-notes-count>0 / 2000</span></div></div>
           <input type="hidden" id="wbScreenType" value="garp" />
           <input type="hidden" id="wbStrategyName" value="GARP Compounders" />
 
@@ -2144,8 +2154,12 @@
               <div class="wb-card-title">Assemble Multi-Sleeve Portfolio (Pick Any Number of Strategies)</div>
               <div class="wb-card-sub">Each sleeve runs its own strategy rules and cash redeployment independently, combined by allocation weight.</div>
             </div>
-            <span class="wb-badge wb-badge-buy" id="wbSleeveTotalBadge">✓ Total: 100%</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="wb-btn-secondary wb-notes-btn" id="wbMultiNotesToggleBtn" style="height:30px;font-size:12px;padding:0 10px;" aria-expanded="false" aria-controls="wbMultiNotesWrap" title="Persistent notes for the active sleeve / portfolio">📝 Notes<span class="wb-notes-dot" aria-hidden="true" hidden>●</span></button>
+              <span class="wb-badge wb-badge-buy" id="wbSleeveTotalBadge">✓ Total: 100%</span>
+            </div>
           </div>
+          <div id="wbMultiNotesWrap" class="wb-notes-wrap" style="display:none;"><label for="wbMultiNotesInput">📝 Notes — <span data-notes-name>this item</span></label><textarea id="wbMultiNotesInput" maxlength="2000" rows="3" placeholder="Why this sleeve/portfolio exists, what you learned, what to revisit… (saved automatically, max 2000 chars)"></textarea><div class="wb-notes-foot"><span id="wbMultiNotesStatus" aria-live="polite"></span><span data-notes-count>0 / 2000</span></div></div>
 
           <div id="wbMultiSleeveList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
 
@@ -2178,10 +2192,12 @@
                 <div class="wb-card-sub" id="guru13fSub" style="font-size:11.5px;">Strictly causal PIT clone (common stocks &amp; ADRs only, trades on SEC filingDate + 1d). Click any row in the Entry-Rule or Exit-Rule table below to switch active rules.</div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0;margin-left:auto;">
+                <button type="button" class="wb-btn-secondary wb-notes-btn" id="wb13fNotesToggleBtn" style="height:30px;font-size:12px;padding:0 10px;" aria-expanded="false" aria-controls="wb13fNotesWrap" title="Persistent notes for the active sleeve / portfolio">📝 Notes<span class="wb-notes-dot" aria-hidden="true" hidden>●</span></button>
                 <button type="button" class="wb-btn-secondary" id="wb13fControlsCollapseBtn" style="height:30px;font-size:12px;padding:0 10px;" aria-expanded="true">▴ Collapse</button>
                 <button type="button" class="wb-btn-secondary" id="guru13fSaveSleeveBtn" style="height:30px;font-size:12px;padding:0 10px;" title="Save active 13F settings as a reusable sleeve for Multi-Sleeve Portfolios">✓ Save as Sleeve</button>
               </div>
             </div>
+            <div id="wb13fNotesWrap" class="wb-notes-wrap" style="display:none;"><label for="wb13fNotesInput">📝 Notes — <span data-notes-name>this item</span></label><textarea id="wb13fNotesInput" maxlength="2000" rows="3" placeholder="Why this sleeve/portfolio exists, what you learned, what to revisit… (saved automatically, max 2000 chars)"></textarea><div class="wb-notes-foot"><span id="wb13fNotesStatus" aria-live="polite"></span><span data-notes-count>0 / 2000</span></div></div>
             <!-- Hidden state selects synced with preset pills & clicked Exit-Rule Table row -->
             <select id="guru13fManagerSelect" style="display:none;" aria-hidden="true">
               <option value="duquesne">Druckenmiller (Duquesne)</option>
@@ -2531,10 +2547,12 @@
               <div class="wb-card-sub">Tests your exact Strategy or Multi-Sleeve Portfolio across cumulative 1Y–5Y AND every individual 1Y window (2022–2026).</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="wb-btn-secondary wb-notes-btn" id="pitNotesToggleBtn" style="" aria-expanded="false" aria-controls="pitNotesWrap" title="Persistent notes for the active sleeve / portfolio">📝 Notes<span class="wb-notes-dot" aria-hidden="true" hidden>●</span></button>
               <button type="button" class="wb-btn-secondary" id="pitPinCompareBtn" title="Pin this run to compare side-by-side with another strategy or tax regime">📌 Pin Run to Compare</button>
               <button type="button" class="wb-btn-primary" id="pitRunBtn">▶ Run PIT Backtest</button>
             </div>
           </div>
+          <div id="pitNotesWrap" class="wb-notes-wrap" style="display:none;"><label for="pitNotesInput">📝 Notes — <span data-notes-name>this item</span></label><textarea id="pitNotesInput" maxlength="2000" rows="3" placeholder="Why this sleeve/portfolio exists, what you learned, what to revisit… (saved automatically, max 2000 chars)"></textarea><div class="wb-notes-foot"><span id="pitNotesStatus" aria-live="polite"></span><span data-notes-count>0 / 2000</span></div></div>
           <div class="wb-fields" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
             <div class="wb-field">
               <label for="pitPortfolioSelect">Strategy / Sleeve Portfolio</label>
@@ -3036,7 +3054,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.69</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.70</strong></div>
     </footer>
   </div>
 
@@ -3126,7 +3144,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.69";
+    const APP_VERSION = "v13.70";
 
     const urlParams = new URLSearchParams(window.location.search);
     const ACTIVE_WORKER_URL = urlParams.get('worker')
@@ -9595,6 +9613,7 @@
                 const st = readStrategyFromForm();
                 return {
                   name: st.name,
+                  notes: loadNotesForId(getActiveNotesKey()),
                   universe: st.universe,
                   pitTopMcap: st.pitTopMcap,
                   screenType: st.screen.type,
@@ -9668,6 +9687,7 @@
               } : null,
               guru13f: (typeof wbState !== 'undefined' && wbState.guru13fResult) ? {
                 managerName: wbState.guru13fResult.manager?.name,
+                notes: loadNotesForId(getActiveNotesKey()),
                 horizonYears: wbState.guru13fResult.config?.horizonYears,
                 weighting: wbState.guru13fResult.config?.weighting,
                 topN: wbState.guru13fResult.config?.topN,
@@ -9784,7 +9804,14 @@
         { strategyId: 'dislocated-15', weightPct: 50 },
       ],
       activePresetId: 'garp-15',
-      activeSavedId: 'garp-15',
+      _activeSavedId: 'garp-15',
+      // Accessor keeps every Notes textarea / chip in sync with whichever sleeve or portfolio is active
+      get activeSavedId() { return this._activeSavedId; },
+      set activeSavedId(v) {
+        const prev = this._activeSavedId;
+        this._activeSavedId = v;
+        if (prev !== v && typeof onActiveNotesKeyChanged === 'function') onActiveNotesKeyChanged();
+      },
       pitLastTrimPct: 35,
       pitLastStopPct: 15,
       controlsCollapsedTab1: false,
@@ -9826,6 +9853,153 @@
 
     function persistCustomSavedStrategies() {
       try { localStorage.setItem(PIT_STORAGE_KEY, JSON.stringify(wbState.customSaved.slice(0, 20))); } catch {}
+    }
+
+    // ── v13.70 Persistent Notes (built-in presets + saved sleeves/portfolios + drafts) ──
+    const NOTES_STORAGE_KEY = 'sa_preset_notes_v1';
+    const NOTES_MAX_CHARS = 2000;
+    const NOTES_UI = [
+      { toggle: 'wbPitNotesToggleBtn', wrap: 'wbPitNotesWrap', input: 'wbPitNotesInput', status: 'wbPitNotesStatus' },
+      { toggle: 'wb13fNotesToggleBtn', wrap: 'wb13fNotesWrap', input: 'wb13fNotesInput', status: 'wb13fNotesStatus' },
+      { toggle: 'wbMultiNotesToggleBtn', wrap: 'wbMultiNotesWrap', input: 'wbMultiNotesInput', status: 'wbMultiNotesStatus' },
+      { toggle: 'pitNotesToggleBtn', wrap: 'pitNotesWrap', input: 'pitNotesInput', status: 'pitNotesStatus' },
+    ];
+    function cleanNotes(t) { return String(t ?? '').trim().slice(0, NOTES_MAX_CHARS); }
+    function isDraftNotesKey(k) { return k === 'draft' || k === 'draft-13f' || k === 'draft-multi'; }
+    function readNotesMap() {
+      try {
+        const o = JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '{}');
+        return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+      } catch { return {}; }
+    }
+    function writeNotesMap(m) { try { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(m)); } catch {} }
+    // 'draft' | '13f' | 'multi' | 'single' — keeps a PIT note from leaking into 13F / Multi-Sleeve panels
+    function notesKindOf(id) {
+      if (id === 'draft' || id === 'draft-13f') return 'draft';
+      const c = wbState.customSaved.find((x) => x.id === id);
+      if (c) {
+        if ((c.sleeves?.length || 1) > 1) return 'multi';
+        return c.sleeves?.[0]?.strategy?.kind === 'guru13f' ? '13f' : 'single';
+      }
+      if (/^pf-/.test(id)) return 'multi';
+      if (/^13f-/.test(id)) return '13f';
+      return 'single';
+    }
+    function getActiveNotesKey() {
+      const id = wbState.activeSavedId || 'draft';
+      const kind = notesKindOf(id);
+      const want = wbState.builderMode === 'guru13f' ? '13f' : (wbState.builderMode === 'multi' ? 'multi' : 'single');
+      if (kind === want) return id;
+      // Unsaved drafts (and ids from another builder mode) get one draft notes bucket per mode: no cross-mode leakage
+      return want === '13f' ? 'draft-13f' : (want === 'multi' ? 'draft-multi' : 'draft');
+    }
+    function loadNotesForId(id) {
+      const item = wbState.customSaved.find((x) => x.id === id);
+      if (item && item.notes) return cleanNotes(item.notes);
+      const v = readNotesMap()[id];
+      return typeof v === 'string' ? cleanNotes(v) : '';
+    }
+    function saveNotesForId(id, text) {
+      const clean = cleanNotes(text);
+      const m = readNotesMap();
+      if (clean) m[id] = clean; else delete m[id];
+      writeNotesMap(m);
+      const item = wbState.customSaved.find((x) => x.id === id);
+      if (item) {
+        if (clean) item.notes = clean; else delete item.notes;
+        persistCustomSavedStrategies();
+        refreshSavedChipNoteDots();
+      }
+      return clean;
+    }
+    function deleteNotesForId(id) {
+      const m = readNotesMap();
+      if (id in m) { delete m[id]; writeNotesMap(m); }
+    }
+    function getActiveNotesName() {
+      const id = getActiveNotesKey();
+      if (isDraftNotesKey(id)) return 'Unsaved draft (carried over when you save it)';
+      const c = wbState.customSaved.find((x) => x.id === id);
+      if (c) return c.name;
+      const b = [...wbState.builtinStrategies, ...wbState.builtinPortfolios].find((x) => x.id === id);
+      return b?.name || id;
+    }
+    function syncAllNotesUI() {
+      const text = loadNotesForId(getActiveNotesKey());
+      const name = getActiveNotesName();
+      const focused = document.activeElement;
+      for (const ui of NOTES_UI) {
+        const inp = document.getElementById(ui.input);
+        if (inp && inp !== focused && cleanNotes(inp.value) !== text) inp.value = text;
+        const btn = document.getElementById(ui.toggle);
+        if (btn) {
+          btn.classList.toggle('has-notes', Boolean(text));
+          const dot = btn.querySelector('.wb-notes-dot');
+          if (dot) dot.hidden = !text;
+          btn.setAttribute('aria-label', text ? 'Notes (has content)' : 'Notes (empty)');
+        }
+        const wrap = document.getElementById(ui.wrap);
+        if (wrap) {
+          const nm = wrap.querySelector('[data-notes-name]');
+          if (nm) nm.textContent = name;
+          const cnt = wrap.querySelector('[data-notes-count]');
+          if (cnt) cnt.textContent = `${(inp ? inp.value : text).length} / ${NOTES_MAX_CHARS}`;
+        }
+      }
+    }
+    function refreshSavedChipNoteDots() {
+      document.querySelectorAll('.wb-saved-chip [data-wb-custom]').forEach((btn) => {
+        const chip = btn.parentElement;
+        const item = wbState.customSaved.find((x) => x.id === btn.dataset.wbCustom);
+        let dot = chip.querySelector('.wb-saved-note');
+        if (item && item.notes) {
+          if (!dot) {
+            dot = document.createElement('span');
+            dot.className = 'wb-saved-note';
+            dot.textContent = '📝';
+            dot.setAttribute('role', 'img');
+            btn.after(dot);
+          }
+          dot.setAttribute('aria-label', 'Has notes');
+          dot.title = item.notes.length > 140 ? `${item.notes.slice(0, 140)}…` : item.notes;
+        } else if (dot) {
+          dot.remove();
+        }
+      });
+    }
+    // Active key changes re-sync every Notes UI (drafts keep their own notes, saved items keep theirs).
+    function onActiveNotesKeyChanged() {
+      syncAllNotesUI();
+    }
+    // Call after a sleeve/portfolio is written to customSaved: carries the active notes onto it (keeps existing notes when the active ones are empty).
+    function commitNotesOnSave(savedId, carriedText, prevKey) {
+      saveNotesForId(savedId, cleanNotes(carriedText) || loadNotesForId(savedId));
+      if (isDraftNotesKey(prevKey) && prevKey !== savedId) deleteNotesForId(prevKey);
+      syncAllNotesUI();
+    }
+    function initNotesUI() {
+      for (const ui of NOTES_UI) {
+        const btn = document.getElementById(ui.toggle);
+        const wrap = document.getElementById(ui.wrap);
+        const inp = document.getElementById(ui.input);
+        btn?.addEventListener('click', () => {
+          const open = wrap.style.display === 'none';
+          wrap.style.display = open ? '' : 'none';
+          btn.setAttribute('aria-expanded', String(open));
+          if (open) inp?.focus();
+        });
+        inp?.addEventListener('input', () => {
+          const clean = saveNotesForId(getActiveNotesKey(), inp.value);
+          for (const other of NOTES_UI) {
+            const o = document.getElementById(other.input);
+            if (o && o !== inp && cleanNotes(o.value) !== clean) o.value = clean;
+            const st = document.getElementById(other.status);
+            if (st) st.textContent = o === inp ? '✓ Saved' : '';
+          }
+          syncAllNotesUI();
+        });
+      }
+      syncAllNotesUI();
     }
 
     function syncActivePortfolioFromWorkbench(nameOverride = null, tickersOverride = null) {
@@ -10411,6 +10585,7 @@
 
     function setBuilderMode(mode, opts = {}) {
       wbState.builderMode = mode === 'multi' ? 'multi' : (mode === 'guru13f' ? 'guru13f' : 'single');
+      if (typeof syncAllNotesUI === 'function') syncAllNotesUI();
       const isSingle = wbState.builderMode === 'single';
       const isMulti = wbState.builderMode === 'multi';
       const is13f = wbState.builderMode === 'guru13f';
@@ -13714,6 +13889,7 @@
           btn.addEventListener('click', () => {
             const id = btn.dataset.wbDel;
             wbState.customSaved = wbState.customSaved.filter((x) => x.id !== id);
+            deleteNotesForId(id);
             if (wbState.activeSavedId === id) wbState.activeSavedId = wbState.builderMode === 'multi' ? 'pf-50-50-sleeves' : 'garp-15';
             persistCustomSavedStrategies();
             renderCustomSavedPillsAndSelects();
@@ -13725,6 +13901,7 @@
 
       renderChipBar('wbCustomSavedPills', 'SAVED STRATEGIES', savedStrategies);
       renderChipBar('wbCustomSavedPortfoliosPills', 'SAVED PORTFOLIOS', savedPortfolios);
+      refreshSavedChipNoteDots();
 
       for (const [stratGrpId, pfGrpId] of [['pitStratGroup', 'pitPfGroup'], ['liveStratGroup', 'livePfGroup']]) {
         const sGrp = document.getElementById(stratGrpId);
@@ -14457,7 +14634,14 @@
       if (picksBadge) {
         const list = (r.day0Tickers || []).slice(0, 8).join(', ');
         const more = (r.day0Tickers || []).length > 8 ? ` +${r.day0Tickers.length - 8}` : '';
-        picksBadge.textContent = `Day-0 PIT Picks (${(r.day0Tickers || []).length}): ${list}${more}`;
+        const nPicks = (r.day0Tickers || []).length;
+        if (r.firstEntryDate && r.firstEntryDate !== r.startDate) {
+          picksBadge.textContent = `First Entry ${r.firstEntryDate} (${nPicks}): ${list}${more}`;
+        } else if (!r.firstEntryDate && !nPicks) {
+          picksBadge.textContent = `No PIT stock qualified ${r.startDate} → ${r.endDate} — 100% T-bill cash`;
+        } else {
+          picksBadge.textContent = `Day-0 PIT Picks (${nPicks}): ${list}${more}`;
+        }
       }
 
       // Render Per-Row Plain-English Return Narrative & Attribution Card
@@ -14469,7 +14653,10 @@
         const edge = r.edgeVsSameStocksPct ?? 0;
         const vBadge = document.getElementById('pitNarrVerdictBadge');
         if (vBadge) {
-          if (r.tradeCount <= (r.day0Tickers?.length || 0) && edge === 0) {
+          if (attr.noEntry) {
+            vBadge.className = 'wb-badge wb-badge-hold';
+            vBadge.textContent = '● 100% T-bill cash — no stock qualified in window';
+          } else if (r.tradeCount <= (r.day0Tickers?.length || 0) && edge === 0) {
             vBadge.className = 'wb-badge wb-badge-hold';
             vBadge.textContent = `● Pure Buy & Hold (Selection ${fmtPctSigned(attr.selectionEdgePct)} vs PIT EW)`;
           } else if (edge >= 1) {
@@ -14991,6 +15178,7 @@
         applyControlsCollapseState();
         saveWorkbenchSession();
       };
+      initNotesUI();
       document.getElementById('wbPitControlsCollapseBtn')?.addEventListener('click', toggleCollapseTab1);
       document.getElementById('wb13fControlsCollapseBtn')?.addEventListener('click', toggleCollapseTab1);
       document.getElementById('pitControlsCollapseBtn')?.addEventListener('click', () => {
@@ -15044,6 +15232,8 @@
           kind: 'guru13f',
           guru13f: { managerId, weighting, topN, entryFilter, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct },
         };
+        const carriedNotes = loadNotesForId(getActiveNotesKey());
+        const prevNotesKey = getActiveNotesKey();
         const existingIdx = wbState.customSaved.findIndex((x) =>
           String(x.name || '').trim().toLowerCase() === sleeveName.toLowerCase()
           && ((x.sleeves?.length || 1) === 1)
@@ -15055,6 +15245,7 @@
           wbState.customSaved.unshift({ id: stratObj.id, name: sleeveName, cashMode: 'siloed', sleeves: [{ weight: 1.0, strategy: stratObj }] });
         }
         wbState.activeSavedId = stratObj.id;
+        commitNotesOnSave(stratObj.id, carriedNotes, prevNotesKey);
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
         renderMultiSleeveRows();
@@ -15293,6 +15484,8 @@
         pf.name = finalName;
         if (!isMulti && pf.sleeves?.[0]?.strategy) pf.sleeves[0].strategy.name = finalName;
         const normName = finalName.toLowerCase();
+        const carriedNotes = loadNotesForId(getActiveNotesKey());
+        const prevNotesKey = getActiveNotesKey();
         const existingIdx = wbState.customSaved.findIndex((x) =>
           String(x.name || '').trim().toLowerCase() === normName
           && ((x.sleeves?.length || 1) > 1) === isMulti
@@ -15308,6 +15501,7 @@
           wbState.customSaved.unshift({ ...pf, id: savedId });
         }
         wbState.activeSavedId = savedId;
+        commitNotesOnSave(savedId, carriedNotes, prevNotesKey);
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
         syncDraftOptionLabel();
@@ -15491,8 +15685,11 @@
         pf.name = desiredName;
         if (!isMulti && pf.sleeves?.[0]?.strategy) pf.sleeves[0].strategy.name = desiredName;
         const savedId = `${isMulti ? 'pf' : 'strat'}-${Date.now().toString(36)}`;
+        const carriedNotes = loadNotesForId(getActiveNotesKey());
+        const prevNotesKey = getActiveNotesKey();
         wbState.customSaved.unshift({ ...pf, id: savedId });
         wbState.activeSavedId = savedId;
+        commitNotesOnSave(savedId, carriedNotes, prevNotesKey);
         wbState.tweakSourceId = savedId;
         wbState.tweakAppliedLabel = null;
         if (isMulti) {
@@ -15519,8 +15716,11 @@
         const pf = readPortfolioConfigFromForm();
         pf.name = origName;
         if (!isMulti && pf.sleeves?.[0]?.strategy) pf.sleeves[0].strategy.name = origName;
+        const carriedNotes = loadNotesForId(getActiveNotesKey());
+        const prevNotesKey = getActiveNotesKey();
         wbState.customSaved[idx] = { ...pf, id: targetId };
         wbState.activeSavedId = targetId;
+        commitNotesOnSave(targetId, carriedNotes, prevNotesKey);
         wbState.tweakAppliedLabel = null;
         persistCustomSavedStrategies();
         renderCustomSavedPillsAndSelects();
