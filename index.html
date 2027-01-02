@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.84)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.85)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1780,7 +1780,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.84</span>
+        <span class="version-badge" id="versionBadge">v13.85</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2084,6 +2084,7 @@
                   <option value="25">Rebuy on -25% pullback</option>
                   <option value="30">Rebuy on -30% pullback</option>
                   <option value="40">Rebuy on -40% pullback</option>
+                  <option value="0">Don't rebuy (stay in cash)</option>
                 </select>
               </div>
               <div class="wb-field" id="wbQuickStopLossWrap">
@@ -2334,6 +2335,7 @@
                     <option value="25">Rebuy on -25% pullback</option>
                     <option value="30">Rebuy on -30% pullback</option>
                     <option value="40">Rebuy on -40% pullback</option>
+                    <option value="0">Don't rebuy (stay in cash)</option>
                   </select>
                 </div>
                 <div class="wb-field" id="guru13fStopLossPctWrap">
@@ -3111,7 +3113,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.84</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.85</strong></div>
     </footer>
   </div>
 
@@ -3201,7 +3203,9 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.84";
+    const APP_VERSION = "v13.85";
+    // Parabolic Rebuy: 0 = Don't rebuy; else 5..50 (% pullback from the post-trim peak); unset/invalid = 20 (legacy hard-coded value)
+    const normRebuyPct = (v) => { if (v === null || v === undefined || v === '') return 20; const n = Number(v); if (!Number.isFinite(n)) return 20; return n <= 0 ? 0 : Math.max(5, Math.min(50, Math.round(n))); };
     // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
     const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 
@@ -9761,7 +9765,7 @@
                   readdRequireMa20: st.buyRule.readdRequireMa20,
                   sellMode: st.sellRule.mode,
                   trimStretch50Pct: st.sellRule.trimStretch50Pct,
-                  rebuyPullbackPct: st.sellRule.rebuyPullbackPct ?? 20,
+                  rebuyPullbackPct: normRebuyPct(st.sellRule.rebuyPullbackPct),
                   trimFraction: st.sellRule.trimFraction,
                   exitBelow50Pct: st.sellRule.exitBelow50Pct,
                   garpExitGuard: st.sellRule.garpExitGuard,
@@ -11569,7 +11573,7 @@
       const trimPct = Math.max(10, Math.min(100, Math.round(Number(usiState.trimPct) || 35)));
       const trimFrac = trimPct / 100;
       const trimStretch50Pct = Math.max(8, Math.min(60, Number(usiState.trimStretch50Pct) || 30));
-      const rebuyPullbackPct = Math.max(5, Math.min(50, Number(usiState.rebuyPullbackPct) || 20));
+      const rebuyPullbackPct = normRebuyPct(usiState.rebuyPullbackPct);
       const stopLossPct = Math.max(5, Math.min(40, Math.round(Number(usiState.stopLossPct) || 15)));
       const stopLossType = usiState.stopLossType === 'fixed' ? 'fixed' : 'trailing';
 
@@ -11774,7 +11778,7 @@
                   });
                 }
               } else if (trimmed) {
-                if (showParabolic && hasGuru && guruEventToday && sharesAtTrim > 0 && guruState.totalSh >= sharesAtTrim * 0.95) {
+                if (showParabolic && rebuyPullbackPct > 0 && hasGuru && guruEventToday && sharesAtTrim > 0 && guruState.totalSh >= sharesAtTrim * 0.95) {
                   buyAmt(cash, validP, i);
                   trimmed = false; peakHigh = validP; entryPrice = validP;
                   overlayEvents.push({
@@ -11789,7 +11793,7 @@
                 trimmed = false; inCashDays = 0; peakHigh = validP; entryPrice = validP;
               }
             } else if (wantHold && curSh > 1e-8) {
-              if (showParabolic && trimmed && hasGuru && guruEventToday && sharesAtTrim > 0 && guruState.totalSh >= sharesAtTrim * 0.95) {
+              if (showParabolic && rebuyPullbackPct > 0 && trimmed && hasGuru && guruEventToday && sharesAtTrim > 0 && guruState.totalSh >= sharesAtTrim * 0.95) {
                 buyAmt(cash, validP, i);
                 trimmed = false; peakHigh = Math.max(peakHigh, validP);
                 overlayEvents.push({
@@ -11860,7 +11864,7 @@
                   }
                 } else if (trimmed) {
                   const ddFromPeak = peakHigh > 0 ? ((validP - peakHigh) / peakHigh) * 100 : 0;
-                  if (ddFromPeak <= -rebuyPullbackPct) {
+                  if (rebuyPullbackPct > 0 && ddFromPeak <= -rebuyPullbackPct) {
                     const hadZero = getSh() <= 1e-8;
                     buyAmt(cash, validP, i);
                     trimmed = false;
@@ -12097,7 +12101,7 @@
       }
 
       if (hasPrices) {
-        const rbTag = Number(usiState.rebuyPullbackPct) !== 20 ? ` · rebuy -${usiState.rebuyPullbackPct}%` : '';
+        const rbTag = Number(usiState.rebuyPullbackPct) === 0 ? ' · no rebuy' : (Number(usiState.rebuyPullbackPct) !== 20 ? ` · rebuy -${usiState.rebuyPullbackPct}%` : '');
         const trimLbl = usiState.trimPct >= 100
           ? `◆ Parabolic -100% Exit (≥+${usiState.trimStretch50Pct}% 50D${rbTag})`
           : `◆ Parabolic -${usiState.trimPct}% Trim (≥+${usiState.trimStretch50Pct}% 50D${rbTag})`;
@@ -12754,7 +12758,8 @@
       const overlay = opts.overlay || (trimOnModal ? 'parabolic_earlier' : (slOnModal ? 'stop_loss' : 'pure'));
       const trimPct = Number(opts.trimPct ?? (trimOnModal ? trimRawModal : (is13fSrc ? (wbState.guru13fLastTrimPct || 35) : (wbState.pitLastTrimPct || 35))));
       const trimStretch50Pct = Number(opts.trimStretch50Pct ?? (pitSellRule ? (pitSellRule.trimStretch50Pct || (pitSellMode === 'parabolic_earlier' ? 30 : 20)) : null) ?? (is13fSrc ? document.getElementById('guru13fTrimStretchSelect')?.value : document.getElementById('wbQuickTrimStretch')?.value) ?? 30);
-      const rebuyPullbackPct = Number(opts.rebuyPullbackPct ?? (pitSellRule ? (pitSellRule.rebuyPullbackPct ?? 20) : null) ?? (is13fSrc ? document.getElementById('guru13fRebuyPullbackSelect')?.value : document.getElementById('wbQuickRebuyPullback')?.value) ?? 20) || 20;
+      const rebuyPullbackPctRaw = Number(opts.rebuyPullbackPct ?? (pitSellRule ? (pitSellRule.rebuyPullbackPct ?? 20) : null) ?? (is13fSrc ? document.getElementById('guru13fRebuyPullbackSelect')?.value : document.getElementById('wbQuickRebuyPullback')?.value) ?? 20);
+      const rebuyPullbackPct = normRebuyPct(rebuyPullbackPctRaw);
       const stopLossType = opts.stopLossType || (pitSellRule ? pitSellRule.stopLossType : null) || (is13fSrc ? document.getElementById('guru13fStopLossTypeSelect')?.value : document.getElementById('wbQuickStopLossType')?.value) || 'trailing';
       const stopLossEnabled = opts.stopLossEnabled != null ? Boolean(opts.stopLossEnabled) : slOnModal;
       const stopLossPct = Number(opts.stopLossPct ?? (slOnModal ? slRawModal : (is13fSrc ? (wbState.guru13fLastStopPct || 15) : (wbState.pitLastStopPct || 15))));
@@ -13983,7 +13988,7 @@
         if ([...strEl.options].some((o) => o.value === trigPct)) strEl.value = trigPct;
         else strEl.value = '30';
       }
-      const rbVal = String(Math.round(Number(se.rebuyPullbackPct) || 20));
+      const rbVal = String(normRebuyPct(se.rebuyPullbackPct));
       const rbEl = document.getElementById('wbQuickRebuyPullback');
       if (rbEl) {
         if (![...rbEl.options].some((o) => o.value === rbVal)) {
@@ -16481,7 +16486,7 @@
           }
           setSelectIfValid('guru13fTrimPctSelect', saved.guru13f.trimPct || 'off');
           setSelectIfValid('guru13fTrimStretchSelect', saved.guru13f.trimStretch50Pct || '30');
-          setSelectIfValid('guru13fRebuyPullbackSelect', saved.guru13f.rebuyPullbackPct || '20');
+          setSelectIfValid('guru13fRebuyPullbackSelect', String(saved.guru13f.rebuyPullbackPct ?? '20'));
           setSelectIfValid('guru13fStopLossTypeSelect', saved.guru13f.stopLossType);
           setSelectIfValid('guru13fStopLossPctSelect', saved.guru13f.stopLossPct || 'off');
           setSelectIfValid('guru13fConvictionMultSelect', saved.guru13f.convictionMult || '2');
