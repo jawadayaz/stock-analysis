@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.83)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.84)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1780,7 +1780,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.83</span>
+        <span class="version-badge" id="versionBadge">v13.84</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -3111,7 +3111,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.83</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.84</strong></div>
     </footer>
   </div>
 
@@ -3201,7 +3201,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.83";
+    const APP_VERSION = "v13.84";
     // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
     const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 
@@ -11907,6 +11907,9 @@
       let chartOverlayEvents = [];
       let chartStartDate = dates[0];
       let chartEntryDate = null;
+      let anchorY = null;
+      let chartSet = false;
+      let anchorSnap = null;
       const isAnyLayerOn = hasBaseFilter || showParabolic || showStopLoss;
       for (const Y of [1, 2, 3, 4, 5]) {
         const targetStartDate = `${endYear - Y}${endMonthDay}`;
@@ -11925,6 +11928,15 @@
         const periodStartIdx = startIdx;
         let entryClamped = false;
         const scanEntry = usiState.scanRow?.entryDate || '';
+        // Only the shortest window that already contains the entry is shown ("anchor"); longer windows would simulate the identical period,
+        // so they are N/A ("before portfolio entry") instead of repeating the same numbers.
+        if (scanEntry && dates[periodStartIdx] <= scanEntry) {
+          if (anchorY != null) {
+            horizons.push({ years: Y, available: false, beforeEntry: true, reason: 'Before portfolio entry', startDate: null, periodStartDate: dates[periodStartIdx], entryDate: scanEntry, endDate });
+            continue;
+          }
+          anchorY = Y;
+        }
         if (scanEntry && dates[startIdx] < scanEntry) {
           let ei = startIdx;
           while (ei < endIdx && dates[ei] < scanEntry) ei++;
@@ -11933,11 +11945,14 @@
         const bh = simulateSlice(startIdx, true);
         const layer = isAnyLayerOn ? simulateSlice(startIdx, false) : bh;
         const notHeld = hasBaseFilter && layer.daysHeld === 0;
+        const chartSnap = {
+          overlayEvents: layer.overlayEvents,
+          startDate: dates[periodStartIdx],
+          entryDate: (() => { let e = scanEntry && dates[periodStartIdx] <= scanEntry && scanEntry <= endDate ? dates[startIdx] : null; if (!entryClamped && e && dates[startIdx] !== scanEntry) e = dates[startIdx]; return e; })(),
+        };
+        if (anchorY === Y) anchorSnap = chartSnap;
         if (Y === targetChartY) {
-          chartOverlayEvents = layer.overlayEvents;
-          chartStartDate = dates[periodStartIdx];
-          chartEntryDate = scanEntry && dates[periodStartIdx] <= scanEntry && scanEntry <= endDate ? dates[startIdx] : null;
-          if (!entryClamped && chartEntryDate && dates[startIdx] !== scanEntry) chartEntryDate = dates[startIdx];
+          chartOverlayEvents = chartSnap.overlayEvents; chartStartDate = chartSnap.startDate; chartEntryDate = chartSnap.entryDate; chartSet = true;
         }
         horizons.push({
           years: Y, available: true, notHeld, startDate: dates[startIdx], periodStartDate: dates[periodStartIdx], entryClamped, endDate,
@@ -11953,6 +11968,11 @@
         });
       }
 
+      // the requested chart horizon can be an N/A (before-entry) card: fall back to the anchor card and make it the active one
+      if (!chartSet && anchorSnap) {
+        chartOverlayEvents = anchorSnap.overlayEvents; chartStartDate = anchorSnap.startDate; chartEntryDate = anchorSnap.entryDate;
+        usiState.chartHorizonYears = anchorY;
+      }
       const labelParts = [];
       if (showStrategy) labelParts.push('PIT Strategy');
       activeGuruIds.forEach((id) => labelParts.push(id === 'appaloosa' ? 'Tepper 13F' : (id === 'duquesne' ? 'Druckenmiller 13F' : `${id} 13F`)));
@@ -11983,10 +12003,10 @@
       const cardsHtml = res.horizons.map((h) => {
         const isAct = h.years === usiState.chartHorizonYears;
         if (!h.available) {
-          return `<button type="button" class="usi-perf-card na" data-usi-horizon="${h.years}" disabled title="Insufficient price history for ${h.years}Y window">
+          return `<button type="button" class="usi-perf-card na" data-usi-horizon="${h.years}" disabled title="${h.beforeEntry ? `The ${h.years}Y window starts ${escapeHtml(h.periodStartDate || '')}, before the portfolio entered this stock (${escapeHtml(h.entryDate || '')}); the shorter card already covers the whole holding period.` : `Insufficient price history for ${h.years}Y window`}">
             <div class="usi-perf-top"><span class="yr">${h.years}Y</span><span>—</span></div>
             <div class="usi-perf-val" style="color:var(--ink-secondary);">N/A</div>
-            <div class="usi-perf-sub">No ${h.years}Y history</div>
+            <div class="usi-perf-sub">${h.beforeEntry ? `Before portfolio entry (${escapeHtml(h.entryDate || '')})` : `No ${h.years}Y history`}</div>
           </button>`;
         }
         if (h.notHeld) {
