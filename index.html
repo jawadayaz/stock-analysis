@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.81)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.82)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1775,7 +1775,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.81</span>
+        <span class="version-badge" id="versionBadge">v13.82</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -3084,7 +3084,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.81</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.82</strong></div>
     </footer>
   </div>
 
@@ -3174,7 +3174,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.81";
+    const APP_VERSION = "v13.82";
     // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
     const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 
@@ -12620,7 +12620,9 @@
       // own sell rules, not from Tab 1's quick controls (which it does not run). Otherwise the drill-down applies a stop the
       // Period Scan never used (SE: scan -42.1% held vs drill-down -12.3% stopped).
       const inspectPfId = is13fSrc ? null : ((source === 'builder' || source === 'live') ? (wbState.activeSavedId || 'draft') : (document.getElementById('pitPortfolioSelect')?.value || 'garp-15'));
-      const pitSellRule = inspectPfId
+      // Only Tab 2 ('pit') inspects a portfolio whose rules differ from Tab 1's controls; Tab 1 ('builder') and Tab 3 ('live') run the Tab 1
+      // live draft, whose rules ARE the quick controls (incl. the trim-stretch shown even while trim is off), so those keep reading the controls.
+      const pitSellRule = (source === 'pit' && inspectPfId)
         ? (resolvePortfolioById(inspectPfId)?.sleeves?.[0]?.strategy?.sellRule || null)
         : null;
       const pitSellStopOn = pitSellRule ? (typeof pitSellRule.useStopLoss === 'boolean' ? pitSellRule.useStopLoss : pitSellRule.mode === 'fundamental-stop') : false;
