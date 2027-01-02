@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.82)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.83)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1713,6 +1713,10 @@
     .wb-saved-chip { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); overflow: hidden; }
     .wb-saved-chip button.wb-saved-load { padding: 5px 9px 5px 11px; border: none; background: transparent; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
     .wb-saved-chip button.wb-saved-load:hover { background: #f1f5f9; }
+    .wb-saved-chip.active { background: #0f172a; border-color: #0f172a; }
+    .wb-saved-chip.active button { color: #ffffff; }
+    .wb-saved-chip.active button.wb-saved-load:hover, .wb-saved-chip.active button.wb-saved-edit:hover, .wb-saved-chip.active button.wb-saved-del:hover { background: #1e293b; color: #ffffff; }
+    .wb-saved-chip.active button.wb-saved-edit, .wb-saved-chip.active button.wb-saved-del { border-left-color: #334155; }
     .wb-saved-chip button.wb-saved-edit { padding: 5px 6px; border: none; border-left: 1px solid var(--border); background: transparent; color: var(--ink-secondary); font-size: 11.5px; cursor: pointer; line-height: 1; }
     .wb-saved-chip button.wb-saved-edit:hover { background: #eff6ff; color: #1d4ed8; }
     .wb-saved-chip button.wb-saved-del { padding: 5px 8px 5px 4px; border: none; border-left: 1px solid var(--border); background: transparent; color: var(--ink-secondary); font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -1723,6 +1727,7 @@
     #guru13fSummarySplit .wb-table th, #wbPitSummarySplit .wb-table th { font-size: 10px; letter-spacing: 0.02em; padding: 5px 5px; }
     #guru13fSummarySplit .wb-table td, #wbPitSummarySplit .wb-table td { padding: 5px 5px; }
     .wb-ctrl-row-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+    .wb-ctrl-row-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     .wb-ctrl-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     .wb-ctrl-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     .wb-ctrl-row-sep { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
@@ -1743,7 +1748,7 @@
     .wf-pair select.wf-sub-select { height: 30px; font-size: 11.5px; font-weight: 600; color: #334155; }
     .wf-pair select:disabled { opacity: 0.65; cursor: not-allowed; background: #f1f5f9; color: #94a3b8; }
     @media (max-width: 960px) {
-      .wb-ctrl-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wb-ctrl-row-4, .wb-ctrl-row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .wf-arrow { display: none; }
       .wf-pair:has(> .wf-arrow) { padding-right: 8px; }
     }
@@ -1752,7 +1757,7 @@
       #guru13fSummarySplit, #guru13fChartSplit, #wbPitSummarySplit, #wbPitChartSplit { grid-template-columns: minmax(0, 1fr) !important; }
     }
     @media (max-width: 640px) {
-      .wb-ctrl-row-4, .wb-ctrl-row-3, .wb-ctrl-row-2 { grid-template-columns: minmax(0, 1fr); }
+      .wb-ctrl-row-5, .wb-ctrl-row-4, .wb-ctrl-row-3, .wb-ctrl-row-2 { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 520px) {
       .wb-fields { grid-template-columns: 1fr; }
@@ -1775,7 +1780,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.82</span>
+        <span class="version-badge" id="versionBadge">v13.83</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -2047,7 +2052,7 @@
             </div>
 
             <!-- Row 3: Parabolic Trim & Hard Stop-Loss (100% identical to 13F Row 2) -->
-            <div class="wb-ctrl-row-4 wb-ctrl-row-sep">
+            <div class="wb-ctrl-row-5 wb-ctrl-row-sep">
               <div class="wb-field" id="wbQuickTrimPctWrap">
                 <label for="wbQuickTrimPct">Parabolic Trim</label>
                 <select id="wbQuickTrimPct">
@@ -2068,6 +2073,17 @@
                   <option value="30" selected>+30% vs 50D (Default)</option>
                   <option value="40">+40% vs 50D (Wider)</option>
                   <option value="50">+50% vs 50D</option>
+                </select>
+              </div>
+              <div class="wb-field" id="wbQuickRebuyPullbackWrap">
+                <label for="wbQuickRebuyPullback" title="After a Parabolic Trim, the trimmed slice is bought back when the price has fallen this far from its post-trim peak (13F: or the next 13F filing confirms, whichever is earlier).">Parabolic Rebuy</label>
+                <select id="wbQuickRebuyPullback" disabled>
+                  <option value="10">Rebuy on -10% pullback</option>
+                  <option value="15">Rebuy on -15% pullback</option>
+                  <option value="20" selected>Rebuy on -20% (Default)</option>
+                  <option value="25">Rebuy on -25% pullback</option>
+                  <option value="30">Rebuy on -30% pullback</option>
+                  <option value="40">Rebuy on -40% pullback</option>
                 </select>
               </div>
               <div class="wb-field" id="wbQuickStopLossWrap">
@@ -2286,7 +2302,7 @@
                 </div>
               </div>
               <!-- Row 2: Risk & Exit Overlays (4 controls) -->
-              <div class="wb-ctrl-row-4 wb-ctrl-row-sep">
+              <div class="wb-ctrl-row-5 wb-ctrl-row-sep">
                 <div class="wb-field" id="guru13fTrimPctWrap">
                   <label for="guru13fTrimPctSelect">Parabolic Trim</label>
                   <select id="guru13fTrimPctSelect">
@@ -2307,6 +2323,17 @@
                     <option value="30" selected>+30% vs 50D (Default)</option>
                     <option value="40">+40% vs 50D</option>
                     <option value="50">+50% vs 50D</option>
+                  </select>
+                </div>
+                <div class="wb-field" id="guru13fRebuyPullbackWrap">
+                  <label for="guru13fRebuyPullbackSelect" title="After a Parabolic Trim, the trimmed slice is bought back when the price has fallen this far from its post-trim peak, or the next 13F filing confirms the position (whichever is earlier).">Parabolic Rebuy</label>
+                  <select id="guru13fRebuyPullbackSelect" disabled>
+                    <option value="10">Rebuy on -10% pullback</option>
+                    <option value="15">Rebuy on -15% pullback</option>
+                    <option value="20" selected>Rebuy on -20% (Default)</option>
+                    <option value="25">Rebuy on -25% pullback</option>
+                    <option value="30">Rebuy on -30% pullback</option>
+                    <option value="40">Rebuy on -40% pullback</option>
                   </select>
                 </div>
                 <div class="wb-field" id="guru13fStopLossPctWrap">
@@ -3084,7 +3111,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.82</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.83</strong></div>
     </footer>
   </div>
 
@@ -3174,7 +3201,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.82";
+    const APP_VERSION = "v13.83";
     // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
     const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 
@@ -9734,6 +9761,7 @@
                   readdRequireMa20: st.buyRule.readdRequireMa20,
                   sellMode: st.sellRule.mode,
                   trimStretch50Pct: st.sellRule.trimStretch50Pct,
+                  rebuyPullbackPct: st.sellRule.rebuyPullbackPct ?? 20,
                   trimFraction: st.sellRule.trimFraction,
                   exitBelow50Pct: st.sellRule.exitBelow50Pct,
                   garpExitGuard: st.sellRule.garpExitGuard,
@@ -10440,6 +10468,10 @@
       if (trimOn && Number(trimRaw) > 0) wbState.pitLastTrimPct = Number(trimRaw);
       const stretchEl = document.getElementById('wbQuickTrimStretch');
       if (stretchEl) stretchEl.disabled = !trimOn;
+      const rebuyEl = document.getElementById('wbQuickRebuyPullback');
+      if (rebuyEl) rebuyEl.disabled = !trimOn;
+      const rebuyWrap = document.getElementById('wbQuickRebuyPullbackWrap');
+      if (rebuyWrap) rebuyWrap.style.opacity = trimOn ? '1' : '0.55';
 
       const slRaw = document.getElementById('wbQuickStopLoss')?.value || 'off';
       const slOn = slRaw !== 'off';
@@ -10482,6 +10514,7 @@
       const overlay = trimOn ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
       const trimPct = trimOn ? Number(trimRaw) : (wbState.guru13fLastTrimPct || 35);
       const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
+      const rebuyPullbackPct = Number(document.getElementById('guru13fRebuyPullbackSelect')?.value || 20);
       const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
       const stopLossPct = stopLossEnabled ? Number(slRaw) : (wbState.guru13fLastStopPct || 15);
       const convictionMult = Number(document.getElementById('guru13fConvictionMultSelect')?.value || 2);
@@ -10500,7 +10533,7 @@
             id: `13f-live-s-${managerId}`,
             name: sleeveName,
             kind: 'guru13f',
-            guru13f: { managerId, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct },
+            guru13f: { managerId, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, rebuyPullbackPct, stopLossEnabled, stopLossType, stopLossPct },
           },
         }],
       };
@@ -10526,6 +10559,7 @@
       setV('guru13fTrimPctSelect', trimOn ? (cfg.trimPct ?? 35) : 'off');
       if (trimOn && Number(cfg.trimPct) > 0) wbState.guru13fLastTrimPct = Number(cfg.trimPct);
       setV('guru13fTrimStretchSelect', cfg.trimStretch50Pct ?? 30);
+      setV('guru13fRebuyPullbackSelect', cfg.rebuyPullbackPct ?? 20);
       const slOn = Boolean(cfg.stopLossEnabled) || cfg.overlay === 'stop_loss';
       setV('guru13fStopLossPctSelect', slOn ? (cfg.stopLossPct ?? 15) : 'off');
       if (slOn && Number(cfg.stopLossPct) > 0) wbState.guru13fLastStopPct = Number(cfg.stopLossPct);
@@ -10809,6 +10843,7 @@
       if (stopLossEnabled) wbState.guru13fLastStopPct = Number(slRaw);
       const trimPct = trimOn ? Number(trimRaw) : (wbState.guru13fLastTrimPct || 35);
       const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
+      const rebuyPullbackPct = Number(document.getElementById('guru13fRebuyPullbackSelect')?.value || 20);
       const stopLossPct = stopLossEnabled ? Number(slRaw) : (wbState.guru13fLastStopPct || 15);
       const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
       const convictionMult = Number(document.getElementById('guru13fConvictionMultSelect')?.value || 2);
@@ -10830,7 +10865,7 @@
       if (splitEl) splitEl.style.opacity = '0.55';
 
       try {
-        const basePayload = { managerId, horizonYears, windowMode, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct, taxRegime };
+        const basePayload = { managerId, horizonYears, windowMode, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, rebuyPullbackPct, stopLossEnabled, stopLossType, stopLossPct, taxRegime };
         const sig13f = JSON.stringify(basePayload);
         // Sequential split warms isolate KV + WeakMap cache on exit call first (prevents CF free-tier 503 bursts)
         const data = await postJsonWithRetry(`${ACTIVE_WORKER_URL}/api/13f/backtest`, { ...basePayload, matrixPart: 'exit' }, 1);
@@ -10911,6 +10946,9 @@
       }
       if (Number.isFinite(act.trimStretch50Pct)) {
         setSelectIfValid('guru13fTrimStretchSelect', String(Math.round(act.trimStretch50Pct)), false);
+      }
+      if (Number.isFinite(act.rebuyPullbackPct)) {
+        setSelectIfValid('guru13fRebuyPullbackSelect', String(Math.round(act.rebuyPullbackPct)), false);
       }
       if (act.stopLossType) {
         setSelectIfValid('guru13fStopLossTypeSelect', act.stopLossType, false);
@@ -11262,6 +11300,10 @@
       const trigWrap = document.getElementById('guru13fTrimStretchWrap');
       if (trigSel) trigSel.disabled = !trimOn;
       if (trigWrap) trigWrap.style.opacity = trimOn ? '1' : '0.55';
+      const rbSel = document.getElementById('guru13fRebuyPullbackSelect');
+      const rbWrap = document.getElementById('guru13fRebuyPullbackWrap');
+      if (rbSel) rbSel.disabled = !trimOn;
+      if (rbWrap) rbWrap.style.opacity = trimOn ? '1' : '0.55';
       const slTypeSel = document.getElementById('guru13fStopLossTypeSelect');
       const slTypeWrap = document.getElementById('guru13fStopLossTypeWrap');
       if (slTypeSel) slTypeSel.disabled = !slOn;
@@ -11331,6 +11373,7 @@
             overlay: base.config?.overlay || 'pure',
             trimPct: base.config?.trimPct ?? 35,
             trimStretch50Pct: base.config?.trimStretch50Pct ?? 30,
+            rebuyPullbackPct: base.config?.rebuyPullbackPct ?? 20,
             taxRegime: base.config?.taxRegime || 'pretax',
         } });
         if (d.error) throw new Error(d.error);
@@ -11449,6 +11492,7 @@
       stopLossEnabled: false,
       trimPct: 35,
       trimStretch50Pct: 30,
+      rebuyPullbackPct: 20,
       stopLossType: 'trailing',
       stopLossPct: 15,
       horizonYears: 5,
@@ -11525,6 +11569,7 @@
       const trimPct = Math.max(10, Math.min(100, Math.round(Number(usiState.trimPct) || 35)));
       const trimFrac = trimPct / 100;
       const trimStretch50Pct = Math.max(8, Math.min(60, Number(usiState.trimStretch50Pct) || 30));
+      const rebuyPullbackPct = Math.max(5, Math.min(50, Number(usiState.rebuyPullbackPct) || 20));
       const stopLossPct = Math.max(5, Math.min(40, Math.round(Number(usiState.stopLossPct) || 15)));
       const stopLossType = usiState.stopLossType === 'fixed' ? 'fixed' : 'trailing';
 
@@ -11815,7 +11860,7 @@
                   }
                 } else if (trimmed) {
                   const ddFromPeak = peakHigh > 0 ? ((validP - peakHigh) / peakHigh) * 100 : 0;
-                  if (ddFromPeak <= -20) {
+                  if (ddFromPeak <= -rebuyPullbackPct) {
                     const hadZero = getSh() <= 1e-8;
                     buyAmt(cash, validP, i);
                     trimmed = false;
@@ -11861,6 +11906,7 @@
       const horizons = [];
       let chartOverlayEvents = [];
       let chartStartDate = dates[0];
+      let chartEntryDate = null;
       const isAnyLayerOn = hasBaseFilter || showParabolic || showStopLoss;
       for (const Y of [1, 2, 3, 4, 5]) {
         const targetStartDate = `${endYear - Y}${endMonthDay}`;
@@ -11874,15 +11920,27 @@
           horizons.push({ years: Y, available: false, reason: 'No history', startDate: null, endDate });
           continue;
         }
+        // v13.83: opened from a Period Scan row -> each card's simulation starts when the PORTFOLIO entered the stock (if that is after the
+        // window start); the chart keeps the window start as the visible period start and marks the entry separately.
+        const periodStartIdx = startIdx;
+        let entryClamped = false;
+        const scanEntry = usiState.scanRow?.entryDate || '';
+        if (scanEntry && dates[startIdx] < scanEntry) {
+          let ei = startIdx;
+          while (ei < endIdx && dates[ei] < scanEntry) ei++;
+          if (endIdx - ei >= 2) { startIdx = ei; entryClamped = true; }
+        }
         const bh = simulateSlice(startIdx, true);
         const layer = isAnyLayerOn ? simulateSlice(startIdx, false) : bh;
         const notHeld = hasBaseFilter && layer.daysHeld === 0;
         if (Y === targetChartY) {
           chartOverlayEvents = layer.overlayEvents;
-          chartStartDate = dates[startIdx];
+          chartStartDate = dates[periodStartIdx];
+          chartEntryDate = scanEntry && dates[periodStartIdx] <= scanEntry && scanEntry <= endDate ? dates[startIdx] : null;
+          if (!entryClamped && chartEntryDate && dates[startIdx] !== scanEntry) chartEntryDate = dates[startIdx];
         }
         horizons.push({
-          years: Y, available: true, notHeld, startDate: dates[startIdx], endDate,
+          years: Y, available: true, notHeld, startDate: dates[startIdx], periodStartDate: dates[periodStartIdx], entryClamped, endDate,
           returnPct: notHeld ? null : layer.returnPct,
           preTaxReturnPct: notHeld ? null : layer.preTaxReturnPct,
           maxDrawdownPct: notHeld ? null : layer.maxDrawdownPct,
@@ -11904,7 +11962,7 @@
         ? (hasBaseFilter ? labelParts.join(' + ') : `${labelParts.join(' + ')} (on B&H)`)
         : 'Buy & Hold (All layers off)';
 
-      return { horizons, chartOverlayEvents, chartStartDate, chartEndDate: endDate, activeLabel, taxLabel: regime.label, isAnyLayerOn, hasBaseFilter, ps };
+      return { horizons, chartOverlayEvents, chartStartDate, chartEntryDate, chartEndDate: endDate, activeLabel, taxLabel: regime.label, isAnyLayerOn, hasBaseFilter, ps };
     }
 
     function renderUsiPerfStrip() {
@@ -11914,6 +11972,7 @@
       const res = computeUsiLayerPerformance();
       usiState.activeOverlayEvents = res.chartOverlayEvents || [];
       usiState.chartStartDate = res.chartStartDate || null;
+      usiState.chartEntryDate = res.chartEntryDate || null;
       usiState.chartEndDate = res.chartEndDate || null;
       if (!res.horizons.length) {
         strip.style.display = 'none';
@@ -11946,17 +12005,18 @@
           : res.isAnyLayerOn
           ? `<span class="${h.edgeVsBhPct >= 0 ? 'wb-pos' : 'wb-neg'}" style="font-weight:700;">${fmtS(h.edgeVsBhPct)}</span> vs B&amp;H (${fmtS(h.bhReturnPct)})`
           : `Buy &amp; Hold · Pre ${fmtS(h.preTaxReturnPct)}`;
-        return `<button type="button" class="usi-perf-card ${isAct ? 'active' : ''}" data-usi-horizon="${h.years}" title="Click to zoom chart to trailing ${h.years}Y (${escapeHtml(h.startDate)} → ${escapeHtml(h.endDate)})">
+        return `<button type="button" class="usi-perf-card ${isAct ? 'active' : ''}" data-usi-horizon="${h.years}" title="Click to zoom chart to trailing ${h.years}Y (${escapeHtml(h.periodStartDate || h.startDate)} → ${escapeHtml(h.endDate)})${h.entryClamped ? `. Simulation starts at the portfolio's entry ${escapeHtml(h.startDate)}, not at the window start.` : ''}">
           <div class="usi-perf-top"><span class="yr">${h.years}Y${isAct ? ' ●' : ''}</span><span>DD ${h.maxDrawdownPct.toFixed(1)}%</span></div>
           <div class="usi-perf-val ${retCls}">${fmtS(h.returnPct)}</div>
           <div class="usi-perf-sub${noOverlayTrades ? ' usi-sub-wrap' : ''}">${subHtml}</div>
+          ${h.entryClamped ? `<div class="usi-perf-sub" style="font-size:10px;">from entry ${escapeHtml(h.startDate)}</div>` : ''}
         </button>`;
       }).join('');
       const modeHint = res.hasBaseFilter ? 'Binary In/Out + 4.5% cash' : 'Standalone + 4.5% cash';
       const sr = usiState.scanRow;
       const roleWord = { day0: 'Day-0', fill: '+5D Fill', redeploy: 'Redeploy', filing: '13F Filing' };
       const fmtSr = (v) => (Number.isFinite(Number(v)) ? `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(1)}%` : '—');
-      const ctxHtml = sr ? `<div class="usi-perf-ctx" id="usiScanContext" style="font-size:12px;color:var(--ink-secondary);margin:2px 0 8px;line-height:1.45;">In ${escapeHtml(usiState.scanPortfolioName || 'this portfolio')} (Period Scan): entered ${escapeHtml(sr.entryDate || '—')} (${escapeHtml(roleWord[sr.role] || sr.role || 'entry')}) at $${Number(sr.entryPrice || 0).toFixed(2)} · stock return since entry ${fmtSr(sr.bhRetPct)} · status: ${escapeHtml(sr.status || '—')}. The 1Y–5Y cards below are a standalone single-stock simulation from each window start${usiState.chartStartDate ? ` (chart starts ${escapeHtml(usiState.chartStartDate)})` : ''} with this portfolio's stop/trim rules, so they can differ from the scan row.</div>` : '';
+      const ctxHtml = sr ? `<div class="usi-perf-ctx" id="usiScanContext" style="font-size:12px;color:var(--ink-secondary);margin:2px 0 8px;line-height:1.45;">In ${escapeHtml(usiState.scanPortfolioName || 'this portfolio')} (Period Scan): entered ${escapeHtml(sr.entryDate || '—')} (${escapeHtml(roleWord[sr.role] || sr.role || 'entry')}) at $${Number(sr.entryPrice || 0).toFixed(2)} · stock return since entry ${fmtSr(sr.bhRetPct)} · status: ${escapeHtml(sr.status || '—')}. The 1Y–5Y cards below simulate this stock alone with this portfolio's stop/trim rules, starting at the portfolio's entry (${escapeHtml(sr.entryDate || '—')}) whenever a card's window begins earlier${usiState.chartStartDate ? `; the chart starts at the period start ${escapeHtml(usiState.chartStartDate)}` : ''}.</div>` : '';
       strip.innerHTML = `
         <div class="usi-perf-head">
           <div><span class="usi-perf-title">${escapeHtml(res.activeLabel)}</span> · <span>${escapeHtml(res.taxLabel)}</span></div>
@@ -12017,9 +12077,10 @@
       }
 
       if (hasPrices) {
+        const rbTag = Number(usiState.rebuyPullbackPct) !== 20 ? ` · rebuy -${usiState.rebuyPullbackPct}%` : '';
         const trimLbl = usiState.trimPct >= 100
-          ? `◆ Parabolic -100% Exit (≥+${usiState.trimStretch50Pct}% 50D)`
-          : `◆ Parabolic -${usiState.trimPct}% Trim (≥+${usiState.trimStretch50Pct}% 50D)`;
+          ? `◆ Parabolic -100% Exit (≥+${usiState.trimStretch50Pct}% 50D${rbTag})`
+          : `◆ Parabolic -${usiState.trimPct}% Trim (≥+${usiState.trimStretch50Pct}% 50D${rbTag})`;
         const slLbl = `✕ Stop-Loss -${usiState.stopLossPct}% (${usiState.stopLossType === 'fixed' ? 'Fixed' : 'Trail'})`;
         const slChip = usiState.stopLossEnabled ? `
           <label class="usi-layer-pill ${usiState.showStopLoss ? 'active-stop' : ''}" title="${escapeHtml(usiState.scanPortfolioName ? `Stop-Loss comes from ${usiState.scanPortfolioName}'s own sell rules. Untick to see the same stock without it.` : 'Toggle Hard Stop-Loss Exit independently (on 13F, Strategy, or standalone B&H)')}">
@@ -12253,6 +12314,22 @@
         }
       }
 
+      // v13.83: Entry marker (portfolio entry from the Period Scan row) + period-start / entry guide lines
+      const periodMarks = [];
+      if (labels.length) periodMarks.push({ idx: 0, text: `Period start ${labels[0]}`, color: '#475569' });
+      const entryDateC = usiState.chartEntryDate;
+      const entryIdxC = entryDateC ? labels.indexOf(entryDateC) : -1;
+      if (entryIdxC >= 0) {
+        const sr2 = usiState.scanRow;
+        const ePx = Number.isFinite(Number(sr2?.entryPrice)) && Number(sr2.entryPrice) > 0 ? Number(sr2.entryPrice) : closeData[entryIdxC];
+        const entryPins = labels.map((_, i) => (i === entryIdxC ? ePx : null));
+        const roleLbl = ({ day0: 'Day-0', fill: '+5D Fill', redeploy: 'Redeploy', filing: '13F Filing' })[sr2?.role] || 'Entry';
+        datasets.push({ label: `▲ Portfolio Entry (${roleLbl})`, data: entryPins, yAxisID: 'y', borderColor: '#15803d', backgroundColor: '#22c55e', showLine: false, pointStyle: 'triangle', borderWidth: 2, pointRadius: 10, pointHoverRadius: 12, order: 0 });
+        pinCallouts.push({ idx: entryIdxC, price: ePx, text: `▲ Entry $${ePx.toFixed(2)}`, color: '#15803d', r: 10 });
+        pushTip(entryIdxC, `▲ Portfolio entry (${roleLbl}) ${labels[entryIdxC]} @ $${ePx.toFixed(2)} — from the Period Scan row${sr2?.status ? `; status: ${sr2.status}` : ''}`);
+        if (entryIdxC > 0) periodMarks.push({ idx: entryIdxC, text: '', color: '#15803d' });
+      }
+
       const calloutsPlugin = {
         id: 'usiCalloutLabels',
         afterDatasetsDraw(chart) {
@@ -12261,6 +12338,24 @@
           const yScale = scales.y;
           if (!xScale || !yScale) return;
           ctx.save();
+          periodMarks.forEach((m) => {
+            const x = xScale.getPixelForValue(m.idx);
+            if (!Number.isFinite(x)) return;
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = m.color;
+            ctx.globalAlpha = 0.65;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x, chart.chartArea.top); ctx.lineTo(x, chart.chartArea.bottom); ctx.stroke();
+            ctx.restore();
+            if (m.text) {
+              ctx.save();
+              ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+              ctx.fillStyle = m.color; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+              ctx.fillText(m.text, Math.min(x + 5, chart.chartArea.right - 120), chart.chartArea.top + 3);
+              ctx.restore();
+            }
+          });
           ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
@@ -12639,6 +12734,7 @@
       const overlay = opts.overlay || (trimOnModal ? 'parabolic_earlier' : (slOnModal ? 'stop_loss' : 'pure'));
       const trimPct = Number(opts.trimPct ?? (trimOnModal ? trimRawModal : (is13fSrc ? (wbState.guru13fLastTrimPct || 35) : (wbState.pitLastTrimPct || 35))));
       const trimStretch50Pct = Number(opts.trimStretch50Pct ?? (pitSellRule ? (pitSellRule.trimStretch50Pct || (pitSellMode === 'parabolic_earlier' ? 30 : 20)) : null) ?? (is13fSrc ? document.getElementById('guru13fTrimStretchSelect')?.value : document.getElementById('wbQuickTrimStretch')?.value) ?? 30);
+      const rebuyPullbackPct = Number(opts.rebuyPullbackPct ?? (pitSellRule ? (pitSellRule.rebuyPullbackPct ?? 20) : null) ?? (is13fSrc ? document.getElementById('guru13fRebuyPullbackSelect')?.value : document.getElementById('wbQuickRebuyPullback')?.value) ?? 20) || 20;
       const stopLossType = opts.stopLossType || (pitSellRule ? pitSellRule.stopLossType : null) || (is13fSrc ? document.getElementById('guru13fStopLossTypeSelect')?.value : document.getElementById('wbQuickStopLossType')?.value) || 'trailing';
       const stopLossEnabled = opts.stopLossEnabled != null ? Boolean(opts.stopLossEnabled) : slOnModal;
       const stopLossPct = Number(opts.stopLossPct ?? (slOnModal ? slRawModal : (is13fSrc ? (wbState.guru13fLastStopPct || 15) : (wbState.pitLastStopPct || 15))));
@@ -12660,6 +12756,7 @@
       usiState.stopLossEnabled = stopLossEnabled;
       usiState.trimPct = trimPct;
       usiState.trimStretch50Pct = trimStretch50Pct;
+      usiState.rebuyPullbackPct = rebuyPullbackPct;
       usiState.stopLossType = stopLossType;
       usiState.stopLossPct = stopLossPct;
       usiState.horizonYears = horizonYears;
@@ -12667,6 +12764,7 @@
       usiState.taxRegime = taxRegime;
       usiState.activeOverlayEvents = [];
       usiState.chartStartDate = null;
+      usiState.chartEntryDate = null;
       usiState.chartEndDate = null;
       usiState.showStrategy = source !== 'guru13f';
       usiState.activeGurus = new Set();
@@ -12707,6 +12805,7 @@
             overlay,
             trimPct,
             trimStretch50Pct,
+            rebuyPullbackPct,
             stopLossEnabled,
             stopLossType,
             stopLossPct,
@@ -13123,7 +13222,25 @@
       updateSleeveTotalBadge();
     }
 
+    // v13.83: exactly ONE strategy chip is highlighted in Tab 1 (built-in preset, 13F guru OR saved item), following the active selection.
+    // A draft (edited copy) keeps highlighting the chip it was started from (wbState.chipBaseId).
+    function syncBuilderChipHighlight() {
+      const act = wbState.activeSavedId;
+      if (act && act !== 'draft' && act !== 'draft-13f') wbState.chipBaseId = act;
+      const base = wbState.chipBaseId || wbState.activePresetId || 'garp-15';
+      const is13f = wbState.builderMode === 'guru13f';
+      const curGuru = document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
+      const savedHit = wbState.customSaved.some((x) => x.id === base);
+      document.querySelectorAll('#wbPresetPills [data-wb-preset]').forEach((b) => b.classList.toggle('active', !is13f && !savedHit && b.dataset.wbPreset === base));
+      document.querySelectorAll('#wbPresetPills [data-wb-guru]').forEach((b) => b.classList.toggle('active', is13f && !savedHit && b.dataset.wbGuru === curGuru));
+      document.querySelectorAll('.wb-saved-chip').forEach((chip) => {
+        const id = chip.querySelector('[data-wb-custom]')?.dataset.wbCustom;
+        chip.classList.toggle('active', Boolean(id) && savedHit && id === base);
+      });
+    }
+
     function syncDraftOptionLabel() {
+      try { syncBuilderChipHighlight(); } catch (_) { /* highlight is cosmetic */ }
       const isDraft = wbState.activeSavedId === 'draft';
       let label = '✎ Builder Draft (unsaved)';
       if (isDraft) {
@@ -13601,6 +13718,7 @@
       const trimOn = trimRaw !== 'off';
       const trimFrac = trimOn ? Math.max(0.1, Math.min(1.0, Number(trimRaw) / 100)) : Math.max(0.1, Math.min(1.0, (wbState.pitLastTrimPct || 35) / 100));
       const trimStretch50Pct = Number(document.getElementById('wbQuickTrimStretch')?.value || 30);
+      const rebuyPullbackPct = Number(document.getElementById('wbQuickRebuyPullback')?.value || 20);
 
       const slRaw = document.getElementById('wbQuickStopLoss')?.value || 'off';
       const slOn = slRaw !== 'off';
@@ -13657,6 +13775,7 @@
           mode: sellMode,
           parabolicTrimEnabled: trimOn,
           trimStretch50Pct,
+          rebuyPullbackPct,
           trimFraction: trimFrac,
           exitBelow50Pct: xPriceMode === 'below50' ? (Number(xPriceParam) || 6) : 6,
           garpExitGuard: xFundMode === 'breakdown' && xFundParam === 'garp',
@@ -13844,6 +13963,15 @@
         if ([...strEl.options].some((o) => o.value === trigPct)) strEl.value = trigPct;
         else strEl.value = '30';
       }
+      const rbVal = String(Math.round(Number(se.rebuyPullbackPct) || 20));
+      const rbEl = document.getElementById('wbQuickRebuyPullback');
+      if (rbEl) {
+        if (![...rbEl.options].some((o) => o.value === rbVal)) {
+          const opt = document.createElement('option'); opt.value = rbVal; opt.textContent = `Rebuy on -${rbVal}% pullback`;
+          rbEl.appendChild(opt);
+        }
+        rbEl.value = rbVal;
+      }
       const slOn = Boolean(se.useStopLoss) || sMode === 'fundamental-stop';
       const slPct = String(Math.round(Number(se.stopLossPct || 15)));
       const slEl = document.getElementById('wbQuickStopLoss');
@@ -13975,6 +14103,7 @@
         setV('wbQuickTrimPct', String(wbState.pitLastTrimPct || 35));
       }
       if (act.trimStretch50Pct != null) setV('wbQuickTrimStretch', String(act.trimStretch50Pct));
+      if (act.rebuyPullbackPct != null) setV('wbQuickRebuyPullback', String(act.rebuyPullbackPct));
       if (act.useStopLoss === false) setV('wbQuickStopLoss', 'off');
       else if (act.stopLossPct != null && act.useStopLoss !== false) {
         const sp = String(Math.round(Number(act.stopLossPct)));
@@ -14198,6 +14327,7 @@
       renderChipBar('wbCustomSavedPills', 'SAVED STRATEGIES', savedStrategies);
       renderChipBar('wbCustomSavedPortfoliosPills', 'SAVED PORTFOLIOS', savedPortfolios);
       refreshSavedChipNoteDots();
+      try { syncBuilderChipHighlight(); } catch (_) { /* cosmetic */ }
 
       for (const [stratGrpId, pfGrpId] of [['pitStratGroup', 'pitPfGroup'], ['liveStratGroup', 'livePfGroup']]) {
         const sGrp = document.getElementById(stratGrpId);
@@ -15109,12 +15239,13 @@
       const stopLossEnabled = slRaw !== 'off';
       const trimPct = trimOn ? Number(trimRaw) : (wbState.guru13fLastTrimPct || 35);
       const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
+      const rebuyPullbackPct = Number(document.getElementById('guru13fRebuyPullbackSelect')?.value || 20);
       const stopLossPct = stopLossEnabled ? Number(slRaw) : (wbState.guru13fLastStopPct || 15);
       const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
       const convictionMult = Number(document.getElementById('guru13fConvictionMultSelect')?.value || 2);
       const taxRegime = document.getElementById('guru13fTaxSelect')?.value || 'us';
       const overlay = trimOn ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
-      return JSON.stringify({ managerId, horizonYears, windowMode, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct, taxRegime });
+      return JSON.stringify({ managerId, horizonYears, windowMode, weighting, topN, entryFilter, convictionMult, overlay, trimPct, trimStretch50Pct, rebuyPullbackPct, stopLossEnabled, stopLossType, stopLossPct, taxRegime });
     }
 
     function getCurrentPitMatrixSig() {
@@ -15500,7 +15631,7 @@
         'wfExitFundMode', 'wfExitFundParam',
         'wfExitDissMode', 'wfExitDissParam',
         'wbQuickCashMode', 'wfRedeployParam',
-        'wbQuickTrimPct', 'wbQuickTrimStretch',
+        'wbQuickTrimPct', 'wbQuickTrimStretch', 'wbQuickRebuyPullback',
         'wbQuickStopLoss', 'wbQuickStopLossType',
       ]) {
         document.getElementById(id)?.addEventListener('change', () => onWfControlChange(false));
@@ -15551,6 +15682,7 @@
         const overlay = trimOnSave ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
         const trimPct = trimOnSave ? Number(trimRawSave) : (wbState.guru13fLastTrimPct || 35);
         const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
+      const rebuyPullbackPct = Number(document.getElementById('guru13fRebuyPullbackSelect')?.value || 20);
         const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
         const stopLossPct = stopLossEnabled ? Number(slRawSave) : (wbState.guru13fLastStopPct || 15);
         const ruleLbl = guru13fRuleName(entryFilter);
@@ -15592,6 +15724,7 @@
         const overlay = trimOnSave ? 'parabolic_earlier' : (stopLossEnabled ? 'stop_loss' : 'pure');
         const trimPct = trimOnSave ? Number(trimRawSave) : (wbState.guru13fLastTrimPct || 35);
         const trimStretch50Pct = Number(document.getElementById('guru13fTrimStretchSelect')?.value || 30);
+      const rebuyPullbackPct = Number(document.getElementById('guru13fRebuyPullbackSelect')?.value || 20);
         const stopLossType = document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing';
         const stopLossPct = stopLossEnabled ? Number(slRawSave) : (wbState.guru13fLastStopPct || 15);
         showSaveNameMsg('guru13f', '');
@@ -15599,7 +15732,7 @@
           id: `13f-custom-${Date.now().toString(36)}`,
           name: sleeveName,
           kind: 'guru13f',
-          guru13f: { managerId, weighting, topN, entryFilter, overlay, trimPct, trimStretch50Pct, stopLossEnabled, stopLossType, stopLossPct },
+          guru13f: { managerId, weighting, topN, entryFilter, overlay, trimPct, trimStretch50Pct, rebuyPullbackPct, stopLossEnabled, stopLossType, stopLossPct },
         };
         const carriedNotes = loadNotesForId(getActiveNotesKey());
         const prevNotesKey = getActiveNotesKey();
@@ -15647,7 +15780,7 @@
         syncGuru13fEntryControls(e.target.value, { syncTableFilters: true });
         onGuru13fControlEdited();
       });
-      ['guru13fManagerSelect', 'guru13fWindowModeSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fTrimPctSelect', 'guru13fTrimStretchSelect', 'guru13fStopLossTypeSelect', 'guru13fStopLossPctSelect', 'guru13fConvictionMultSelect', 'guru13fTaxSelect'].forEach((id) => {
+      ['guru13fManagerSelect', 'guru13fWindowModeSelect', 'guru13fHorizonSelect', 'guru13fWeightSelect', 'guru13fTopNSelect', 'guru13fTrimPctSelect', 'guru13fTrimStretchSelect', 'guru13fRebuyPullbackSelect', 'guru13fStopLossTypeSelect', 'guru13fStopLossPctSelect', 'guru13fConvictionMultSelect', 'guru13fTaxSelect'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => {
           if (id === 'guru13fHorizonSelect' && state.activeView === 'pit') {
             const lbl = fmtHorizonLbl(document.getElementById('guru13fHorizonSelect')?.value || '5');
@@ -15894,6 +16027,7 @@
           document.querySelectorAll('[data-wb-preset], [data-wb-guru]').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           wbState.activePresetId = btn.dataset.wbPreset;
+          wbState.chipBaseId = btn.dataset.wbPreset;
           wbState.activeSavedId = btn.dataset.wbPreset;
           const pf = resolvePortfolioById(btn.dataset.wbPreset);
           populateFormFromPortfolio(pf);
@@ -15912,6 +16046,7 @@
           const sel = document.getElementById('guru13fManagerSelect');
           if (sel) sel.value = gid;
           wbState.activeSavedId = 'draft-13f';
+          wbState.chipBaseId = 'guru:' + gid;
           setBuilderMode('guru13f', { skipAutoRun: true });
           syncDraftOptionLabel();
           runGuru13fBacktestUI();
@@ -16234,6 +16369,7 @@
             activeRow: wbState.guru13fActiveRow || 'pure',
             trimPct: document.getElementById('guru13fTrimPctSelect')?.value || 'off',
             trimStretch50Pct: document.getElementById('guru13fTrimStretchSelect')?.value || '30',
+            rebuyPullbackPct: document.getElementById('guru13fRebuyPullbackSelect')?.value || '20',
             stopLossType: document.getElementById('guru13fStopLossTypeSelect')?.value || 'trailing',
             stopLossPct: document.getElementById('guru13fStopLossPctSelect')?.value || 'off',
             convictionMult: document.getElementById('guru13fConvictionMultSelect')?.value || '2',
@@ -16325,6 +16461,7 @@
           }
           setSelectIfValid('guru13fTrimPctSelect', saved.guru13f.trimPct || 'off');
           setSelectIfValid('guru13fTrimStretchSelect', saved.guru13f.trimStretch50Pct || '30');
+          setSelectIfValid('guru13fRebuyPullbackSelect', saved.guru13f.rebuyPullbackPct || '20');
           setSelectIfValid('guru13fStopLossTypeSelect', saved.guru13f.stopLossType);
           setSelectIfValid('guru13fStopLossPctSelect', saved.guru13f.stopLossPct || 'off');
           setSelectIfValid('guru13fConvictionMultSelect', saved.guru13f.convictionMult || '2');
