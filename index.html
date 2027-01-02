@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.79)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.80)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1775,7 +1775,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.79</span>
+        <span class="version-badge" id="versionBadge">v13.80</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -3084,7 +3084,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.79</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.80</strong></div>
     </footer>
   </div>
 
@@ -3174,7 +3174,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.79";
+    const APP_VERSION = "v13.80";
     // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
     const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 
@@ -11953,11 +11953,16 @@
         </button>`;
       }).join('');
       const modeHint = res.hasBaseFilter ? 'Binary In/Out + 4.5% cash' : 'Standalone + 4.5% cash';
+      const sr = usiState.scanRow;
+      const roleWord = { day0: 'Day-0', fill: '+5D Fill', redeploy: 'Redeploy', filing: '13F Filing' };
+      const fmtSr = (v) => (Number.isFinite(Number(v)) ? `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(1)}%` : '—');
+      const ctxHtml = sr ? `<div class="usi-perf-ctx" id="usiScanContext" style="font-size:12px;color:var(--ink-secondary);margin:2px 0 8px;line-height:1.45;">In ${escapeHtml(usiState.scanPortfolioName || 'this portfolio')} (Period Scan): entered ${escapeHtml(sr.entryDate || '—')} (${escapeHtml(roleWord[sr.role] || sr.role || 'entry')}) at $${Number(sr.entryPrice || 0).toFixed(2)} · stock return since entry ${fmtSr(sr.bhRetPct)} · status: ${escapeHtml(sr.status || '—')}. The 1Y–5Y cards below are a standalone single-stock simulation from each window start${usiState.chartStartDate ? ` (chart starts ${escapeHtml(usiState.chartStartDate)})` : ''} with this portfolio's stop/trim rules, so they can differ from the scan row.</div>` : '';
       strip.innerHTML = `
         <div class="usi-perf-head">
           <div><span class="usi-perf-title">${escapeHtml(res.activeLabel)}</span> · <span>${escapeHtml(res.taxLabel)}</span></div>
           <span>${modeHint} · Click 1Y–5Y to zoom chart</span>
         </div>
+        ${ctxHtml}
         <div class="usi-perf-grid">${cardsHtml}</div>
       `;
       strip.querySelectorAll('button[data-usi-horizon]:not([disabled])').forEach((btn) => {
@@ -12017,7 +12022,7 @@
           : `◆ Parabolic -${usiState.trimPct}% Trim (≥+${usiState.trimStretch50Pct}% 50D)`;
         const slLbl = `✕ Stop-Loss -${usiState.stopLossPct}% (${usiState.stopLossType === 'fixed' ? 'Fixed' : 'Trail'})`;
         const slChip = usiState.stopLossEnabled ? `
-          <label class="usi-layer-pill ${usiState.showStopLoss ? 'active-stop' : ''}" title="Toggle Hard Stop-Loss Exit independently (on 13F, Strategy, or standalone B&amp;H)">
+          <label class="usi-layer-pill ${usiState.showStopLoss ? 'active-stop' : ''}" title="${escapeHtml(usiState.scanPortfolioName ? `Stop-Loss comes from ${usiState.scanPortfolioName}'s own sell rules. Untick to see the same stock without it.` : 'Toggle Hard Stop-Loss Exit independently (on 13F, Strategy, or standalone B&H)')}">
             <input type="checkbox" id="usiToggleStopLoss" ${usiState.showStopLoss ? 'checked' : ''} />
             <span>${slLbl}</span>
           </label>` : '';
@@ -12612,8 +12617,9 @@
       // v13.79: Tab 2 ('pit' source) inspects a saved/built-in portfolio, so its stop/trim defaults come from THAT portfolio's
       // own sell rules, not from Tab 1's quick controls (which it does not run). Otherwise the drill-down applies a stop the
       // Period Scan never used (SE: scan -42.1% held vs drill-down -12.3% stopped).
-      const pitSellRule = (source === 'pit')
-        ? (resolvePortfolioById(document.getElementById('pitPortfolioSelect')?.value || 'garp-15')?.sleeves?.[0]?.strategy?.sellRule || null)
+      const inspectPfId = is13fSrc ? null : ((source === 'builder' || source === 'live') ? (wbState.activeSavedId || 'draft') : (document.getElementById('pitPortfolioSelect')?.value || 'garp-15'));
+      const pitSellRule = inspectPfId
+        ? (resolvePortfolioById(inspectPfId)?.sleeves?.[0]?.strategy?.sellRule || null)
         : null;
       const pitSellStopOn = pitSellRule ? (typeof pitSellRule.useStopLoss === 'boolean' ? pitSellRule.useStopLoss : pitSellRule.mode === 'fundamental-stop') : false;
       const pitSellMode = pitSellRule ? (pitSellRule.mode || '3-layer') : null; // mirrors engine defaults (normalizeStrategy)
@@ -12634,13 +12640,11 @@
       const stopLossPct = Number(opts.stopLossPct ?? (slOnModal ? slRawModal : (is13fSrc ? (wbState.guru13fLastStopPct || 15) : (wbState.pitLastStopPct || 15))));
 
       const r = wbState.selectedRowObj;
-      const pfId = source === 'builder'
-        ? (wbState.activeSavedId || 'draft')
-        : (document.getElementById('pitPortfolioSelect')?.value || 'garp-15');
+      const pfId = inspectPfId || (document.getElementById('pitPortfolioSelect')?.value || 'garp-15');
       const portfolio = resolvePortfolioById(pfId);
       const taxRegime = is13fSrc
         ? (document.getElementById('guru13fTaxSelect')?.value || 'us')
-        : (source === 'builder' ? (document.getElementById('wbTaxRegimeSelect')?.value || 'us') : (document.getElementById('pitTaxSelect')?.value || 'us'));
+        : ((source === 'builder' || source === 'live') ? (document.getElementById('wbTaxRegimeSelect')?.value || 'us') : (document.getElementById('pitTaxSelect')?.value || 'us'));
       const benchmark = document.getElementById('wbBenchmarkSelect')?.value || document.getElementById('pitBenchmarkSelect')?.value || 'XLK';
 
       wbState.modalTicker = sym;
@@ -12664,6 +12668,12 @@
       usiState.activeGurus = new Set();
       usiState.showParabolic = (overlay === 'parabolic_earlier' || overlay === '3layer' || (opts.overlay == null && trimOnModal));
       usiState.showStopLoss = stopLossEnabled;
+      {
+        const phHostId = { pit: 'pitPeriodHoldingsHost', builder: 'wbPitPeriodHoldingsHost' }[source];
+        const phRows = phHostId ? (periodHoldingsLast[phHostId]?.runObj?.periodHoldings || []) : [];
+        usiState.scanRow = phRows.find((h) => h.ticker === sym) || null; // this stock's row in the portfolio run the user clicked from
+        usiState.scanPortfolioName = resolvePortfolioById(pfId)?.name || '';
+      }
 
       const perfStripEl = document.getElementById('usiPerfStrip');
       if (perfStripEl) perfStripEl.style.display = 'none';
