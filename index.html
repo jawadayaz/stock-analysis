@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>Strategy Workbench &amp; Fundamentals Lab (v13.78)</title>
+  <title>Strategy Workbench &amp; Fundamentals Lab (v13.79)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1775,7 +1775,7 @@
           <h1 class="brand-title">Strategy Workbench &amp; Fundamentals Lab</h1>
           <p class="brand-sub">Zero-Survivorship PIT Strategy Builder · Multi-Sleeve &amp; 13F Backtester · 3-Stage Waterfall Deep-Dive</p>
         </div>
-        <span class="version-badge" id="versionBadge">v13.78</span>
+        <span class="version-badge" id="versionBadge">v13.79</span>
       </div>
       <div style="position:relative;display:inline-flex;align-items:center;gap:8px;">
         <button type="button" class="copilot-btn" id="copilotToggleBtn" title="Open Strategy Copilot to tune parameters, screen GARP-15, or compare backtests">💬 Copilot</button>
@@ -3084,7 +3084,7 @@
 
     <footer class="footer">
       <div>Stock Analysis Workbench · Zero-Survivorship PIT Backtester · 13F Guru Clones · 3-Stage Waterfall Deep-Dive</div>
-      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.78</strong></div>
+      <div class="tabular">Frontend &amp; Worker <strong id="footerVersion">v13.79</strong></div>
     </footer>
   </div>
 
@@ -3174,7 +3174,7 @@
 
   <script>
     const WORKER_URL = "https://stock-analysis-worker-preview.jawadayaz.workers.dev";
-    const APP_VERSION = "v13.78";
+    const APP_VERSION = "v13.79";
     // Ratio formatter: null/NaN (e.g. Calmar on <0.5Y windows) renders an em dash; a real 0 renders 0.00
     const fmtRatio = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 
@@ -12609,14 +12609,27 @@
       const is13fSrc = source === 'guru13f';
       const preferredGuru = opts.managerId || document.getElementById('guru13fManagerSelect')?.value || 'duquesne';
       const horizonYears = Number(opts.horizonYears ?? (is13fSrc ? document.getElementById('guru13fHorizonSelect')?.value : document.getElementById('wbHorizonSelect')?.value) ?? 5);
-      const trimRawModal = (is13fSrc ? document.getElementById('guru13fTrimPctSelect')?.value : document.getElementById('wbQuickTrimPct')?.value) || 'off';
-      const slRawModal = (is13fSrc ? document.getElementById('guru13fStopLossPctSelect')?.value : document.getElementById('wbQuickStopLoss')?.value) || 'off';
+      // v13.79: Tab 2 ('pit' source) inspects a saved/built-in portfolio, so its stop/trim defaults come from THAT portfolio's
+      // own sell rules, not from Tab 1's quick controls (which it does not run). Otherwise the drill-down applies a stop the
+      // Period Scan never used (SE: scan -42.1% held vs drill-down -12.3% stopped).
+      const pitSellRule = (source === 'pit')
+        ? (resolvePortfolioById(document.getElementById('pitPortfolioSelect')?.value || 'garp-15')?.sleeves?.[0]?.strategy?.sellRule || null)
+        : null;
+      const pitSellStopOn = pitSellRule ? (typeof pitSellRule.useStopLoss === 'boolean' ? pitSellRule.useStopLoss : pitSellRule.mode === 'fundamental-stop') : false;
+      const pitSellMode = pitSellRule ? (pitSellRule.mode || '3-layer') : null; // mirrors engine defaults (normalizeStrategy)
+      const pitSellTrimOn = pitSellRule ? (typeof pitSellRule.parabolicTrimEnabled === 'boolean' ? pitSellRule.parabolicTrimEnabled : (pitSellMode === 'parabolic_earlier' || pitSellMode === '3-layer')) : false;
+      const trimRawModal = pitSellRule
+        ? (pitSellTrimOn ? String(Math.round((Number(pitSellRule.trimFraction) || (pitSellMode === 'parabolic_earlier' ? 0.35 : 0.5)) * 100)) : 'off')
+        : ((is13fSrc ? document.getElementById('guru13fTrimPctSelect')?.value : document.getElementById('wbQuickTrimPct')?.value) || 'off');
+      const slRawModal = pitSellRule
+        ? (pitSellStopOn ? String(Math.round(Number(pitSellRule.stopLossPct) || 15)) : 'off')
+        : ((is13fSrc ? document.getElementById('guru13fStopLossPctSelect')?.value : document.getElementById('wbQuickStopLoss')?.value) || 'off');
       const trimOnModal = trimRawModal !== 'off';
       const slOnModal = slRawModal !== 'off';
       const overlay = opts.overlay || (trimOnModal ? 'parabolic_earlier' : (slOnModal ? 'stop_loss' : 'pure'));
       const trimPct = Number(opts.trimPct ?? (trimOnModal ? trimRawModal : (is13fSrc ? (wbState.guru13fLastTrimPct || 35) : (wbState.pitLastTrimPct || 35))));
-      const trimStretch50Pct = Number(opts.trimStretch50Pct ?? (is13fSrc ? document.getElementById('guru13fTrimStretchSelect')?.value : document.getElementById('wbQuickTrimStretch')?.value) ?? 30);
-      const stopLossType = opts.stopLossType || (is13fSrc ? document.getElementById('guru13fStopLossTypeSelect')?.value : document.getElementById('wbQuickStopLossType')?.value) || 'trailing';
+      const trimStretch50Pct = Number(opts.trimStretch50Pct ?? (pitSellRule ? (pitSellRule.trimStretch50Pct || (pitSellMode === 'parabolic_earlier' ? 30 : 20)) : null) ?? (is13fSrc ? document.getElementById('guru13fTrimStretchSelect')?.value : document.getElementById('wbQuickTrimStretch')?.value) ?? 30);
+      const stopLossType = opts.stopLossType || (pitSellRule ? pitSellRule.stopLossType : null) || (is13fSrc ? document.getElementById('guru13fStopLossTypeSelect')?.value : document.getElementById('wbQuickStopLossType')?.value) || 'trailing';
       const stopLossEnabled = opts.stopLossEnabled != null ? Boolean(opts.stopLossEnabled) : slOnModal;
       const stopLossPct = Number(opts.stopLossPct ?? (slOnModal ? slRawModal : (is13fSrc ? (wbState.guru13fLastStopPct || 15) : (wbState.pitLastStopPct || 15))));
 
